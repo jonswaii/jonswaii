@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Art & Merch | Jon Swaii</title>
+<title>The Building | Art by Jon Swaii</title>
 <meta name="description" content="Original canvases, sketches and merch by Jon Swaii.">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,800;62..125,900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,800;62..125,900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@1&family=Permanent+Marker&family=Saira+Stencil+One&family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="abandoned.css">
 <script>document.documentElement.className='js'</script>
 </head>
 <body>
@@ -20,71 +21,86 @@
   </div>
 </header>
 <main>
-  <div class="pagehead"><div class="wrap"><h1>Art</h1><p>Self-taught. Ballpoint in class notebooks, now ink and paint on canvas. The canvases become the merch.</p></div></div>
-  <section id="art" style="padding-top:clamp(40px,6vw,64px)">
-    <div class="wrap">
-      
-      <div class="filters" role="group" aria-label="Filter art">
-        <button type="button" data-f="all" aria-pressed="true">All</button>
-        <button type="button" data-f="canvas" aria-pressed="false">Canvases</button>
-        <button type="button" data-f="sketch" aria-pressed="false">Sketches</button>
-        <button type="button" data-f="design" aria-pressed="false">Designs</button>
+<div class="bldg">
+  <section class="bdoor conc" id="door" aria-label="Entrance">
+    <div class="bdoor-wrap">
+      <div class="bframe">
+        <span class="sprayed" aria-hidden="true">THE BUILDING</span>
+        <div class="board"></div><div class="board"></div><div class="board"></div><div class="board"></div>
+        <h1>Jon Swaii<br>paintings</h1>
+        <span class="warn" aria-hidden="true">no trespassing (come in)</span>
       </div>
-      <!-- EDIT: drop photos into the art/ folder named 01.jpg, 02.jpg... and change titles below -->
-      <div class="gallery rv">
-        <figure class="piece sq" data-kind="canvas">
-          <div class="fr">
-            <div class="ph"><div><b>I Forgot to Live</b><span class="mono">Photo coming</span></div></div>
-            <img src="art/01.jpg" alt="I Forgot to Live, ink and paint on canvas, by Jon Swaii" loading="lazy" onerror="this.remove()">
-          </div>
-          <figcaption><b>I Forgot to Live</b><span class="mono">Ink + paint on canvas</span></figcaption>
-          <a class="tee-link" href="#shop">Get it on a tee ›</a>
-        </figure>
-        <figure class="piece sq" data-kind="canvas">
-          <div class="fr">
-            <div class="ph"><div><b>Untitled 02</b><span class="mono">Photo coming</span></div></div>
-            <img src="art/02.jpg" alt="Untitled 02, Mixed media on canvas, by Jon Swaii" loading="lazy" onerror="this.remove()">
-          </div>
-          <figcaption><b>Untitled 02</b><span class="mono">Mixed media on canvas</span></figcaption>
-          <a class="tee-link" href="#shop">Get it on a tee ›</a>
-        </figure>
-        <figure class="piece tall" data-kind="canvas">
-          <div class="fr">
-            <div class="ph"><div><b>Untitled 03</b><span class="mono">Photo coming</span></div></div>
-            <img src="art/03.jpg" alt="Untitled 03, Ink + paint on canvas, by Jon Swaii" loading="lazy" onerror="this.remove()">
-          </div>
-          <figcaption><b>Untitled 03</b><span class="mono">Ink + paint on canvas</span></figcaption>
-          <a class="tee-link" href="#shop">Get it on a tee ›</a>
-        </figure>
-        <figure class="piece tall" data-kind="sketch">
-          <div class="fr">
-            <div class="ph"><div><b>Let the Drugs Kill Me</b><span class="mono">Photo coming</span></div></div>
-            <img src="art/04.jpg" alt="Let the Drugs Kill Me, ballpoint sketch by Jon Swaii" loading="lazy" onerror="this.remove()">
-          </div>
-          <figcaption><b>Let the Drugs Kill Me</b><span class="mono">Ballpoint on paper</span></figcaption>
-          <a class="tee-link" href="#shop">Get it on a tee ›</a>
-        </figure>
-        <figure class="piece tall" data-kind="sketch">
-          <div class="fr">
-            <div class="ph"><div><b>Notebook 02</b><span class="mono">Photo coming</span></div></div>
-            <img src="art/05.jpg" alt="Notebook 02, Ballpoint on paper, by Jon Swaii" loading="lazy" onerror="this.remove()">
-          </div>
-          <figcaption><b>Notebook 02</b><span class="mono">Ballpoint on paper</span></figcaption>
-        </figure>
-        <figure class="piece sq" data-kind="design">
-          <div class="fr">
-            <div class="ph"><div><b>Flash 01</b><span class="mono">Photo coming</span></div></div>
-            <img src="art/06.jpg" alt="Flash 01, Tattoo design, by Jon Swaii" loading="lazy" onerror="this.remove()">
-          </div>
-          <figcaption><b>Flash 01</b><span class="mono">Tattoo design</span></figcaption>
-        </figure>
-      </div>
-      <div class="artnote rv">
-        <div class="serif">Self-taught. Ballpoint in class notebooks, now ink and paint on canvas.</div>
-        <a class="pill solid" href="contact.html?about=Art%20%2F%20commission">Commission a piece</a>
-      </div>
+      <button class="pull" type="button" id="pull">Pull the boards ↓</button>
     </div>
   </section>
+
+  <!-- EDIT: each room is one piece. Copy a <section class="room-w ..."> block to add more. Photos live in art/ -->
+  <section class="room-w conc v-window" id="r1" style="--sx:15%;--sy:70%;--sx2:90%;--sy2:20%;--fd:8s">
+    <div class="shaft"></div><div class="glow"></div><div class="cord"></div>
+    <span class="roomno">RM 01</span>
+    <svg class="crack" style="right:7%;top:16%;width:90px;height:180px" viewBox="0 0 60 100" aria-hidden="true"><path d="M40 0 L33 20 L41 36 L28 58 L34 74 L24 100 M33 20 L18 27 M28 58 L46 66" stroke="#14110e" stroke-width="1.4" fill="none"/></svg>
+    <button class="hang" type="button" style="--tilt:-1.2deg;--ar:.714" data-cap="Untitled I · mixed media on plywood">
+      <svg class="wire" viewBox="0 0 100 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38 L50 2 L100 38" stroke="#161616" stroke-width="1.3" fill="none" vector-effect="non-scaling-stroke"/></svg><span class="nail"></span>
+      <img src="art/07.jpg" alt="Painting on plywood by Jon Swaii: a large face with mismatched green eyes, purple and gold skin, on a torn orange ground" width="362" height="507">
+    </button>
+    <div class="label" style="--lt:2deg"><b>Untitled I</b><span>Mixed media on plywood · 2026</span></div>
+    <span class="tapnote">tap to get close</span>
+    <div class="floor"></div>
+  </section>
+
+  <section class="room-w conc v-drip dead" id="r2" style="--sx:80%;--sy:75%;--sx2:10%;--sy2:25%;--conc:#433f3a">
+    <span class="drip" style="left:9%;--h:55%"></span><span class="drip" style="left:13%;--w:8px;--h:35%"></span><span class="drip" style="right:16%;--w:20px;--h:70%"></span>
+    <span class="graf" style="left:3%;top:88%;font-size:2.2rem;transform:rotate(-78deg);transform-origin:left top;--tc:#d85a9a">NOBODY WAS HERE</span>
+    <div class="glow"></div><div class="cord"></div>
+    <span class="roomno">RM 02</span>
+    <button class="hang" type="button" style="--tilt:1deg;--ar:.741" data-cap="Untitled II · mixed media on plywood, flag">
+      <svg class="wire" viewBox="0 0 100 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38 L50 2 L100 38" stroke="#161616" stroke-width="1.3" fill="none" vector-effect="non-scaling-stroke"/></svg><span class="nail"></span>
+      <img src="art/08.jpg" alt="Painting on plywood by Jon Swaii: a yellow three-eyed face crying one tear, its mouth taped shut with an American flag, handwritten poem down the pink left side" width="409" height="552">
+    </button>
+    <div class="label" style="--lt:-1.5deg"><b>Untitled II</b><span>Mixed media on plywood, flag · 2026</span></div>
+    <span class="tapnote">tap to get close</span>
+    <div class="floor"></div>
+  </section>
+
+  <section class="room-w conc v-peel" id="r3" style="--sx:30%;--sy:10%;--sx2:70%;--sy2:85%;--fd:11s;--fdl:-3s">
+    <span class="peel" style="left:-20px;top:22%;width:150px;height:110px;border-radius:40% 60% 35% 65%/55% 40% 60% 45%"></span>
+    <span class="peel" style="right:-30px;top:48%;width:190px;height:150px;border-radius:60% 40% 55% 45%/40% 65% 35% 60%;background:#7d8f6a"></span>
+    <span class="peel" style="left:12%;bottom:90px;width:70px;height:50px;border-radius:50% 50% 40% 60%"></span>
+    <div class="glow"></div><div class="cord"></div>
+    <span class="roomno">RM 03</span>
+    <button class="hang" type="button" style="--tilt:-.6deg;--ar:1" data-cap="I Forgot to Live · ink + paint on canvas">
+      <svg class="wire" viewBox="0 0 100 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38 L50 2 L100 38" stroke="#161616" stroke-width="1.3" fill="none" vector-effect="non-scaling-stroke"/></svg><span class="nail"></span>
+      <img src="art/01.jpg" alt="I Forgot to Live, ink and paint on canvas by Jon Swaii" width="1398" height="1400" loading="lazy">
+    </button>
+    <div class="label" style="--lt:1deg"><b>I Forgot to Live</b><span>Ink + paint on canvas</span></div>
+    <span class="tapnote">tap to get close</span>
+    <div class="floor"></div>
+  </section>
+
+  <section class="room-w conc" id="r4" style="--sx:60%;--sy:20%;--sx2:20%;--sy2:80%;--conc:#3f3c37;--fd:6s;--fdl:-1s">
+    <span class="graf" style="right:6%;top:18%;font-size:1.7rem;transform:rotate(6deg);--tc:#9fd06a">RVA</span>
+    <svg class="crack" style="left:5%;top:30%;width:110px;height:220px" viewBox="0 0 60 100" aria-hidden="true"><path d="M10 0 L18 22 L12 38 L24 60 L20 78 L30 100 M18 22 L32 30 M24 60 L8 70" stroke="#14110e" stroke-width="1.4" fill="none"/></svg>
+    <div class="glow"></div><div class="cord"></div>
+    <span class="roomno">RM 04</span>
+    <button class="hang" type="button" style="--tilt:1.6deg;--ar:.75" data-cap="Let the Drugs Kill Me · ballpoint on paper">
+      <svg class="wire" viewBox="0 0 100 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38 L50 2 L100 38" stroke="#161616" stroke-width="1.3" fill="none" vector-effect="non-scaling-stroke"/></svg><span class="nail"></span>
+      <img src="art/04.jpg" alt="Let the Drugs Kill Me, ballpoint sketch by Jon Swaii" width="1050" height="1400" loading="lazy">
+    </button>
+    <div class="label" style="--lt:-2deg"><b>Let the Drugs Kill Me</b><span>Ballpoint on paper</span></div>
+    <span class="tapnote">tap to get close</span>
+    <div class="floor"></div>
+  </section>
+
+  <section class="exit conc">
+    <div class="exitsign">EXIT</div>
+    <p>More pieces going up. Want one on your wall?</p>
+    <a href="contact.html?about=Art%20%2F%20commission">Commission a piece</a>
+    <a href="#shop">Wear one ↓</a>
+  </section>
+</div>
+<canvas id="dust" aria-hidden="true"></canvas>
+<dialog id="lb" aria-label="Painting, full view"><button type="button" id="lbx">Back off ✕</button><img alt=""><div class="cap"></div></dialog>
+
   <section id="shop">
     <div class="wrap">
       <div class="head rv"><h2>Shop</h2><span class="mono">The canvases, wearable</span></div>
@@ -110,5 +126,34 @@
 </footer>
 <script src="config.js"></script>
 <script src="site.js"></script>
+<script>
+(function(){
+  var door=document.getElementById('door'),pull=document.getElementById('pull');
+  pull.addEventListener('click',function(){door.classList.add('open');pull.textContent='Watch your step';
+    setTimeout(function(){document.getElementById('r1').scrollIntoView({behavior:'smooth'});},1100);});
+
+  // full view
+  var lb=document.getElementById('lb'),li=lb.querySelector('img'),lc=lb.querySelector('.cap');
+  [].forEach.call(document.querySelectorAll('.hang'),function(h){h.addEventListener('click',function(){
+    var im=h.querySelector('img');li.src=im.src;li.alt=im.alt;lc.textContent=h.getAttribute('data-cap');lb.showModal();});});
+  document.getElementById('lbx').addEventListener('click',function(){lb.close();});
+  lb.addEventListener('click',function(e){if(e.target===lb)lb.close();});
+
+  // dust floating in the light
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var cv=document.getElementById('dust'),cx=cv.getContext('2d'),P=[],on=false,raf,dpr=Math.min(devicePixelRatio||1,2);
+  function size(){cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;}
+  size();addEventListener('resize',size);
+  for(var i=0;i<70;i++)P.push({x:Math.random(),y:Math.random(),r:.5+Math.random()*1.6,vx:(Math.random()-.5)*.00025,vy:-.00008-Math.random()*.0002,a:.15+Math.random()*.45});
+  function tick(){cx.clearRect(0,0,cv.width,cv.height);
+    P.forEach(function(p){p.x+=p.vx+Math.sin((p.y+p.r)*20)*.00012;p.y+=p.vy;if(p.y<-.02){p.y=1.02;p.x=Math.random();}if(p.x<0)p.x=1;if(p.x>1)p.x=0;
+      var lit=1-Math.min(1,Math.abs(p.x-.5)*2.2);cx.globalAlpha=p.a*(.25+lit*.75);cx.fillStyle='#ffe2b0';cx.beginPath();cx.arc(p.x*cv.width,p.y*cv.height,p.r*dpr,0,7);cx.fill();});
+    if(on)raf=requestAnimationFrame(tick);}
+  var rooms=[].slice.call(document.querySelectorAll('.room-w')),vis=new Set();
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?vis.add(e.target):vis.delete(e.target);});
+    var now=vis.size>0;cv.classList.toggle('on',now);if(now&&!on){on=true;tick();}else if(!now&&on){on=false;cancelAnimationFrame(raf);}},{threshold:.35});
+  rooms.forEach(function(r){io.observe(r);});
+})();
+</script>
 </body>
 </html>
