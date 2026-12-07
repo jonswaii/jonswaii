@@ -14,7 +14,7 @@ const LINES = ['the words are the paintbrush','nobody was here','know yourself. 
   'earned freedom over comfortable captivity','remarkable nobody','who taught you to be quiet?','still here'];
 
 /* ---------------------------------------------------------- textures */
-const PX = 200; // pixels per metre on walls
+const PX = innerWidth<700?150:200; // pixels per metre on walls (lighter on phones)
 function cnv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function plaster(ctx,w,h){
   ctx.fillStyle='#f3f1ec';ctx.fillRect(0,0,w,h);
@@ -844,12 +844,17 @@ const sb=$('#snd');if(sb)sb.onclick=()=>{SND.start();const on=SND.toggle();sb.te
 
 /* ---------------------------------------------------------- boot */
 async function boot(){
-  try{await Promise.all(['Permanent Marker','Reenie Beanie','Archivo Black','IBM Plex Mono'].map(f=>document.fonts.load(`40px "${f}"`)));}catch(e){}
-  buildRoom();lights();
-  hang('u1','art/07.jpg',1.6,2.24,[-2.6,1.85,ROOM.z0+.005],0,'plywood',{title:'It Doesn’t Hurt Anymore',meta:'Jon Swaii · Fire, spray paint, oil pastel and oil on plywood'});
-  hang('u2','art/08.jpg',1.66,2.24,[2.75,1.85,ROOM.z0+.005],0,'plywood',{title:'Pledge',meta:'Jon Swaii · Fire, mixed media and a real flag on plywood'});
-  turntable();listeningRoom();printRack();tv();radio();exitSign();hatch();paintWall();floorStuff();
-  resize();camPos.copy(OV.pos).add(new THREE.Vector3(0,0,1.2));camLook.copy(overviewLook());
+  try{await Promise.race([Promise.all(['Permanent Marker','Reenie Beanie','Archivo Black','IBM Plex Mono'].map(f=>document.fonts.load(`40px "${f}"`))),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
+  // build piece by piece: if one part breaks on some phone, the rest still opens
+  const steps=[()=>{buildRoom();lights();},
+    ()=>hang('u1','art/07.jpg',1.6,2.24,[-2.6,1.85,ROOM.z0+.005],0,'plywood',{title:'It Doesn\u2019t Hurt Anymore',meta:'Jon Swaii \u00b7 Fire, spray paint, oil pastel and oil on plywood'}),
+    ()=>hang('u2','art/08.jpg',1.66,2.24,[2.75,1.85,ROOM.z0+.005],0,'plywood',{title:'Pledge',meta:'Jon Swaii \u00b7 Fire, mixed media and a real flag on plywood'}),
+    turntable,listeningRoom,printRack,tv,radio,exitSign,hatch,paintWall,floorStuff];
+  for(const f of steps){try{f();}catch(e){console.error('build step failed',e);}}
+  // the doorway into the listening room is itself a way in
+  try{const hit=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.2),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(ROOM.x0+.03,1.6,-6.5);hit.rotation.y=Math.PI/2;hit.userData.key='listen';scene.add(hit);pickables.push(hit);}catch(e){}
+  try{resize();}catch(e){}
+  camPos.copy(OV.pos).add(new THREE.Vector3(0,0,1.2));camLook.copy(overviewLook());
   $('#scene').classList.add('ready');
   renderer.setAnimationLoop(loop);
 }
