@@ -19,6 +19,5 @@ The guestbook, shared paint wall, sign-ups and "who's here" need a free Supabase
 Read sign-ups and delete any guestbook note under Table Editor.
 
 ## Other switches in config.js
-- `voicemail`: an mp3 for the payphone.
 - `art.u1.voice` / `art.u2.voice`: a voice note for each painting.
 - `party`: title, start time, file and length for a listening party.

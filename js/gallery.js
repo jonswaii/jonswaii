@@ -660,7 +660,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 
 /* ---------------------------------------------------------- ui */
 const ui={panel:$('#panel'),pt:$('#pt'),pm:$('#pm'),hint:$('#hint'),scene:$('#scene')};
-const ORDER=['u1','u2','prints','radio','deep','listen','rec','sp','tv','paint','guest','signup','phone'];
+const ORDER=['u1','u2','prints','radio','deep','listen','rec','sp','tv','paint','guest','signup'];
 const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||(k&&k.startsWith&&k.startsWith('vin'));
 const DOOR_OUT=new THREE.Vector3(-4.4,1.65,-6.5),DOOR_IN=new THREE.Vector3(-7.3,1.63,-6.5);
 function route(was,target){ // walk through the door when crossing rooms
@@ -679,7 +679,6 @@ function show(k){const was=cur;cur=k;TRACK.once('view',k);ui.hint.classList.remo
   if(it.kind==='prints')fillPrints();
   if(it.kind==='art')voiceBtn(k);
   if(it.kind==='guest')GB.open();
-  if(it.kind==='phone')PHONE.answerUI();
   if(it.kind==='signup')SU.open();
   const kx=it.kind==='listen'?'rec':it.kind;
   ui.panel.className='panel k-'+it.kind;
@@ -1055,7 +1054,7 @@ function voiceBtn(k){const a=(SITE.art||{})[k]||{},b=$('#pvoice');b.hidden=!a.vo
   b.onclick=()=>{if(!vnote.paused&&vnote.dataset.k===k){vnote.pause();b.textContent='▶ Hear it from Jon';return;}vnote.src=a.voice;vnote.dataset.k=k;SND.duck=true;vnote.play();b.textContent='❚❚ Jon’s talking';};
   vnote.onended=vnote.onpause=()=>{SND.duck=false;b.textContent='▶ Hear it from Jon';};}
 document.querySelectorAll('[data-note]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-note]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false')));
-$('#gbpost').onclick=()=>GB.post();$('#gbnext').onclick=()=>show('signup');$('#sugo').onclick=()=>SU.go('list');$('#pickup').onclick=()=>PHONE.pickUp();
+$('#gbpost').onclick=()=>GB.post();$('#gbnext').onclick=()=>show('signup');$('#sugo').onclick=()=>SU.go('list');
 $('#ungo').onclick=async()=>{const v=$('#uncontact').value.trim(),st=$('#unst');
   if(!(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)||/^[+\d][\d\s().-]{8,}$/.test(v))){st.textContent='Drop a real number or email.';return;}
   st.textContent='Unlocking\u2026';let name=null;try{name=localStorage.getItem('swaii-name');}catch(e){}
@@ -1072,7 +1071,7 @@ async function boot(){
   const steps=[()=>{buildRoom();lights();},
     ()=>hang('u1','art/07.jpg',1.6,2.24,[-2.6,1.85,ROOM.z0+.005],0,'plywood',{title:'It Doesn\u2019t Hurt Anymore',meta:'Jon Swaii \u00b7 Fire, spray paint, oil pastel and oil on plywood'}),
     ()=>hang('u2','art/08.jpg',1.66,2.24,[2.75,1.85,ROOM.z0+.005],0,'plywood',{title:'Pledge',meta:'Jon Swaii \u00b7 Fire, mixed media and a real flag on plywood'}),
-    turntable,listeningRoom,printRack,tv,radio,exitSign,hatch,paintWall,floorStuff,guestbook,signupBoard,payphone,()=>FACES.build(),()=>GHOSTS.build()];
+    turntable,listeningRoom,printRack,tv,radio,exitSign,hatch,paintWall,floorStuff,guestbook,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
   for(const f of steps){try{f();}catch(e){console.error('build step failed',e);}}
   // the doorway into the listening room is itself a way in
   try{const hit=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.2),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(ROOM.x0+.03,1.6,-6.5);hit.rotation.y=Math.PI/2;hit.userData.key='listen';scene.add(hit);pickables.push(hit);}catch(e){}
@@ -1098,12 +1097,12 @@ function loop(t){
   if(arm){const target=playing?armPlay:armRest;arm.rotation.y+=(target-arm.rotation.y)*.06;}
   if(t-(drawTV.t||0)>70){drawTV(t);drawTV.t=t;if(portCtx)drawPort(t);if(gaugeCtx){depth+=(cur==='deep'?.35:-.2);depth=Math.max(212,Math.min(468,depth));drawGauge(t);}}
   SND.mix(camera.position.distanceTo(RECPOS),cur==='deep');
-  FACES.tick(t);PHONE.tick(t);GHOSTS.tick(t);
+  FACES.tick(t);GHOSTS.tick(t);
   last=t;renderer.render(scene,camera);
 }
 addEventListener('resize',resize);
 window.enterGallery=function(){SND.start();TRACK.once('enter','door');camPos.copy(OV.pos).add(new THREE.Vector3(0,.1,3.5));camLook.copy(OV.look);yaw=0;pitch=0;tweenTo({pos:OV.pos,look:overviewLook()},1800);
-  setTimeout(()=>ui.hint.classList.add('on'),1900);PHONE.arm();
+  setTimeout(()=>ui.hint.classList.add('on'),1900);
   setTimeout(()=>{if(!cur&&ui.scene.classList.contains('in')){ui.hint.textContent='Turn around. Put your name on the wall.';ui.hint.classList.add('on');}},14000);};
 window.__swaii={FACES,PARTY,PHONE};window.__inq=(p,k)=>INQ.open(p,k);
 window.galleryDeep=function(k){if(ITEMS[k])setTimeout(()=>show(k),1500);};
