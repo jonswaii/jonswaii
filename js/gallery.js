@@ -10,8 +10,8 @@ const R = (a,b)=>a+(b-a)*rnd();
 const PAL = {orange:'#d9541e',gold:'#c9a227',purple:'#5b3a7a',pink:'#e58aa6',blue:'#2a3fb8',black:'#151311',red:'#b8231c',green:'#6f8f5a'};
 
 // his words, scrawled around the room
-const LINES = ['the words are the paintbrush','I forgot to live','I’m so afraid to die','nobody was here','know yourself. get free.',
-  'earned freedom over comfortable captivity','remarkable nobody','let the drugs kill me','who taught you to be quiet?','still here'];
+const LINES = ['the words are the paintbrush','nobody was here','know yourself. get free.',
+  'earned freedom over comfortable captivity','remarkable nobody','who taught you to be quiet?','still here'];
 
 /* ---------------------------------------------------------- textures */
 const PX = 200; // pixels per metre on walls
@@ -103,8 +103,6 @@ function wallLeft(){ const w=14*PX,h=5*PX,c=cnv(w,h),x=c.getContext('2d');plaste
   scrawl(x,'the words are the paintbrush',PX*.6,PX*4.4,PX*.3,-.04,PAL.black);
   for(let i=0;i<5;i++)drip(x,R(PX*1.2,PX*3.4),PX*.9,PAL.purple,R(80,300),R(4,10));
   brush(x,PX*9.2,PX*.4,PX*3.6,PX*.35,.04,PAL.gold,.55);
-  scrawl(x,'I forgot to live',PX*10.4,PX*1.05,PX*.28,.02,PAL.black,'Reenie Beanie');
-  scrawl(x,'I’m so afraid to die',PX*10.2,PX*4.5,PX*.26,-.02,PAL.red,'Reenie Beanie');
   crack(x,PX*6.2,2,PX*1.4,1.6);crack(x,PX*12.8,h-2,PX,-1.7);
   return tex(c);}
 function wallRight(){ const w=14*PX,h=5*PX,c=cnv(w,h),x=c.getContext('2d');plaster(x,w,h);
@@ -119,7 +117,6 @@ function wallRight(){ const w=14*PX,h=5*PX,c=cnv(w,h),x=c.getContext('2d');plast
   // middle: blue ballpoint storm around the Let the Drugs piece
   for(let i=0;i<14;i++){x.strokeStyle=PAL.blue;x.globalAlpha=.55;x.lineWidth=1.2;x.beginPath();const bx=PX*R(5.6,8.4),by=PX*R(.6,1.4);
     x.moveTo(bx,by);for(let t=0;t<16;t++)x.lineTo(bx+R(-40,40)+t*6,by+R(-30,30));x.stroke();}x.globalAlpha=1;
-  scrawl(x,'let the drugs kill me',PX*5.5,PX*4.45,PX*.26,-.03,PAL.blue,'Reenie Beanie');
   // front: orange explosion low, drips
   brush(x,PX*10.6,h-PX*.8,PX*3,PX*.6,-.06,PAL.orange,.75);for(let i=0;i<5;i++)drip(x,R(PX*10.8,PX*13.2),h-PX*1.1,PAL.orange,R(40,120),R(5,10));
   scrawl(x,'who taught you to be quiet?',PX*10.3,PX*1.5,PX*.24,.03,PAL.black);
@@ -531,7 +528,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 
 /* ---------------------------------------------------------- ui */
 const ui={panel:$('#panel'),pt:$('#pt'),pm:$('#pm'),hint:$('#hint'),scene:$('#scene')};
-const ORDER=['ifl','u1','rec','u2','ltd','radio','tv','paint','deep'];
+const ORDER=['u1','rec','u2','radio','tv','paint','deep'];
 function show(k){const was=cur;cur=k;const it=ITEMS[k];ui.scene.classList.add('focus');ui.hint.classList.remove('on');
   tweenTo(focusPose(it));SND.deep(k==='deep');
   ui.pt.textContent=it.title;ui.pm.textContent=it.meta;
@@ -677,10 +674,8 @@ const sb=$('#snd');if(sb)sb.onclick=()=>{SND.start();const on=SND.toggle();sb.te
 async function boot(){
   try{await Promise.all(['Permanent Marker','Reenie Beanie','Archivo Black','IBM Plex Mono'].map(f=>document.fonts.load(`40px "${f}"`)));}catch(e){}
   buildRoom();lights();
-  hang('u1','art/07.jpg',1.6,2.24,[-2.6,1.85,ROOM.z0+.005],0,'plywood',{title:'Untitled I',meta:'Jon Swaii · Oil pastel on burnt plywood'});
-  hang('u2','art/08.jpg',1.66,2.24,[2.75,1.85,ROOM.z0+.005],0,'plywood',{title:'Untitled II',meta:'Jon Swaii · Mixed media on burnt plywood, poem panel, flag'});
-  hang('ifl','art/01.jpg',1.5,1.5,[ROOM.x0+.005,1.8,-7.2],Math.PI/2,'canvas',{title:'I Forgot to Live',meta:'Jon Swaii · Ink + paint on canvas'});
-  hang('ltd','art/04.jpg',1.05,1.4,[ROOM.x1-.005,1.7,-3.1],-Math.PI/2,'paper',{title:'Let the Drugs Kill Me',meta:'Jon Swaii · Ballpoint on paper'});
+  hang('u1','art/07.jpg',1.6,2.24,[-2.6,1.85,ROOM.z0+.005],0,'plywood',{title:'It Doesn’t Hurt Anymore',meta:'Jon Swaii · Fire, spray paint, oil pastel and oil on plywood'});
+  hang('u2','art/08.jpg',1.66,2.24,[2.75,1.85,ROOM.z0+.005],0,'plywood',{title:'Pledge',meta:'Jon Swaii · Fire, mixed media and a real flag on plywood'});
   turntable();tv();radio();exitSign();hatch();paintWall();floorStuff();
   resize();camPos.copy(OV.pos).add(new THREE.Vector3(0,0,1.2));camLook.copy(overviewLook());
   $('#scene').classList.add('ready');

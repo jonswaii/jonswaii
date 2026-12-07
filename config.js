@@ -33,10 +33,10 @@ var SITE = {
 
   // Paintings: story, size and prices show on each piece's card in the gallery. Leave "" to hide.
   art: {
-    u1:  { story: "", size: "", original: "", prints: "" },
-    u2:  { story: "", size: "", original: "", prints: "" },
-    ifl: { story: "", size: "", original: "", prints: "" },
-    ltd: { story: "", size: "", original: "", prints: "" }
+    u1: { story: "A face that took the hit and stopped flinching. The black eye is still there and the gold grills still shine: the pain never left, it just stopped registering. Burned into plywood with fire, then built back up in spray paint, oil pastel and oil. It’s about what we get used to so we can survive.",
+          size: "48 × 36 in", original: "$950", prints: "from $45" },
+    u2: { story: "America taping Black America’s mouth shut, with its own flag. The two eyes it gave you are blind; only the third eye sees. A poem runs down the side for everything the mouth can’t say.",
+          size: "48 × 36 in", original: "$1,200", prints: "from $45" }
   },
 
   // Crush Depth vault: plays from the room through the mouth
