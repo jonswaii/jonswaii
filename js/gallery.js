@@ -446,8 +446,7 @@ function focusPose(it){
   const pos=c.clone().addScaledVector(n,d);pos.y=Math.max(1.1,Math.min(3.2,c.y+(it.kind==='rec'||it.kind==='radio'?.45:0)));
   const look=c.clone();look.y-=drop;pos.y-=drop*.0;return {pos,look};
 }
-function tweenTo(pose,ms=1300,queue=[]){const p0=camPos.clone(),l0=camLook.clone(),t0=performance.now();anim={p0,l0,p1:pose.pos.clone(),l1:pose.look.clone(),t0,ms,queue};
-  SND.steps(p0.distanceTo(pose.pos),ms);}
+function tweenTo(pose,ms=1300,queue=[]){const p0=camPos.clone(),l0=camLook.clone(),t0=performance.now();anim={p0,l0,p1:pose.pos.clone(),l1:pose.look.clone(),t0,ms,queue};}
 function tweenPath(poses,ms){tweenTo(poses[0],ms,poses.slice(1));}
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<700?74:58;camera.updateProjectionMatrix();
