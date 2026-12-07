@@ -17,8 +17,9 @@ var SITE = {
   // Unreleased: upload mp3s into the music/ folder, then list them here
   unreleased: [
     { title: "Violent Coffs", note: "Unreleased · Jon Swaii", file: "music/violent-coffs.mp3" },
-    { title: "Untitled 02", note: "Rough mix",     file: "music/untitled-02.mp3" },
-    { title: "Untitled 03", note: "Loose joint",   file: "music/untitled-03.mp3" }
+    { title: "The Shore", note: "Unreleased · Jon Swaii", file: "music/the-shore.mp3" },
+    { title: "The Bounce", note: "Unreleased · Jon Swaii", file: "music/the-bounce.mp3" },
+    { title: "Still I Block", note: "Unreleased · Jon Swaii", file: "music/still-i-block.mp3" }
   ],
 
   // Shop: art = photo in the art/ folder, link = checkout link (leave "" until ready)
