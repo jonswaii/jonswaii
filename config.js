@@ -16,6 +16,7 @@ var SITE = {
 
   // Unreleased: upload mp3s into the music/ folder, then list them here
   unreleased: [
+    { title: "The Remarkable Nobody", note: "Unreleased · Jon Swaii", file: "music/the-remarkable-nobody.mp3" },
     { title: "Violent Coffs", note: "Unreleased · Jon Swaii", file: "music/violent-coffs.mp3" },
     { title: "Rude Boy", note: "Unreleased · Jon Swaii", file: "music/rude-boy.mp3" },
     { title: "Gold (feat. Emma)", note: "Unreleased · Jon Swaii", file: "music/gold.mp3" },

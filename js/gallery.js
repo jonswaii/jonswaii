@@ -430,7 +430,7 @@ function floorStuff(){
 
 /* ---------------------------------------------------- covers: one per song, simple for now */
 const COVERS=[];
-function coverFor(i,title){const s=512,c=cnv(s,s),x=c.getContext('2d');const r=mulberry(101+i*7);const Rr=(a,b)=>a+(b-a)*r();
+function coverFor(i,title){i=0;for(const ch of String(title))i=(i*31+ch.charCodeAt(0))>>>0;i%=997;const s=512,c=cnv(s,s),x=c.getContext('2d');const r=mulberry(101+i*7);const Rr=(a,b)=>a+(b-a)*r();
   const cols=[PAL.orange,PAL.gold,PAL.purple,PAL.pink,PAL.blue,PAL.red,'#1d3b2f','#e9e2d0','#151311'];
   const bg=cols[(i*4+1)%cols.length];x.fillStyle=bg;x.fillRect(0,0,s,s);
   for(let k=0;k<1500;k++){x.fillStyle=`rgba(255,255,255,${Rr(0,.05)})`;x.fillRect(Rr(0,s),Rr(0,s),2,2);}
@@ -492,7 +492,7 @@ function listeningRoom(){
   const plank=std({map:wood(),roughness:.5});const shelfY=[1.32,1.92,2.52];
   shelfY.forEach(y=>{box(.24,.04,3.2,plank,[LR.x0+.12,y,LRC],g);for(const z of [LRC-1.55,LRC+1.55])box(.02,.12,.02,std({color:'#222',metalness:.8,roughness:.4}),[LR.x0+.02,y-.06,z],g);});
   tracks.forEach((t,i)=>{COVERS[i]=coverFor(i,t.title);const row=Math.floor(i/5),col=i%5;if(row>2)return;
-    const sl_=new THREE.Group();const z=LRC-1.24+col*.62,y=shelfY[2-row]+.02;sl_.position.set(LR.x0+.12,y+.16,z);sl_.rotation.y=Math.PI/2;sl_.rotation.x=-.1;g.add(sl_);
+    const sl_=new THREE.Group();const z=LRC+1.24-col*.62,y=shelfY[2-row]+.02;sl_.position.set(LR.x0+.12,y+.16,z);sl_.rotation.y=Math.PI/2;sl_.rotation.x=-.1;g.add(sl_);
     const front=std({map:tex(COVERS[i]),roughness:.55}),edge=std({color:'#e8e2d6',roughness:.8});
     const m=new THREE.Mesh(new THREE.BoxGeometry(.31,.31,.006),[edge,edge,edge,edge,front,edge]);m.castShadow=true;sl_.add(m);
     sl_.userData.base=sl_.position.clone();sleeves[i]=sl_;
