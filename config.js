@@ -40,7 +40,7 @@ var SITE = {
   party: { title: "", start: "", file: "", minutes: 60 },
 
   // Database for the guestbook, the shared paint wall, sign-ups and "who's here" (see supabase.sql)
-  supabase: { url: "", key: "" },
+  supabase: { url: "https://kwtdqggywbiysgsfmgtj.supabase.co", key: "sb_publishable_0O2D2kAhOj3W-X6CDw7GLA_ZA3O2Mk3" },
 
   // Paintings: story, size and prices show on each piece's card in the gallery. Leave "" to hide.
   art: {
