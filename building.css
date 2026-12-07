@@ -91,3 +91,8 @@ a{color:inherit}
 #lb button{all:unset;cursor:pointer;position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e8e8ed;font-size:.9rem}
 
 @media (prefers-reduced-motion:reduce){.facade .draw{animation:none;stroke-dashoffset:0}.facade .fade,.knock,.hero{animation:none;opacity:1;transform:none}.outside,.door-panel,.world,.arm,.needle{transition:none}.disc{animation:none}.panel{animation:none}}
+.snd{all:unset;position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;cursor:pointer;padding:7px 13px;border-radius:999px;font-size:.78rem;font-weight:500;
+  background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 4px 14px -4px rgba(0,0,0,.2)}
+.snd:focus-visible{outline:2px solid #0071e3;outline-offset:2px}
+.scene:not(.in) .snd{display:none}
+.deeptxt{margin:0;font-size:.9rem;line-height:1.4;color:#3a3a3c}
