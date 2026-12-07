@@ -31,11 +31,22 @@ var SITE = {
     { title: "Still I Block", note: "Unreleased · Jon Swaii", file: "music/still-i-block.mp3" }
   ],
 
+
+  // Voicemail on the payphone: an mp3 in music/ (leave "" and it plays a bar from one of the songs)
+  voicemail: "",
+
+  // Listening party: everyone in the building hears it at the same moment.
+  // start: date/time with your timezone, e.g. "2026-12-19T20:00:00-05:00". minutes: how long it runs.
+  party: { title: "", start: "", file: "", minutes: 60 },
+
+  // Database for the guestbook, the shared paint wall, sign-ups and "who's here" (see supabase.sql)
+  supabase: { url: "", key: "" },
+
   // Paintings: story, size and prices show on each piece's card in the gallery. Leave "" to hide.
   art: {
-    u1: { story: "A face that took the hit and stopped flinching. The black eye is still there and the gold grills still shine: the pain never left, it just stopped registering. Burned into plywood with fire, then built back up in spray paint, oil pastel and oil. It’s about what we get used to so we can survive.",
+    u1: { voice: "", story: "A face that took the hit and stopped flinching. The black eye is still there and the gold grills still shine: the pain never left, it just stopped registering. Burned into plywood with fire, then built back up in spray paint, oil pastel and oil. It’s about what we get used to so we can survive.",
           size: "48 × 36 in", original: "$950", prints: "from $45" },
-    u2: { story: "America taping Black America’s mouth shut, with its own flag. The two eyes it gave you are blind; only the third eye sees. A poem runs down the side for everything the mouth can’t say.",
+    u2: { voice: "", story: "America taping Black America’s mouth shut, with its own flag. The two eyes it gave you are blind; only the third eye sees. A poem runs down the side for everything the mouth can’t say.",
           size: "48 × 36 in", original: "$1,200", prints: "from $45" }
   },
 
