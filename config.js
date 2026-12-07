@@ -17,9 +17,29 @@ var SITE = {
   // Unreleased: upload mp3s into the music/ folder, then list them here
   unreleased: [
     { title: "Violent Coffs", note: "Unreleased · Jon Swaii", file: "music/violent-coffs.mp3" },
+    { title: "Rude Boy", note: "Unreleased · Jon Swaii", file: "music/rude-boy.mp3" },
+    { title: "Gold (feat. Emma)", note: "Unreleased · Jon Swaii", file: "music/gold.mp3" },
+    { title: "See It All", note: "Unreleased · Jon Swaii", file: "music/see-it-all.mp3" },
+    { title: "Cycles", note: "Unreleased · Jon Swaii", file: "music/cycles.mp3" },
+    { title: "Lennox", note: "Unreleased · Jon Swaii", file: "music/lennox.mp3" },
+    { title: "Get Busy", note: "Unreleased · Jon Swaii", file: "music/get-busy.mp3" },
+    { title: "Bleed on the Paper", note: "Unreleased · Jon Swaii", file: "music/bleed-on-the-paper.mp3" },
+    { title: "More to Life", note: "Unreleased · Jon Swaii", file: "music/more-to-life.mp3" },
+    { title: "My Peace", note: "Unreleased · Jon Swaii", file: "music/my-peace.mp3" },
     { title: "The Shore", note: "Unreleased · Jon Swaii", file: "music/the-shore.mp3" },
     { title: "The Bounce", note: "Unreleased · Jon Swaii", file: "music/the-bounce.mp3" },
     { title: "Still I Block", note: "Unreleased · Jon Swaii", file: "music/still-i-block.mp3" }
+  ],
+
+  // Crush Depth vault: plays from the room through the mouth
+  vault: [
+    { title: "I Need You to Keep It", note: "Unreleased · Jon Swaii", file: "music/i-need-you-to-keep-it.mp3" },
+    { title: "Ask But Don't Cry", note: "Unreleased · Jon Swaii", file: "music/ask-but-dont-cry.mp3" },
+    { title: "Pride Broken", note: "Unreleased · Jon Swaii", file: "music/pride-broken.mp3" },
+    { title: "Where We Going", note: "Unreleased · Jon Swaii", file: "music/where-we-going.mp3" },
+    { title: "Boomerang (feat. Dru Kelly, rough)", note: "Unreleased · Jon Swaii", file: "music/boomerang.mp3" },
+    { title: "Slow'Mo", note: "Unreleased · Jon Swaii", file: "music/slow-mo.mp3" },
+    { title: "Putrid", note: "Unreleased · Jon Swaii", file: "music/putrid.mp3" }
   ],
 
   // Shop: art = photo in the art/ folder, link = checkout link (leave "" until ready)

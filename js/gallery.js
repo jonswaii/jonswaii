@@ -489,9 +489,10 @@ $('#lbx').onclick=()=>$('#lb').close();$('#lb').addEventListener('click',e=>{if(
 
 /* records */
 const au=$('#vinyl'),sl=$('#sleeves'),now=$('#now'),nowt=$('#nowt'),nowbtn=$('#nowbtn');
-const tracks=(SITE.unreleased||[]).slice();let ct=-1;const btns=[];
+const tracks=(SITE.unreleased||[]).concat((SITE.vault||[]).map(t=>Object.assign({vault:true},t)));let ct=-1;const btns=[];
+const vl=$('#vault');
 tracks.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
-  b.innerHTML=`<span>${String(i+1).padStart(2,'0')}</span><b></b><span class="st"></span>`;b.querySelector('b').textContent=t.title;b.onclick=()=>play(i);sl.appendChild(b);btns.push(b);
+  b.innerHTML=`<span>${String(i+1).padStart(2,'0')}</span><b></b><span class="st"></span>`;b.querySelector('b').textContent=t.title;b.onclick=()=>play(i);(t.vault&&vl?vl:sl).appendChild(b);btns.push(b);
   fetch(t.file,{method:'HEAD'}).then(r=>{if(!r.ok)throw 0;}).catch(()=>{b.disabled=true;b.querySelector('.st').textContent='not pressed yet';});});
 function paintNow(){const on=!au.paused;ui.scene.classList.toggle('playing',on);btns.forEach((b,i)=>b.setAttribute('aria-pressed',i===ct&&on?'true':'false'));
   now.hidden=ct<0;if(ct>=0)nowt.textContent=(on?'Now playing · ':'Paused · ')+tracks[ct].title;nowbtn.textContent=on?'❚❚':'▶';nowbtn.setAttribute('aria-label',on?'Pause':'Play');}

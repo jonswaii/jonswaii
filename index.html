@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Permanent+Marker&family=Reenie+Beanie&family=Archivo+Black&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="building.css?v=4tracks">
+<link rel="stylesheet" href="building.css?v=vault20">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -251,14 +251,14 @@
   <div class="now" id="now" hidden><button type="button" id="nowbtn" aria-label="Pause">❚❚</button><span id="nowt"></span></div>
   <div class="panel" id="panel" hidden>
     <div class="ph"><b id="pt"></b><span id="pm"></span></div>
-    <div class="x" data-x="rec"><div class="sleeves" id="sleeves"><div class="hd">Records · <a href="https://open.spotify.com/artist/4YPy9Sft4BXfXqGPImfPQm" target="_blank" rel="noopener">Spotify →</a></div></div></div><div class="x" data-x="radio"><div class="radio-out" id="rout"><b>The Podcast</b>Tap the radio to tune in.</div></div><div class="x" data-x="deep"><p class="deeptxt">The next album and art series. What happens when the pressure that fuels you gets to be too much. Unreleased work lands down here first.</p></div><div class="x" data-x="tv"><a class="lnk" href="https://www.youtube.com/@jonswaii" target="_blank" rel="noopener">Whole channel on YouTube →</a></div><div class="x" data-x="exit"><div class="notes"><a class="note" href="https://www.instagram.com/jonswaii/" target="_blank" rel="noopener"><b>Commissions</b>DM @jonswaii</a><a class="note" href="https://www.instagram.com/wolveseatfirst/" target="_blank" rel="noopener"><b>@wolveseatfirst</b>The commentary</a><a class="note" href="https://open.spotify.com/artist/4YPy9Sft4BXfXqGPImfPQm" target="_blank" rel="noopener"><b>Spotify</b>The released stuff</a></div><button class="pbtn wide" type="button" id="tostreet">Back out to the street</button><p class="fine">© 2026 Jon Swaii · Glass Knot Productions · Richmond, VA</p></div>
+    <div class="x" data-x="rec"><div class="sleeves" id="sleeves"><div class="hd">Records · <a href="https://open.spotify.com/artist/4YPy9Sft4BXfXqGPImfPQm" target="_blank" rel="noopener">Spotify →</a></div></div></div><div class="x" data-x="radio"><div class="radio-out" id="rout"><b>The Podcast</b>Tap the radio to tune in.</div></div><div class="x" data-x="deep"><p class="deeptxt">The next album and art series. What happens when the pressure that fuels you gets to be too much. Unreleased work lands down here first.</p><div class="sleeves" id="vault"><div class="hd">The vault</div></div></div><div class="x" data-x="tv"><a class="lnk" href="https://www.youtube.com/@jonswaii" target="_blank" rel="noopener">Whole channel on YouTube →</a></div><div class="x" data-x="exit"><div class="notes"><a class="note" href="https://www.instagram.com/jonswaii/" target="_blank" rel="noopener"><b>Commissions</b>DM @jonswaii</a><a class="note" href="https://www.instagram.com/wolveseatfirst/" target="_blank" rel="noopener"><b>@wolveseatfirst</b>The commentary</a><a class="note" href="https://open.spotify.com/artist/4YPy9Sft4BXfXqGPImfPQm" target="_blank" rel="noopener"><b>Spotify</b>The released stuff</a></div><button class="pbtn wide" type="button" id="tostreet">Back out to the street</button><p class="fine">© 2026 Jon Swaii · Glass Knot Productions · Richmond, VA</p></div>
     <div class="pnav"><button class="pbtn" type="button" id="pprev" aria-label="Previous piece">‹</button><button class="pbtn wide" type="button" id="proom">Step back</button><button class="pbtn" type="button" id="pnext" aria-label="Next piece">›</button></div>
   </div>
   <audio id="vinyl" preload="none"></audio>
 </div>
 <dialog id="lb" aria-label="Full view"><button type="button" id="lbx" aria-label="Close">✕</button><img alt=""><div class="cap"></div></dialog>
 <dialog id="tvm" aria-label="Latest video"><button type="button" id="tvx" aria-label="Turn off">✕</button><div class="frame"></div></dialog>
-<script src="config.js?v=4tracks"></script>
+<script src="config.js?v=vault20"></script>
 <script>
 (function(){
   var scene=document.getElementById('scene'),door=document.getElementById('door');
@@ -270,6 +270,6 @@
   if(h){var t=setInterval(function(){if(scene.classList.contains('ready')){clearInterval(t);go();window.galleryDeep&&window.galleryDeep(h);}},150);}
 })();
 </script>
-<script type="module" src="js/gallery.js?v=4tracks"></script>
+<script type="module" src="js/gallery.js?v=vault20"></script>
 </body>
 </html>
