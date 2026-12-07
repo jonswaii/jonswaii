@@ -685,6 +685,13 @@ function back(){const was=cur;if(was==='rec'||was==='sp')return show('listen');
   cur=null;ui.scene.classList.remove('focus');ui.panel.hidden=true;SND.deep(false);
   route(was,{pos:OV.pos,look:overviewLook()});history.replaceState&&history.replaceState(null,'',location.pathname);}
 function step(n){let i=ORDER.indexOf(cur);if(i<0)i=0;show(ORDER[(i+n+ORDER.length)%ORDER.length]);}
+// the menu is a sheet: drop it to see the room, pull it back up when you want it
+let sheetMin=false;
+function setSheet(min){sheetMin=min;ui.panel.classList.toggle('min',min);const b=$('#pmin');b.setAttribute('aria-expanded',min?'false':'true');b.setAttribute('aria-label',min?'Bring the menu back':'Drop the menu');}
+$('#pmin').onclick=()=>setSheet(!sheetMin);
+{let y0=null;const startDrag=e=>{y0=e.clientY;};
+  [$('#pgrab'),ui.panel.querySelector('.ph')].forEach(el=>el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;startDrag(e);el.setPointerCapture&&el.setPointerCapture(e.pointerId);}));
+  addEventListener('pointerup',e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;if(dy>30)setSheet(true);else if(dy<-30)setSheet(false);else if(Math.abs(dy)<6&&sheetMin)setSheet(false);});}
 $('#proom').onclick=back;$('#pprev').onclick=()=>step(-1);$('#pnext').onclick=()=>step(1);
 $('#tostreet').onclick=()=>{back();ui.scene.classList.remove('in');};
 addEventListener('keydown',e=>{if(!ui.scene.classList.contains('in')||document.querySelector('dialog[open]'))return;
