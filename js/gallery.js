@@ -668,7 +668,7 @@ function route(was,target){ // walk through the door when crossing rooms
   if(a===b)return tweenTo(target);
   if(b)return tweenPath([{pos:DOOR_OUT,look:new THREE.Vector3(LR.x0,1.6,-6.5)},{pos:DOOR_IN,look:new THREE.Vector3(LR.x0,1.55,-6.5)},target],950);
   tweenPath([{pos:DOOR_IN,look:new THREE.Vector3(0,1.65,-6.5)},{pos:DOOR_OUT,look:new THREE.Vector3(2,1.65,-6.5)},target],950);}
-function show(k){const was=cur;cur=k;const it=ITEMS[k];ui.scene.classList.add('focus');ui.hint.classList.remove('on');
+function show(k){const was=cur;cur=k;ui.hint.classList.remove('on');const it=ITEMS[k];ui.scene.classList.add('focus');ui.hint.classList.remove('on');
   route(was,focusPose(it));SND.deep(k==='deep');
   ui.pt.textContent=it.title;ui.pm.textContent=it.meta;
   if(it.kind==='art'){const a=(SITE.art||{})[k]||{};const st=$('#pstory'),pr=$('#pprice');
@@ -852,32 +852,35 @@ const SND={ctx:null,out:null,on:true,duck:false,
     else if(i===6){const os=c.createOscillator(),g=c.createGain();os.type='square';os.frequency.value=880;env(g,.001,.05,.12);os.connect(g).connect(o);os.start(t);os.stop(t+.08);}},
   chop(buf,i){const c=this.ctx;if(!c||!buf)return;const s_=c.createBufferSource();s_.buffer=buf;const g=c.createGain();g.gain.value=.9;s_.connect(g).connect(this.out);
     const start=buf.duration*(.12+i*.09);s_.start(0,start,.55);g.gain.setValueAtTime(.9,c.currentTime+.45);g.gain.linearRampToValueAtTime(0,c.currentTime+.55);},
+  spray(){const c=this.ctx;if(!c)return;const b=c.createBuffer(1,c.sampleRate*.9,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.min(1,i/2000)*Math.min(1,(d.length-i)/6000);
+    const s_=c.createBufferSource();s_.buffer=b;const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=3500;const g=c.createGain();g.gain.value=.22;s_.connect(f).connect(g).connect(this.out);s_.start();},
   toggle(){this.on=!this.on;if(this.out)this.out.gain.setTargetAtTime(this.on?1:0,this.ctx.currentTime,.05);return this.on;}};
 const sb=$('#snd');if(sb)sb.onclick=()=>{SND.start();const on=SND.toggle();sb.textContent=on?'Sound on':'Sound off';sb.setAttribute('aria-pressed',on?'true':'false');};
 
 /* ====================================================== the community wall (front of the room) */
 let gbCtx,gbTex;
+const TAG={x0:-3.1,x1:2.45,y0:.55,y1:3.25};
 function guestbook(){
-  const g=new THREE.Group();g.position.set(0,0,ROOM.z1-.02);g.rotation.y=Math.PI;scene.add(g);
-  const c=cnv(1280,680);gbCtx=c.getContext('2d');gbTex=tex(c);GB.draw();
-  box(3.36,1.86,.05,std({map:wood(),roughness:.6}),[0,1.7,-.025],g);
-  const b=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1.7),std({map:gbTex,roughness:.85}));b.position.set(0,1.7,.003);g.add(b);
-  const sp=new THREE.SpotLight('#fff1da',20,7,.6,.75,1.4);sp.position.set(0,4.4,2.2);sp.target.position.set(0,1.6,ROOM.z1);scene.add(sp,sp.target);
-  addItem('guest',g,{w:3.4,h:1.9,kind:'guest',center:new THREE.Vector3(0,1.7,ROOM.z1),normal:new THREE.Vector3(0,0,-1),title:'Guestbook',meta:'Leave a note on the wall. Everyone who walks in sees it.'});
+  const W=TAG.x1-TAG.x0,H=TAG.y1-TAG.y0;const c=cnv(Math.round(W*260),Math.round(H*260));gbCtx=c.getContext('2d');gbTex=tex(c);GB.draw();
+  const g=new THREE.Group();g.position.set((TAG.x0+TAG.x1)/2,0,ROOM.z1-.012);g.rotation.y=Math.PI;scene.add(g);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(W,H),std({map:gbTex,transparent:true,roughness:.85,depthWrite:false}));m.position.set(0,(TAG.y0+TAG.y1)/2,0);g.add(m);
+  const sp=new THREE.SpotLight('#fff1da',22,8,.7,.75,1.3);sp.position.set(-.3,4.5,1.6);sp.target.position.set(-.3,1.8,ROOM.z1);scene.add(sp,sp.target);
+  addItem('guest',g,{w:W,h:H,kind:'guest',center:new THREE.Vector3((TAG.x0+TAG.x1)/2,(TAG.y0+TAG.y1)/2,ROOM.z1),normal:new THREE.Vector3(0,0,-1),title:'Sign the wall',meta:'Put your name up. Every name here is a nobody who showed up, and it stays forever.'});
 }
 function signupBoard(){
-  const g=new THREE.Group();g.position.set(3.35,0,ROOM.z1-.02);g.rotation.y=Math.PI;scene.add(g);
-  const c=cnv(512,720),x=c.getContext('2d');x.fillStyle='#f4efe4';x.fillRect(0,0,512,720);
-  for(let i=0;i<1500;i++){x.fillStyle=`rgba(120,110,90,${R(.03,.1)})`;x.fillRect(R(0,512),R(0,720),2,2);}
-  x.fillStyle=PAL.black;x.font='64px "Archivo Black"';x.fillText('BE',40,120);x.fillText('FIRST.',40,190);
-  x.font='30px "Inter",sans-serif';x.fillStyle='#3a3a3c';['Crush Depth.','New drops.','First Fridays.','Listening parties.'].forEach((l,i)=>x.fillText(l,44,270+i*44));
-  scrawl(x,'leave your number ↓',40,500,44,-.04,PAL.red,'Permanent Marker');
-  for(let i=0;i<5;i++){x.strokeStyle='rgba(0,0,0,.25)';x.beginPath();x.moveTo(40,570+i*30);x.lineTo(470,570+i*30);x.stroke();}
-  scrawl(x,'J.',60,595,26,0,PAL.blue,'Reenie Beanie');scrawl(x,'804-███-████',110,595,24,0,PAL.blue,'Reenie Beanie');
-  const m=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.48,.02),[0,1,2,3].map(()=>std({color:'#e9e3d6'})).concat([std({map:tex(c),roughness:.8}),std({color:'#e9e3d6'})]));m.position.set(0,1.6,.01);m.rotation.z=.02;m.castShadow=true;g.add(m);
-  const clip=box(.3,.06,.04,std({color:'#b0b3b8',metalness:1,roughness:.3}),[0,2.33,.03],g);
-  const sp=new THREE.SpotLight('#fff1da',12,6,.5,.8,1.4);sp.position.set(3.35,4.2,2.4);sp.target.position.set(3.35,1.6,ROOM.z1);scene.add(sp,sp.target);
-  addItem('signup',g,{w:1.3,h:1.6,kind:'signup',center:new THREE.Vector3(3.35,1.6,ROOM.z1),normal:new THREE.Vector3(0,0,-1),title:'Be first',meta:'Get a text when Crush Depth opens, new drops land, or there’s a listening party.'});
+  const g=new THREE.Group();g.position.set(3.45,0,ROOM.z1-.02);g.rotation.y=Math.PI;scene.add(g);
+  const c=cnv(560,800),x=c.getContext('2d');x.fillStyle='#151311';x.fillRect(0,0,560,800);
+  for(let i=0;i<2500;i++){x.fillStyle=`rgba(255,255,255,${R(.02,.06)})`;x.fillRect(R(0,560),R(0,800),2,2);}
+  x.fillStyle='#f3ead8';x.font='70px "Archivo Black"';x.fillText('THE',40,110);x.fillText('NOBODY',40,185);x.fillText('LIST',40,260);
+  for(let i=0;i<6;i++)drip(x,R(50,480),262,'#f3ead8',R(20,70),R(3,6));
+  x.fillStyle=PAL.orange;x.fillRect(40,300,480,4);
+  const perks=[['Free art, hidden around RVA.','You get the drop location first.'],['First listen of Crush Depth.','Before it\u2019s anywhere.'],['Listening party invites.','Everybody hears it at once.']];
+  perks.forEach(([a_,b_],i)=>{x.fillStyle='#f3ead8';x.font='bold 30px "Inter",sans-serif';x.fillText(a_,40,365+i*110);x.fillStyle='#a8a29a';x.font='26px "Inter",sans-serif';x.fillText(b_,40,402+i*110);});
+  scrawl(x,'get on it \u2192',40,740,52,-.05,PAL.orange,'Permanent Marker');
+  const m=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.64,.03),[0,1,2,3].map(()=>std({color:'#111'})).concat([std({map:tex(c),roughness:.6}),std({color:'#111'})]));m.position.set(0,1.62,.015);m.rotation.z=-.015;m.castShadow=true;g.add(m);
+  for(const [px,py] of [[-.5,.75],[.5,.75],[-.5,-.75],[.5,-.75]])cyl(.012,.012,.02,std({color:'#c9cbcf',metalness:1,roughness:.3}),[px,1.62+py,.04],g,10).rotation.x=Math.PI/2;
+  const sp=new THREE.SpotLight('#fff1da',16,6,.5,.8,1.4);sp.position.set(3.45,4.2,2.4);sp.target.position.set(3.45,1.6,ROOM.z1);scene.add(sp,sp.target);
+  addItem('signup',g,{w:1.4,h:1.8,kind:'signup',center:new THREE.Vector3(3.45,1.62,ROOM.z1),normal:new THREE.Vector3(0,0,-1),title:'The Nobody List',meta:'When I hide free art around Richmond, you get the location first. Plus the first listen of Crush Depth and listening party invites.'});
 }
 let handset,cordMesh;
 function payphone(){
@@ -910,28 +913,39 @@ const WALL={async load(){const {data,error}=await NET.sb.from('wall_strokes').se
     $('#wclear').hidden=true;$('#wsave').textContent='Save';ITEMS.paint&&(ITEMS.paint.meta='Everyone paints on the same wall. Add yours.');
     NET.sb.channel('wall').on('postgres_changes',{event:'INSERT',schema:'public',table:'wall_strokes'},p=>{if(p.new.by_id!==NET.me)this.replay(p.new,true);}).subscribe();},
   replay(st,drp){const pts=st.pts||[];let prev=null;pts.forEach(([u,v])=>{dab(u,v,prev,st.color||PAL.black,st.size||14,drp&&st.drips);prev={u,v};});}};
-const GB={notes:[],open(){const on=NET.ready;$('#gbform').hidden=!on;$('#gboff').hidden=on;this.list();},
-  async load(){const {data}=await NET.sb.from('guestbook').select('name,msg,color,created_at').order('created_at',{ascending:false}).limit(24);this.notes=data||[];this.draw();this.list();
-    NET.sb.channel('gb').on('postgres_changes',{event:'INSERT',schema:'public',table:'guestbook'},p=>{this.notes.unshift(p.new);this.notes=this.notes.slice(0,24);this.draw();this.list();}).subscribe();},
-  draw(){const x=gbCtx,w=1280,h=680;if(!x)return;x.fillStyle='#b58a5a';x.fillRect(0,0,w,h);
-    for(let i=0;i<9000;i++){x.fillStyle=`rgba(${R(60,120)|0},${R(40,80)|0},20,${R(.1,.35)})`;x.fillRect(R(0,w),R(0,h),R(1,3),R(1,3));}
-    scrawl(x,'LEAVE A NOTE',36,70,54,-.02,PAL.black,'Permanent Marker');scrawl(x,'everybody who walks in sees it',430,66,34,-.02,'#3b2a18','Reenie Beanie');
-    const list=this.notes.length?this.notes:[{name:'Jon',msg:NET.ready?'Be the first one on the wall.':'The guestbook opens soon.',color:'#fff3a8'}];
-    const cw=196,ch=150;list.slice(0,18).forEach((n,i)=>{const col=i%6,row=Math.floor(i/6),cx=40+col*205,cy=105+row*188;const r=mulberry(i*31+3);
-      x.save();x.translate(cx+cw/2,cy+ch/2);x.rotate((r()-.5)*.12);x.fillStyle=n.color||'#fff3a8';x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=8;x.shadowOffsetY=4;x.fillRect(-cw/2,-ch/2,cw,ch);x.shadowColor='transparent';
-      x.fillStyle=PAL.red;x.beginPath();x.arc(0,-ch/2+10,7,0,7);x.fill();
-      x.fillStyle='#1d1d1f';x.font='24px "Reenie Beanie"';const words=String(n.msg||'').split(/\s+/);let line='',ly=-ch/2+42;
-      for(const wd of words){const t=line?line+' '+wd:wd;if(x.measureText(t).width>cw-24){x.fillText(line,-cw/2+12,ly);line=wd;ly+=24;if(ly>ch/2-30)break;}else line=t;}
-      if(ly<=ch/2-30)x.fillText(line,-cw/2+12,ly);x.font='18px "Permanent Marker"';x.fillStyle='#3a3a3c';x.fillText('— '+String(n.name||'nobody').slice(0,18),-cw/2+12,ch/2-12);x.restore();});
+const GB={notes:[],open(){const on=NET.ready;$('#gbform').hidden=!on;$('#gboff').hidden=on;$('#gbnext').hidden=true;$('#gbst').textContent='';},
+  async load(){const {data}=await NET.sb.from('guestbook').select('name,msg,color,created_at').order('created_at',{ascending:false}).limit(27);this.notes=data||[];this.draw();this.list();
+    NET.sb.channel('gb').on('postgres_changes',{event:'INSERT',schema:'public',table:'guestbook'},p=>{this.notes.unshift(p.new);this.notes=this.notes.slice(0,27);this.draw();this.list();}).subscribe();},
+  draw(){const x=gbCtx;if(!x)return;const w=x.canvas.width,h=x.canvas.height;x.clearRect(0,0,w,h);
+    // header painted on the wall
+    x.save();x.font=`${h*.11}px "Archivo Black"`;x.fillStyle='rgba(21,19,17,.92)';x.fillText('THE NOBODIES',w*.03,h*.13);x.restore();
+    for(let i=0;i<6;i++)drip(x,w*.03+R(0,w*.42),h*.13,'rgba(21,19,17,.85)',R(10,60),R(3,6));
+    scrawl(x,'every name here is a nobody who showed up \u2192 sign the wall',w*.47,h*.11,h*.05,-.02,PAL.red,'Reenie Beanie',.9);
+    const list=(this.notes.length?this.notes.slice().reverse():[]).concat([]);
+    const seed=(str)=>{let a_=7;for(const ch of str)a_=(a_*31+ch.charCodeAt(0))|0;return mulberry(a_);};
+    const all=[{name:'JON',msg:'first one up',color:PAL.orange,created_at:'0'}].concat(list);
+    all.forEach((n,i)=>{const r=seed(String(n.name)+String(n.created_at)+i);const col=i%7,row=Math.floor(i/7)%4;
+      const cx=w*(.07+col*.135+(r()-.5)*.05),cy=h*(.3+row*.19+(r()-.5)*.06);const ang=(r()-.5)*.28;
+      const nm=String(n.name||'nobody').slice(0,20);const size=h*(nm.length>10?.07:.1)*(.85+r()*.35);
+      const style=Math.floor(r()*3),fill=n.color||PAL.black;
+      x.save();x.translate(cx,cy);x.rotate(ang);
+      if(style===0){x.font=`${size}px "Permanent Marker"`;x.lineWidth=size*.12;x.strokeStyle='#151311';x.lineJoin='round';x.strokeText(nm,0,0);x.fillStyle=fill;x.fillText(nm,0,0);}
+      else if(style===1){x.font=`${size*.9}px "Archivo Black"`;x.fillStyle=fill;x.fillText(nm.toUpperCase(),0,0);x.lineWidth=2;x.strokeStyle='rgba(21,19,17,.6)';x.strokeText(nm.toUpperCase(),0,0);}
+      else{x.font=`${size*1.1}px "Reenie Beanie"`;x.fillStyle=fill;x.fillText(nm,0,0);}
+      const tw=Math.min(x.measureText(nm).width,w*.2);
+      if(r()<.6)for(let k=0;k<3;k++){x.fillStyle=fill;const dx=r()*tw,l=size*(.2+r()*.8),dw=Math.max(1.5,size*.04);x.fillRect(dx,size*.08,dw,l);x.beginPath();x.arc(dx+dw/2,size*.08+l,dw*.8,0,7);x.fill();}
+      if(n.msg){x.font=`${size*.36}px "Reenie Beanie"`;x.fillStyle='rgba(21,19,17,.85)';x.fillText(String(n.msg).slice(0,60),2,size*.5);}
+      x.restore();});
     gbTex.needsUpdate=true;},
-  list(){const el=$('#gblist');if(!el)return;el.innerHTML='';this.notes.slice(0,8).forEach(n=>{const d=document.createElement('div');d.className='gbn';d.style.background=n.color||'#fff3a8';
+  list(){const el=$('#gblist');if(!el)return;el.innerHTML='';return;el.innerHTML='';this.notes.slice(0,8).forEach(n=>{const d=document.createElement('div');d.className='gbn';d.style.background=n.color||'#fff3a8';
       const m=document.createElement('p');m.textContent=n.msg;const a=document.createElement('b');a.textContent='— '+(n.name||'nobody');d.append(m,a);el.appendChild(d);});},
-  async post(){const name=$('#gbname').value.trim().slice(0,24)||'nobody',msg=$('#gbmsg').value.trim().slice(0,140),st=$('#gbst');
-    if(msg.length<2){st.textContent='Say something first.';return;}
-    try{const last=+localStorage.getItem('gb-last')||0;if(Date.now()-last<60000){st.textContent='One note a minute. Breathe.';return;}}catch(e){}
-    st.textContent='Pinning it up…';const color=document.querySelector('[data-note][aria-pressed="true"]')?.dataset.note||'#fff3a8';
-    const {error}=await NET.sb.from('guestbook').insert({name,msg,color});if(error){st.textContent='Couldn’t pin it. Try again.';return;}
-    try{localStorage.setItem('gb-last',Date.now());}catch(e){}$('#gbmsg').value='';st.textContent='It’s on the wall.';}};
+  async post(){const name=$('#gbname').value.trim().slice(0,20),msg=$('#gbmsg').value.trim().slice(0,60),st=$('#gbst');
+    if(name.length<1){st.textContent='Put your name in first.';return;}
+    try{const last=+localStorage.getItem('gb-last')||0;if(Date.now()-last<60000){st.textContent='One tag a minute. Let it dry.';return;}}catch(e){}
+    st.textContent='Shaking the can\u2026';const color=document.querySelector('[data-note][aria-pressed="true"]')?.dataset.note||PAL.orange;
+    const row={name,msg:msg||null,color};const {error}=await NET.sb.from('guestbook').insert(row);if(error){st.textContent='Can ran dry. Try again.';console.error(error);return;}
+    try{localStorage.setItem('gb-last',Date.now());}catch(e){}SND.spray&&SND.spray();
+    $('#gbname').value='';$('#gbmsg').value='';st.textContent='You\u2019re on the wall. Forever.';$('#gbnext').hidden=false;}};
 const SU={open(){const on=NET.ready;$('#suform').hidden=!on;$('#suoff').hidden=on;$('#sust').textContent='';},
   async go(){const v=$('#sucontact').value.trim(),st=$('#sust');const ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)||/^[+\d][\d\s().-]{8,}$/.test(v);
     if(!ok){st.textContent='That doesn’t look like a number or an email.';return;}st.textContent='Writing you down…';
@@ -1007,7 +1021,7 @@ function voiceBtn(k){const a=(SITE.art||{})[k]||{},b=$('#pvoice');b.hidden=!a.vo
   b.onclick=()=>{if(!vnote.paused&&vnote.dataset.k===k){vnote.pause();b.textContent='▶ Hear it from Jon';return;}vnote.src=a.voice;vnote.dataset.k=k;SND.duck=true;vnote.play();b.textContent='❚❚ Jon’s talking';};
   vnote.onended=vnote.onpause=()=>{SND.duck=false;b.textContent='▶ Hear it from Jon';};}
 document.querySelectorAll('[data-note]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-note]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false')));
-$('#gbpost').onclick=()=>GB.post();$('#sugo').onclick=()=>SU.go();$('#pickup').onclick=()=>PHONE.pickUp();
+$('#gbpost').onclick=()=>GB.post();$('#gbnext').onclick=()=>show('signup');$('#sugo').onclick=()=>SU.go();$('#pickup').onclick=()=>PHONE.pickUp();
 $('#unx').onclick=()=>{$('#unaudio').pause();$('#unlock').close();};
 
 /* ---------------------------------------------------------- boot */
@@ -1048,7 +1062,8 @@ function loop(t){
 }
 addEventListener('resize',resize);
 window.enterGallery=function(){SND.start();camPos.copy(OV.pos).add(new THREE.Vector3(0,.1,3.5));camLook.copy(OV.look);yaw=0;pitch=0;tweenTo({pos:OV.pos,look:overviewLook()},1800);
-  setTimeout(()=>ui.hint.classList.add('on'),1900);PHONE.arm();};
+  setTimeout(()=>ui.hint.classList.add('on'),1900);PHONE.arm();
+  setTimeout(()=>{if(!cur&&ui.scene.classList.contains('in')){ui.hint.textContent='Turn around. Put your name on the wall.';ui.hint.classList.add('on');}},14000);};
 window.__swaii={FACES,PARTY,PHONE};
 window.galleryDeep=function(k){if(ITEMS[k])setTimeout(()=>show(k),1500);};
 boot();

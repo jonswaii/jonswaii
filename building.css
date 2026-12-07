@@ -199,3 +199,8 @@ a{color:inherit}
 #unlock audio{width:100%;margin-bottom:12px}
 #unlock>button{all:unset;cursor:pointer;position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#e8e8ed}
 .hint{white-space:normal;text-align:center;line-height:1.3;width:max-content;max-width:88vw}
+.tagit{background:#1d1d1f!important;color:#fff!important;height:42px;font-size:.92rem}
+.nlist{background:#d9541e!important;color:#fff!important;height:42px;font-size:.9rem}
+.nlist[hidden],.gblist:empty{display:none}
+.notecols{flex-wrap:wrap}
+.notecols button{border-radius:50%}
