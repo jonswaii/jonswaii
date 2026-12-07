@@ -31,6 +31,14 @@ var SITE = {
     { title: "Still I Block", note: "Unreleased · Jon Swaii", file: "music/still-i-block.mp3" }
   ],
 
+  // Paintings: story, size and prices show on each piece's card in the gallery. Leave "" to hide.
+  art: {
+    u1:  { story: "", size: "", original: "", prints: "" },
+    u2:  { story: "", size: "", original: "", prints: "" },
+    ifl: { story: "", size: "", original: "", prints: "" },
+    ltd: { story: "", size: "", original: "", prints: "" }
+  },
+
   // Crush Depth vault: plays from the room through the mouth
   vault: [
     { title: "I Need You to Keep It", note: "Unreleased · Jon Swaii", file: "music/i-need-you-to-keep-it.mp3" },

@@ -214,9 +214,16 @@ function buildRoom(){
 const ITEMS={};
 function addItem(key,obj,info){obj.traverse(o=>{if(o.isMesh)o.userData.key=key;});pickables.push(obj);ITEMS[key]=Object.assign({obj},info);}
 const loader=new THREE.TextureLoader();
+function haloTex(){if(haloTex.t)return haloTex.t;const c=cnv(256,256),x=c.getContext('2d');const g=x.createRadialGradient(128,128,10,128,128,128);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.45,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256);return haloTex.t=tex(c);}
+function dominant(img){try{const c=cnv(40,40),x=c.getContext('2d');x.drawImage(img,0,0,40,40);const d=x.getImageData(0,0,40,40).data;let r=0,g=0,b=0,w=0;
+  for(let i=0;i<d.length;i+=4){const R1=d[i],G1=d[i+1],B1=d[i+2],mx=Math.max(R1,G1,B1),mn=Math.min(R1,G1,B1),sat=mx?(mx-mn)/mx:0,wt=sat*sat*(mx/255);r+=R1*wt;g+=G1*wt;b+=B1*wt;w+=wt;}
+  if(w<1)return '#bcd0ff';const col=new THREE.Color(r/w/255,g/w/255,b/w/255);const hsl={};col.getHSL(hsl);col.setHSL(hsl.h,Math.min(1,hsl.s*1.25+.15),.6);return '#'+col.getHexString();}catch(e){return '#ffe3c0';}}
 function hang(key,src,wM,hM,pos,rotY,kind,info){
   const g=new THREE.Group();g.position.set(...pos);g.rotation.y=rotY;scene.add(g);
-  const t=loader.load(src);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  const tint=new THREE.SpotLight('#ffffff',0,7,.75,.95,1.2);const halo=new THREE.Mesh(new THREE.PlaneGeometry(wM*2.6,hM*1.9),new THREE.MeshBasicMaterial({map:haloTex(),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,color:'#ffffff'}));
+  halo.position.set(0,0,.002);g.add(halo);
+  const t=loader.load(src,(tx)=>{const col=dominant(tx.image);tint.color.set(col);tint.intensity=9;halo.material.color.set(col);halo.material.opacity=.32;});t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  tint.position.copy(g.localToWorld(new THREE.Vector3(0,-hM/2-.2,1.4)));tint.target.position.copy(g.localToWorld(new THREE.Vector3(0,.2,0)));scene.add(tint,tint.target);
   const depth=kind==='paper'?.004:kind==='canvas'?.035:.022;
   const side=std({color:kind==='plywood'?'#b48a5a':'#efe9dd',roughness:.85});
   const front=std({map:t,roughness:.75});
@@ -238,7 +245,7 @@ function vinylTex(){const s=1024,c=cnv(s,s),x=c.getContext('2d');x.fillStyle='#0
   x.fillStyle=PAL.red;x.beginPath();x.arc(s/2,s/2,s*.16,0,7);x.fill();
   x.fillStyle='#f3ead8';x.font=`${s*.035}px "Archivo Black"`;x.textAlign='center';x.fillText('JON SWAII',s/2,s/2-s*.06);
   x.font=`${s*.022}px "IBM Plex Mono"`;x.fillText('GLASS KNOT · 33⅓',s/2,s/2+s*.09);x.fillStyle='#111';x.beginPath();x.arc(s/2,s/2,s*.012,0,7);x.fill();return tex(c);}
-let record,arm,armRest=-.42,armPlay=-.05;const RECPOS=new THREE.Vector3(.1,.75,-9.6);
+let record,arm,armRest=-.42,armPlay=-.05,wheelKick=0;const RECPOS=new THREE.Vector3(.1,.75,-9.6);
 function turntable(){
   const g=new THREE.Group();g.position.set(0,0,ROOM.z0+.36);scene.add(g);
   const wd=std({map:wood(),roughness:.45,metalness:.05}),wh=std({color:'#f2efe9',roughness:.55}),al=std({color:'#c9cbcf',metalness:1,roughness:.3}),
@@ -421,6 +428,73 @@ function floorStuff(){
   for(let i=0;i<5;i++)box(.44,.025,.1,lad,[0,.3+i*.33,-.17+i*.032],L);
 }
 
+/* ---------------------------------------------------- the mouth is sealed for now */
+let wheel;
+function hatch(){
+  const c=cnv(480,640),x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,640);g.addColorStop(0,'#2a2433');g.addColorStop(1,'#1a1622');x.fillStyle=g;x.fillRect(0,0,480,640);
+  for(let i=0;i<4000;i++){x.fillStyle=`rgba(${R(120,200)|0},${R(100,160)|0},${R(150,210)|0},${R(.02,.07)})`;x.fillRect(R(0,480),R(0,640),2,2);}
+  x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=4;[160,320,480].forEach(y=>{x.beginPath();x.moveTo(0,y);x.lineTo(480,y);x.stroke();});
+  x.fillStyle='rgba(210,200,230,.35)';for(let px=14;px<480;px+=30)for(const y of [14,170,330,490,626]){x.beginPath();x.arc(px,y,4,0,7);x.fill();}
+  for(let i=0;i<6;i++){const rx=R(0,480),ry=R(0,300);const rg=x.createLinearGradient(rx,ry,rx,ry+R(120,300));rg.addColorStop(0,'rgba(160,70,30,.45)');rg.addColorStop(1,'rgba(160,70,30,0)');x.fillStyle=rg;x.fillRect(rx,ry,R(4,10),R(120,300));}
+  x.save();x.font='54px "Archivo Black"';x.textAlign='center';x.fillStyle='#e9e2d0';x.fillText('CRUSH',240,110);x.fillText('DEPTH',240,168);x.restore();
+  for(let i=0;i<5;i++)drip(x,R(110,370),170,'rgba(233,226,208,.85)',R(20,90),R(2,5));
+  x.save();x.translate(240,560);x.rotate(-.04);x.fillStyle=PAL.red;x.globalAlpha=.9;x.fillRect(-170,-34,340,60);x.globalAlpha=1;x.font='36px "Archivo Black"';x.textAlign='center';x.fillStyle='#f3ead8';x.fillText('COMING SOON',0,10);x.restore();
+  scrawl(x,'not yet.',300,620,30,-.05,'#e9e2d0','Reenie Beanie');
+  const g3=new THREE.Group();g3.position.set(ROOM.x1-.06,0,-7.5);g3.rotation.y=-Math.PI/2;scene.add(g3);
+  const steel=std({map:tex(c),roughness:.5,metalness:.55});
+  const door=new THREE.Mesh(new THREE.BoxGeometry(2.4,3.2,.12),[steel,steel,steel,steel,steel,steel]);door.position.set(0,1.6,0);door.castShadow=door.receiveShadow=true;g3.add(door);
+  // heavy hatch wheel
+  const brass=std({color:'#9c7a46',metalness:1,roughness:.35});
+  wheel=new THREE.Group();wheel.position.set(0,1.55,.12);g3.add(wheel);
+  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(.34,.035,16,48),brass));
+  for(let i=0;i<4;i++){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.68,10),brass);sp.rotation.z=i*Math.PI/4;wheel.add(sp);}
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.08,24),brass);hub.rotation.x=Math.PI/2;wheel.add(hub);
+  // chain across it
+  const link=std({color:'#6d6a66',metalness:1,roughness:.4});
+  for(const [a,y0] of [[.55,.6],[-.55,.6]]){for(let i=0;i<16;i++){const l=new THREE.Mesh(new THREE.TorusGeometry(.045,.012,8,16),link);
+    l.position.set(-1.05+i*.14,y0+1.0+(a>0?i*.14*Math.tan(a):(15-i)*.14*Math.tan(-a)),.15);l.rotation.y=i%2?Math.PI/2:0;l.rotation.z=a;g3.add(l);}}
+  const lock=box(.12,.15,.06,std({color:'#b08d57',metalness:1,roughness:.3}),[0,1.68,.2],g3);
+  const glow=new THREE.PointLight('#b07bff',1.2,3);glow.position.set(-.4,.2,0);g3.add(glow);
+  addItem('deep',g3,{w:2.4,h:3.2,kind:'deep',center:new THREE.Vector3(ROOM.x1,1.6,-7.5),normal:new THREE.Vector3(-1,0,0),title:'Crush Depth',meta:'Coming soon.'});
+}
+
+/* ---------------------------------------------------- the paint wall: visitors paint on it */
+let paintCtx,paintTex,paintMesh,brushCol=PAL.orange,brushSize=14,dripOn=true,painting=false,lastUV=null;const drips=[];
+function primed(){const c=paintCtx,w=1536,h=1024;c.fillStyle='#fbfaf6';c.fillRect(0,0,w,h);
+  for(let i=0;i<3000;i++){c.fillStyle=`rgba(200,195,185,${R(.05,.18)})`;c.fillRect(R(0,w),R(0,h),2,2);}
+  c.globalAlpha=.25;scrawl(c,'paint something.',w*.34,h*.52,64,-.03,PAL.blue,'Reenie Beanie',1);c.globalAlpha=1;}
+function paintWall(){
+  const c=cnv(1536,1024);paintCtx=c.getContext('2d');paintTex=tex(c);primed();
+  try{const saved=localStorage.getItem('swaii-wall');if(saved){const im=new Image();im.onload=()=>{paintCtx.drawImage(im,0,0);paintTex.needsUpdate=true;};im.src=saved;}}catch(e){}
+  const g=new THREE.Group();g.position.set(ROOM.x0+.02,0,1.75);g.rotation.y=Math.PI/2;scene.add(g);
+  box(2.56,1.76,.03,std({color:'#e8e2d6',roughness:.8}),[0,1.55,.015],g);
+  paintMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.6),std({map:paintTex,roughness:.7}));paintMesh.position.set(0,1.55,.032);g.add(paintMesh);
+  const tape=std({color:'#d9cf9e',roughness:.8,transparent:true,opacity:.9});
+  for(const [x,y,r] of [[-1.2,2.35,.6],[1.2,2.35,-.6],[-1.2,.75,-.6],[1.2,.75,.6]]){const tp=new THREE.Mesh(new THREE.PlaneGeometry(.22,.07),tape);tp.position.set(x,y,.036);tp.rotation.z=r;g.add(tp);}
+  const sc=cnv(512,80),sx=sc.getContext('2d');sx.fillStyle='rgba(0,0,0,0)';sx.clearRect(0,0,512,80);sx.font='46px "Permanent Marker"';sx.fillStyle=PAL.black;sx.fillText('YOUR WALL →',20,58);
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.19),std({map:tex(sc),transparent:true,roughness:.9}));sign.position.set(-.5,2.62,.02);g.add(sign);
+  const sp=new THREE.SpotLight('#fff3df',20,7,.5,.7,1.4);sp.position.copy(g.localToWorld(new THREE.Vector3(0,3.2,1.9)));sp.target.position.copy(g.localToWorld(new THREE.Vector3(0,1.55,0)));scene.add(sp,sp.target);
+  addItem('paint',g,{w:2.6,h:1.8,kind:'paint',center:new THREE.Vector3(ROOM.x0,1.55,1.75),normal:new THREE.Vector3(1,0,0),title:'Your wall',meta:'Pick a color and paint right on it.'});
+}
+function dab(u,v,prev){const c=paintCtx,X=u*1536,Y=(1-v)*1024;c.strokeStyle=brushCol;c.fillStyle=brushCol;c.lineCap='round';c.lineJoin='round';
+  if(prev){const PX_=prev.u*1536,PY=(1-prev.v)*1024;const n=Math.ceil(Math.hypot(X-PX_,Y-PY)/3);
+    for(let i=0;i<=n;i++){const t=i/n,x=PX_+(X-PX_)*t,y=PY+(Y-PY)*t;for(let k=0;k<5;k++){c.globalAlpha=R(.25,.6);c.beginPath();c.arc(x+R(-brushSize*.35,brushSize*.35),y+R(-brushSize*.35,brushSize*.35),brushSize*R(.25,.5),0,7);c.fill();}}}
+  else{for(let k=0;k<10;k++){c.globalAlpha=R(.3,.7);c.beginPath();c.arc(X+R(-brushSize*.4,brushSize*.4),Y+R(-brushSize*.4,brushSize*.4),brushSize*R(.3,.55),0,7);c.fill();}}
+  c.globalAlpha=1;
+  if(dripOn&&Math.random()<.12+brushSize/400)drips.push({x:X+R(-brushSize*.3,brushSize*.3),y:Y,w:Math.max(2,brushSize*R(.12,.3)),left:R(30,160)+brushSize*3,col:brushCol});
+  paintTex.needsUpdate=true;}
+function runDrips(){if(!drips.length)return;const c=paintCtx;for(let i=drips.length-1;i>=0;i--){const d=drips[i];const st=Math.min(d.left,R(1.5,4));
+  c.fillStyle=d.col;c.globalAlpha=.85;c.fillRect(d.x-d.w/2,d.y,d.w,st+1);d.y+=st;d.left-=st;d.w*=.997;
+  if(d.left<=0||d.y>1020){c.beginPath();c.arc(d.x,d.y,d.w*.75,0,7);c.fill();drips.splice(i,1);}}c.globalAlpha=1;paintTex.needsUpdate=true;}
+function saveWall(){try{localStorage.setItem('swaii-wall',paintCtx.canvas.toDataURL('image/jpeg',.85));}catch(e){}}
+function paintHit(e){mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);const h=ray.intersectObject(paintMesh)[0];return h?h.uv:null;}
+
+document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{brushCol=b.dataset.col;document.querySelectorAll('[data-col]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));});
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{brushSize=+b.dataset.size;document.querySelectorAll('[data-size]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));});
+$('#drip').onclick=()=>{dripOn=!dripOn;$('#drip').textContent=dripOn?'Drips on':'Drips off';$('#drip').setAttribute('aria-pressed',dripOn?'true':'false');};
+$('#wclear').onclick=()=>{drips.length=0;primed();paintTex.needsUpdate=true;try{localStorage.removeItem('swaii-wall');}catch(e){}};
+$('#wsave').onclick=()=>{saveWall();const a=document.createElement('a');a.download='my-wall-jonswaii.png';a.href=paintCtx.canvas.toDataURL('image/png');a.click();};
+
 /* ---------------------------------------------------------- lighting */
 function lights(){
   scene.add(new THREE.HemisphereLight('#fffaf0','#8f877b',.45));
@@ -444,26 +518,33 @@ function focusPose(it){
   const n=it.normal||new THREE.Vector3(0,0,1).applyQuaternion(it.obj.getWorldQuaternion(new THREE.Quaternion()));
   const drop=Math.tan(vfov/2)*d*(innerWidth<700?.32:.18);   // look a little low so the piece sits above the panel
   const pos=c.clone().addScaledVector(n,d);pos.y=Math.max(1.1,Math.min(3.2,c.y+(it.kind==='rec'||it.kind==='radio'?.45:0)));
-  const look=c.clone();look.y-=drop;pos.y-=drop*.0;return {pos,look};
+  const look=c.clone();look.y-=drop;
+  if(innerWidth>=900){const side=new THREE.Vector3().crossVectors(n,new THREE.Vector3(0,1,0)).normalize();const off=Math.tan(vfov/2)*aspect*d*.24;look.addScaledVector(side,off);pos.addScaledVector(side,off);}
+  if(innerWidth>=900)look.y+=drop*.9;
+  return {pos,look};
 }
 function tweenTo(pose,ms=1300,queue=[]){const p0=camPos.clone(),l0=camLook.clone(),t0=performance.now();anim={p0,l0,p1:pose.pos.clone(),l1:pose.look.clone(),t0,ms,queue};}
 function tweenPath(poses,ms){tweenTo(poses[0],ms,poses.slice(1));}
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<700?74:58;camera.updateProjectionMatrix();
-  if(!anim){const p=cur==='deep'?ITEMS.deep.path[1]:cur?focusPose(ITEMS[cur]):{pos:OV.pos,look:overviewLook()};camPos.copy(p.pos);camLook.copy(p.look);}}
+  if(!anim){const p=cur?focusPose(ITEMS[cur]):{pos:OV.pos,look:overviewLook()};camPos.copy(p.pos);camLook.copy(p.look);}}
 
 /* ---------------------------------------------------------- ui */
 const ui={panel:$('#panel'),pt:$('#pt'),pm:$('#pm'),hint:$('#hint'),scene:$('#scene')};
-const ORDER=['ifl','u1','rec','u2','ltd','radio','tv','deep'];
+const ORDER=['ifl','u1','rec','u2','ltd','radio','tv','paint','deep'];
 function show(k){const was=cur;cur=k;const it=ITEMS[k];ui.scene.classList.add('focus');ui.hint.classList.remove('on');
-  if(it.path)tweenPath(it.path,1200);else if(was==='deep')tweenPath([ITEMS.deep.path[0],focusPose(it)],1100);else tweenTo(focusPose(it));
-  SND.deep(k==='deep');
+  tweenTo(focusPose(it));SND.deep(k==='deep');
   ui.pt.textContent=it.title;ui.pm.textContent=it.meta;
+  if(it.kind==='art'){const a=(SITE.art||{})[k]||{};const st=$('#pstory'),pr=$('#pprice');
+    st.textContent=a.story||'';st.hidden=!a.story;
+    const bits=[];if(a.size)bits.push(a.size);if(a.original)bits.push('Original '+a.original);if(a.prints)bits.push('Prints '+a.prints);
+    pr.textContent=bits.join(' · ');pr.hidden=!bits.length;
+    $('#pinq').href='https://ig.me/m/jonswaii';$('#pinq').textContent=a.original&&/sold/i.test(a.original)?'Ask about prints':'Inquire about this piece';}
   document.querySelectorAll('.x').forEach(x=>x.hidden=x.dataset.x!==it.kind);
   $('.pnav').hidden=ORDER.indexOf(k)<0;ui.panel.hidden=false;
   history.replaceState&&history.replaceState(null,'','#'+k);}
 function back(){const was=cur;cur=null;ui.scene.classList.remove('focus');ui.panel.hidden=true;SND.deep(false);
-  if(was==='deep')tweenPath([{pos:ITEMS.deep.path[0].pos,look:new THREE.Vector3(-2,1.7,-7.5)},{pos:OV.pos,look:overviewLook()}],1100);else tweenTo({pos:OV.pos,look:overviewLook()});history.replaceState&&history.replaceState(null,'',location.pathname);}
+  tweenTo({pos:OV.pos,look:overviewLook()});history.replaceState&&history.replaceState(null,'',location.pathname);}
 function step(n){let i=ORDER.indexOf(cur);if(i<0)i=0;show(ORDER[(i+n+ORDER.length)%ORDER.length]);}
 $('#proom').onclick=back;$('#pprev').onclick=()=>step(-1);$('#pnext').onclick=()=>step(1);
 $('#tostreet').onclick=()=>{back();ui.scene.classList.remove('in');};
@@ -472,25 +553,27 @@ addEventListener('keydown',e=>{if(!ui.scene.classList.contains('in')||document.q
 
 // look around + pick
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let drag=null,moved=false;
-canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};moved=false;});
+canvas.addEventListener('pointerdown',e=>{
+  if(cur==='paint'){const uv=paintHit(e);if(uv){painting=true;lastUV={u:uv.x,v:uv.y};dab(uv.x,uv.y,null);canvas.setPointerCapture(e.pointerId);return;}}
+  drag={x:e.clientX,y:e.clientY,yaw,pitch};moved=false;});
 addEventListener('pointermove',e=>{
+  if(painting){const uv=paintHit(e);if(uv){const p={u:uv.x,v:uv.y};dab(p.u,p.v,lastUV);lastUV=p;}return;}
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)moved=true;
     if(moved&&!cur){yaw=THREE.MathUtils.clamp(drag.yaw+dx*.0035,-1.05,1.05);pitch=THREE.MathUtils.clamp(drag.pitch-dy*.0025,-.28,.3);anim=null;camLook.copy(overviewLook());}}
   else if(e.pointerType==='mouse'){const k=pick(e);canvas.style.cursor=k?'pointer':(cur?'default':'grab');}
 });
-addEventListener('pointerup',e=>{if(drag&&!moved){const k=pick(e);onPick(k);}drag=null;});
+addEventListener('pointerup',e=>{if(painting){painting=false;lastUV=null;setTimeout(saveWall,1500);return;}if(drag&&!moved){const k=pick(e);onPick(k);}drag=null;});
 function pick(e){mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);
   const hit=ray.intersectObjects(pickables,true)[0];return hit?hit.object.userData.key:null;}
 function onPick(k){if(!k)return;const it=ITEMS[k];
   if(cur!==k){show(k);return;}
   if(it.kind==='art'){const lb=$('#lb');lb.querySelector('img').src=it.src;lb.querySelector('img').alt=it.title;lb.querySelector('.cap').textContent=it.title+' · '+it.meta.replace('Jon Swaii · ','');lb.showModal();}
-  else if(it.kind==='rec')toggleDeck();else if(it.kind==='deep'){}else if(it.kind==='radio')tune();else if(it.kind==='tv')tvPlay();}
+  else if(it.kind==='rec')toggleDeck();else if(it.kind==='paint'){}else if(it.kind==='deep'){wheelKick=1;SND.creak&&SND.creak();}else if(it.kind==='radio')tune();else if(it.kind==='tv')tvPlay();}
 $('#lbx').onclick=()=>$('#lb').close();$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')e.target.close();});
 
 /* records */
 const au=$('#vinyl'),sl=$('#sleeves'),now=$('#now'),nowt=$('#nowt'),nowbtn=$('#nowbtn');
-const tracks=(SITE.unreleased||[]).concat((SITE.vault||[]).map(t=>Object.assign({vault:true},t)));let ct=-1;const btns=[];
-const vl=$('#vault');
+const tracks=(SITE.unreleased||[]).slice();let ct=-1;const btns=[];const vl=null;
 tracks.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
   b.innerHTML=`<span>${String(i+1).padStart(2,'0')}</span><b></b><span class="st"></span>`;b.querySelector('b').textContent=t.title;b.onclick=()=>play(i);(t.vault&&vl?vl:sl).appendChild(b);btns.push(b);
   fetch(t.file,{method:'HEAD'}).then(r=>{if(!r.ok)throw 0;}).catch(()=>{b.disabled=true;b.querySelector('.st').textContent='not pressed yet';});});
@@ -498,9 +581,31 @@ function paintNow(){const on=!au.paused;ui.scene.classList.toggle('playing',on);
   now.hidden=ct<0;if(ct>=0)nowt.textContent=(on?'Now playing · ':'Paused · ')+tracks[ct].title;nowbtn.textContent=on?'❚❚':'▶';nowbtn.setAttribute('aria-label',on?'Pause':'Play');}
 function play(i){if(i!==ct){ct=i;au.src=tracks[i].file;}au.play().catch(()=>{});}
 function firstOk(){const i=btns.findIndex(b=>!b.disabled);return i<0?0:i;}
-function toggleDeck(){if(ct<0)play(firstOk());else if(au.paused)au.play();else au.pause();}
+function toggleDeck(){if(ct<0)play(firstOk());else if(au.paused){braking=false;setRate();au.play();}else au.pause();}
+// deck: 33/45, pitch fader, brake, scratch
+let rpm=1,pitchPct=0,braking=false,scratching=false,spinV=0;
+['preservesPitch','mozPreservesPitch','webkitPreservesPitch'].forEach(k=>{try{au[k]=false;}catch(e){}});
+function rate(){return rpm*(1+pitchPct/100);}
+function setRate(){try{au.playbackRate=Math.max(.0625,rate());}catch(e){}}
+document.querySelectorAll('[data-rpm]').forEach(b=>b.onclick=()=>{rpm=b.dataset.rpm==='45'?1.35:1;document.querySelectorAll('[data-rpm]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));setRate();});
+const pf=$('#pitch'),pv=$('#pv');pf.oninput=()=>{pitchPct=+pf.value;pv.textContent=(pitchPct>0?'+':'')+pitchPct+'%';setRate();};
+pf.ondblclick=()=>{pf.value=0;pf.oninput();};
+$('#brake').onclick=()=>{if(au.paused||braking)return;braking=true;const r0=au.playbackRate,t0=performance.now();
+  (function slow(){if(!braking)return;const k=Math.min(1,(performance.now()-t0)/1400);try{au.playbackRate=Math.max(.0625,r0*(1-k)*(1-k));}catch(e){}
+    if(k<1)requestAnimationFrame(slow);else{au.pause();braking=false;setRate();}})();};
+const plat=$('#platter'),pvin=plat.querySelector('.vinyl');let pAng=0,lastA=null,lastT=0,wasPlaying=false;
+function angleAt(e){const r=plat.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2));}
+plat.addEventListener('pointerdown',e=>{if(ct<0){play(firstOk());}scratching=true;wasPlaying=!au.paused;lastA=angleAt(e);lastT=performance.now();plat.setPointerCapture(e.pointerId);plat.classList.add('hold');if(au.paused)au.play().catch(()=>{});e.preventDefault();});
+plat.addEventListener('pointermove',e=>{if(!scratching)return;const a=angleAt(e),now_=performance.now();let d=a-lastA;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;
+  const dt=Math.max(8,now_-lastT);const v=d/dt*1000/(Math.PI*2*.55);   // in "normal speeds"
+  pAng+=d;pvin.style.transform=`rotate(${pAng}rad)`;if(record)record.rotation.y-=d;spinV=v;
+  if(v>=0){try{au.playbackRate=Math.min(4,Math.max(.0625,v));}catch(e){}}
+  else{try{au.playbackRate=.0625;au.currentTime=Math.max(0,au.currentTime+d*.55/(Math.PI*2)*1.8);}catch(e){}}
+  SND.scratch&&SND.scratch(v);lastA=a;lastT=now_;});
+function endScratch(){if(!scratching)return;scratching=false;plat.classList.remove('hold');spinV=0;setRate();if(!wasPlaying)au.pause();}
+plat.addEventListener('pointerup',endScratch);plat.addEventListener('pointercancel',endScratch);
 nowbtn.onclick=()=>au.paused?au.play():au.pause();
-au.addEventListener('play',()=>{SND.needle(true);paintNow();});au.addEventListener('pause',()=>SND.needle(false));au.addEventListener('pause',paintNow);
+au.addEventListener('play',()=>{if(!scratching)SND.needle(true);paintNow();});au.addEventListener('pause',()=>SND.needle(false));au.addEventListener('pause',paintNow);
 au.addEventListener('ended',()=>{let n=ct;for(let k=1;k<=btns.length;k++){const j=(ct+k)%btns.length;if(!btns[j].disabled){n=j;break;}}play(n);});
 
 /* tv */
@@ -549,7 +654,8 @@ const SND={ctx:null,out:null,on:true,duck:false,
     for(let i=0;i<n;i++){const b=c.createBuffer(1,c.sampleRate*.09,c.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/d.length,5);
       const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=i%2?420:340;f.Q.value=.9;const g=c.createGain();g.gain.value=.5;
       s.connect(f).connect(g).connect(this.out);s.start(t0+i*gap+Math.random()*.03);}},
-  needle(on){const c=this.ctx;if(!c)return;this.crackle.gain.setTargetAtTime(on?.09:0,c.currentTime,.2);
+  needle(on){const c=this.ctx;if(!c)return;const g=this.crackle.gain;g.cancelScheduledValues(c.currentTime);g.setValueAtTime(g.value,c.currentTime);
+    if(on){g.linearRampToValueAtTime(.08,c.currentTime+.08);g.setTargetAtTime(0,c.currentTime+.9,.35);}else g.setTargetAtTime(0,c.currentTime,.1);
     if(on){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(120,c.currentTime);o.frequency.exponentialRampToValueAtTime(40,c.currentTime+.15);
       g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.2);o.connect(g).connect(this.out);o.start();o.stop(c.currentTime+.25);}},
   deep(on){const c=this.ctx;if(!c)return;this.rumble.gain.setTargetAtTime(on?.55:0,c.currentTime,.8);this.tone.gain.setTargetAtTime(on?.015:.05,c.currentTime,.8);
@@ -560,6 +666,10 @@ const SND={ctx:null,out:null,on:true,duck:false,
     o.connect(f).connect(g).connect(this.out);o.start();l.start();o.stop(t+1.8);l.stop(t+1.8);},
   mix(dist,inDeep){if(!this.ctx)return;const v=Math.max(.14,Math.min(1,1.25-dist/9))*(this.duck?.25:1);this.music.gain.setTargetAtTime(v,this.ctx.currentTime,.15);
     this.mlp.frequency.setTargetAtTime(inDeep?520:18000,this.ctx.currentTime,.3);},
+  scratch(v){const c=this.ctx;if(!c)return;const now_=c.currentTime;if(now_-(this.sT||0)<.035)return;this.sT=now_;
+    const b=c.createBuffer(1,c.sampleRate*.06,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length);
+    const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=Math.min(4000,300+Math.abs(v)*900);f.Q.value=2.5;
+    const g=c.createGain();g.gain.value=Math.min(.35,.06+Math.abs(v)*.08);s.connect(f).connect(g).connect(this.out);s.start();},
   toggle(){this.on=!this.on;if(this.out)this.out.gain.setTargetAtTime(this.on?1:0,this.ctx.currentTime,.05);return this.on;}};
 const sb=$('#snd');if(sb)sb.onclick=()=>{SND.start();const on=SND.toggle();sb.textContent=on?'Sound on':'Sound off';sb.setAttribute('aria-pressed',on?'true':'false');};
 
@@ -571,7 +681,7 @@ async function boot(){
   hang('u2','art/08.jpg',1.66,2.24,[2.75,1.85,ROOM.z0+.005],0,'plywood',{title:'Untitled II',meta:'Jon Swaii · Mixed media on burnt plywood, poem panel, flag'});
   hang('ifl','art/01.jpg',1.5,1.5,[ROOM.x0+.005,1.8,-7.2],Math.PI/2,'canvas',{title:'I Forgot to Live',meta:'Jon Swaii · Ink + paint on canvas'});
   hang('ltd','art/04.jpg',1.05,1.4,[ROOM.x1-.005,1.7,-3.1],-Math.PI/2,'paper',{title:'Let the Drugs Kill Me',meta:'Jon Swaii · Ballpoint on paper'});
-  turntable();tv();radio();exitSign();crushRoom();floorStuff();
+  turntable();tv();radio();exitSign();hatch();paintWall();floorStuff();
   resize();camPos.copy(OV.pos).add(new THREE.Vector3(0,0,1.2));camLook.copy(overviewLook());
   $('#scene').classList.add('ready');
   renderer.setAnimationLoop(loop);
@@ -582,7 +692,10 @@ function loop(t){
   if(anim){const k=Math.min(1,(t-anim.t0)/anim.ms),e=ease(k);camPos.lerpVectors(anim.p0,anim.p1,e);camLook.lerpVectors(anim.l0,anim.l1,e);if(k>=1){const q=anim.queue||[];anim=null;if(q.length)tweenTo(q[0],1100,q.slice(1));}}
   camera.position.copy(camPos);camera.lookAt(camLook);
   const playing=!au.paused;
-  if(record&&playing)record.rotation.y-=0.035*((t-last)/16.7||1);
+  if(record&&playing&&!scratching)record.rotation.y-=0.035*(au.playbackRate||1)*((t-last)/16.7||1);
+  if(pvin&&playing&&!scratching){pAng+=0.035*(au.playbackRate||1)*((t-last)/16.7||1);pvin.style.transform=`rotate(${pAng}rad)`;}
+  runDrips();
+  if(wheel){wheelKick*=.92;wheel.rotation.z=Math.sin(t*.03)*.12*wheelKick;}
   if(arm){const target=playing?armPlay:armRest;arm.rotation.y+=(target-arm.rotation.y)*.06;}
   if(t-(drawTV.t||0)>70){drawTV(t);drawTV.t=t;if(portCtx)drawPort(t);if(gaugeCtx){depth+=(cur==='deep'?.35:-.2);depth=Math.max(212,Math.min(468,depth));drawGauge(t);}}
   SND.mix(camera.position.distanceTo(RECPOS),cur==='deep');
