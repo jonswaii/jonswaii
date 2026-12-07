@@ -668,14 +668,14 @@ function route(was,target){ // walk through the door when crossing rooms
   if(a===b)return tweenTo(target);
   if(b)return tweenPath([{pos:DOOR_OUT,look:new THREE.Vector3(LR.x0,1.6,-6.5)},{pos:DOOR_IN,look:new THREE.Vector3(LR.x0,1.55,-6.5)},target],950);
   tweenPath([{pos:DOOR_IN,look:new THREE.Vector3(0,1.65,-6.5)},{pos:DOOR_OUT,look:new THREE.Vector3(2,1.65,-6.5)},target],950);}
-function show(k){const was=cur;cur=k;ui.hint.classList.remove('on');const it=ITEMS[k];ui.scene.classList.add('focus');ui.hint.classList.remove('on');
+function show(k){const was=cur;cur=k;TRACK.once('view',k);ui.hint.classList.remove('on');const it=ITEMS[k];ui.scene.classList.add('focus');ui.hint.classList.remove('on');
   route(was,focusPose(it));SND.deep(k==='deep');
   ui.pt.textContent=it.title;ui.pm.textContent=it.meta;
   if(it.kind==='art'){const a=(SITE.art||{})[k]||{};const st=$('#pstory'),pr=$('#pprice');
     st.textContent=a.story||'';st.hidden=!a.story;
     const bits=[];if(a.size)bits.push(a.size);if(a.original)bits.push('Original '+a.original);if(a.prints)bits.push('Prints '+a.prints);
     pr.textContent=bits.join(' · ');pr.hidden=!bits.length;
-    $('#pinq').href='https://ig.me/m/jonswaii';$('#pinq').textContent=a.original&&/sold/i.test(a.original)?'Ask about prints':'Inquire about this piece';}
+    $('#pinq').textContent=a.original&&/sold/i.test(a.original)?'Ask about prints':'I want this piece';$('#pinq').onclick=()=>INQ.open(it.title,/sold/i.test(a.original||'')?'print':'original');}
   if(it.kind==='prints')fillPrints();
   if(it.kind==='art')voiceBtn(k);
   if(it.kind==='guest')GB.open();
@@ -734,7 +734,7 @@ tracks.forEach((t,i)=>{const b=document.createElement('button');b.type='button';
   fetch(t.file,{method:'HEAD'}).then(r=>{if(!r.ok)throw 0;}).catch(()=>{b.disabled=true;b.querySelector('.st').textContent='not pressed yet';});});
 function paintNow(){const on=!au.paused;ui.scene.classList.toggle('playing',on);btns.forEach((b,i)=>b.setAttribute('aria-pressed',i===ct&&on?'true':'false'));
   now.hidden=ct<0;if(ct>=0)nowt.textContent=(on?'Now playing · ':'Paused · ')+tracks[ct].title;nowbtn.textContent=on?'❚❚':'▶';nowbtn.setAttribute('aria-label',on?'Pause':'Play');}
-function play(i){if(i!==ct){ct=i;au.src=tracks[i].file;setLabel(i);pulled=i;pullT=performance.now();chops=null;}au.play().catch(()=>{});}
+function play(i){TRACK.add('play',tracks[i]&&tracks[i].title);if(i!==ct){ct=i;au.src=tracks[i].file;setLabel(i);pulled=i;pullT=performance.now();chops=null;}au.play().catch(()=>{});}
 let pulled=-1,pullT=0,chops=null;
 function firstOk(){const i=btns.findIndex(b=>!b.disabled);return i<0?0:i;}
 function toggleDeck(){if(ct<0)play(firstOk());else if(au.paused){braking=false;setRate();au.play();}else au.pause();}
@@ -908,6 +908,33 @@ const NET={sb:null,ready:false,me:(()=>{try{let v=localStorage.getItem('swaii-id
     try{const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');this.sb=mod.createClient(c.url,c.key,{auth:{persistSession:false}});this.ready=true;
       document.body.classList.add('online');document.body.classList.remove('offline');GB.load();WALL.load();GHOSTS.join();}catch(e){console.error('network',e);document.body.classList.add('offline');}},
   sendStroke(pts,col,size,drp){if(!this.ready||!pts||!pts.length)return;this.sb.from('wall_strokes').insert({pts,color:col,size,drips:drp,by_id:this.me}).then(r=>{if(r.error)console.error(r.error);});}};
+// what people do in the building, anonymously (visitor id is a random string on their device)
+const TRACK={q:[],t0:Date.now(),seen:new Set(),
+  add(kind,target,meta){this.q.push({visitor_id:NET.me,kind,target:target?String(target).slice(0,80):null,meta:meta||null});if(this.q.length>25)this.flush();},
+  once(kind,target,meta){const k=kind+'|'+target;if(this.seen.has(k))return;this.seen.add(k);this.add(kind,target,meta);},
+  async flush(){if(!NET.ready||!this.q.length)return;const batch=this.q.splice(0,50);const {error}=await NET.sb.from('events').insert(batch);if(error){console.error(error);}},
+  beacon(){if(!this.q.length)return;const c=SITE.supabase||{};if(!c.url)return;const batch=this.q.splice(0,50);
+    try{fetch(c.url+'/rest/v1/events',{method:'POST',keepalive:true,headers:{'apikey':c.key,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(batch)});}catch(e){}}};
+{const u=new URL(location.href),utm={};['utm_source','utm_medium','utm_campaign','ref','src'].forEach(k=>{const v=u.searchParams.get(k);if(v)utm[k]=v.slice(0,40);});
+  let back=false;try{back=!!localStorage.getItem('swaii-seen');localStorage.setItem('swaii-seen','1');}catch(e){}
+  TRACK.add('visit',location.hash.slice(1)||null,Object.assign({ref:(document.referrer||'direct').slice(0,120),mobile:innerWidth<700,w:innerWidth,h:innerHeight,returning:back,tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||'').slice(0,40)},utm));
+  setInterval(()=>TRACK.flush(),6000);
+  addEventListener('pagehide',()=>{TRACK.add('leave',null,{seconds:Math.round((Date.now()-TRACK.t0)/1000),faces:FACES.got.size});TRACK.beacon();});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){TRACK.add('away',null,{seconds:Math.round((Date.now()-TRACK.t0)/1000)});TRACK.beacon();}});}
+const INQ={piece:null,open(piece,kind){this.piece=piece||null;$('#inqpiece').textContent=piece?'About: '+piece:'Commissions, prints, originals';
+    document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===(kind||'original')?'true':'false'));
+    try{const n=localStorage.getItem('swaii-name');if(n&&!$('#inqname').value)$('#inqname').value=n;}catch(e){}
+    $('#inqst').textContent='';$('#inqform').hidden=false;$('#inqdone').hidden=true;$('#inq').showModal();TRACK.add('inquire_open',piece||'general');},
+  async send(){const name=$('#inqname').value.trim().slice(0,60),contact=$('#inqcontact').value.trim(),msg=$('#inqmsg').value.trim().slice(0,600),st=$('#inqst');
+    const kind=document.querySelector('[data-kind][aria-pressed="true"]')?.dataset.kind||'other';
+    if(!name){st.textContent='What’s your name?';return;}
+    if(!(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(contact)||/^[+\d][\d\s().-]{8,}$/.test(contact))){st.textContent='Leave a number or email so I can get back to you.';return;}
+    if(!NET.ready){location.href='https://ig.me/m/jonswaii';return;}
+    st.textContent='Sending…';const {error}=await NET.sb.from('inquiries').insert({name,contact,piece:this.piece,kind,message:msg||null,visitor_id:NET.me});
+    if(error){st.textContent='Didn’t go through. Try again or DM me.';return;}
+    TRACK.add('inquiry',this.piece||'general',{kind});try{localStorage.setItem('swaii-name',name);}catch(e){}
+    $('#inqform').hidden=true;$('#inqdone').hidden=false;}};
+document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-kind]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false')));
 const WALL={async load(){const {data,error}=await NET.sb.from('wall_strokes').select('pts,color,size,drips,by_id').order('created_at',{ascending:false}).limit(2500);
     if(error){console.error(error);return;}primed();(data||[]).reverse().forEach(st=>this.replay(st,false));
     $('#wclear').hidden=true;$('#wsave').textContent='Save';ITEMS.paint&&(ITEMS.paint.meta='Everyone paints on the same wall. Add yours.');
@@ -944,12 +971,17 @@ const GB={notes:[],open(){const on=NET.ready;$('#gbform').hidden=!on;$('#gboff')
     try{const last=+localStorage.getItem('gb-last')||0;if(Date.now()-last<60000){st.textContent='One tag a minute. Let it dry.';return;}}catch(e){}
     st.textContent='Shaking the can\u2026';const color=document.querySelector('[data-note][aria-pressed="true"]')?.dataset.note||PAL.orange;
     const row={name,msg:msg||null,color};const {error}=await NET.sb.from('guestbook').insert(row);if(error){st.textContent='Can ran dry. Try again.';console.error(error);return;}
-    try{localStorage.setItem('gb-last',Date.now());}catch(e){}SND.spray&&SND.spray();
+    try{localStorage.setItem('gb-last',Date.now());localStorage.setItem('swaii-name',name);}catch(e){}SND.spray&&SND.spray();TRACK.add('tag',name);
     $('#gbname').value='';$('#gbmsg').value='';st.textContent='You\u2019re on the wall. Forever.';$('#gbnext').hidden=false;}};
-const SU={open(){const on=NET.ready;$('#suform').hidden=!on;$('#suoff').hidden=on;$('#sust').textContent='';},
-  async go(){const v=$('#sucontact').value.trim(),st=$('#sust');const ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)||/^[+\d][\d\s().-]{8,}$/.test(v);
+const SU={open(){const on=NET.ready;$('#suform').hidden=!on;$('#suoff').hidden=on;$('#sust').textContent='';
+    try{const n=localStorage.getItem('swaii-name');if(n&&!$('#suname').value)$('#suname').value=n;}catch(e){}},
+  async go(src='list'){const v=$('#sucontact').value.trim(),st=$('#sust'),name=$('#suname').value.trim().slice(0,40),ig=$('#suig').value.trim().replace(/^@/,'').slice(0,40);
+    const ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)||/^[+\d][\d\s().-]{8,}$/.test(v);
     if(!ok){st.textContent='That doesn’t look like a number or an email.';return;}st.textContent='Writing you down…';
-    const {error}=await NET.sb.from('signups').insert({contact:v});st.textContent=error?'Couldn’t save it. Try again.':'You’re in. I’ll hit you first.';if(!error)$('#sucontact').value='';}};
+    const interests=[...document.querySelectorAll('[data-int][aria-pressed="true"]')].map(b=>b.dataset.int);
+    const {error}=await NET.sb.from('signups').insert({contact:v,name:name||null,instagram:ig||null,interests:interests.length?interests:null,source:src,visitor_id:NET.me});
+    st.textContent=error?'Couldn’t save it. Try again.':'You’re on the list. Watch your phone.';if(!error){$('#sucontact').value='';TRACK.add('signup',src,{interests});try{localStorage.setItem('swaii-listed','1');}catch(e){}}}};
+document.querySelectorAll('[data-int]').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true'));
 
 /* ---------------------------------------------------- who's here: other visitors as shadows */
 const GHOSTS={pool:[],others:{},ch:null,
@@ -983,7 +1015,9 @@ const FACES={spots:[[-9.4,.012,-4.05,0,1,0],[-5.985,.32,-2.6,1,0,0],[3.4,3.6,-4.
   pill(flash){const el=$('#faces');el.hidden=!this.got.size;el.textContent=`Faces ${this.got.size}/${this.spots.length}`;if(flash){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}},
   chime(big){const c=SND.ctx;if(!c)return;const notes=big?[523,659,784,1047]:[659,988];notes.forEach((f,k)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+k*.09;o.type='triangle';o.frequency.value=f;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(SND.out);o.start(t);o.stop(t+.7);});},
-  unlock(){const v=(SITE.vault||[])[0];const d=$('#unlock');if(v){$('#unaudio').src=v.file;$('#untitle').textContent=v.title;}d.showModal();},
+  unlock(){const v=(SITE.vault||[])[0];const d=$('#unlock');if(v){$('#unaudio').src=v.file;$('#untitle').textContent=v.title;}TRACK.add('faces_complete');
+    let listed=false;try{listed=!!localStorage.getItem('swaii-listed');}catch(e){}
+    const gate=NET.ready&&!listed;$('#ungate').hidden=!gate;$('#unopen').hidden=gate;d.showModal();},
   tick(t){this.meshes.forEach((m,i)=>{const p=this.pop[i];if(!p)return;const k=(t-p)/500;if(k>1){m.scale.setScalar(1);this.pop[i]=0;return;}m.scale.setScalar(1+Math.sin(k*Math.PI)*.6);});}};
 
 /* ---------------------------------------------------- the payphone rings */
@@ -1021,7 +1055,14 @@ function voiceBtn(k){const a=(SITE.art||{})[k]||{},b=$('#pvoice');b.hidden=!a.vo
   b.onclick=()=>{if(!vnote.paused&&vnote.dataset.k===k){vnote.pause();b.textContent='▶ Hear it from Jon';return;}vnote.src=a.voice;vnote.dataset.k=k;SND.duck=true;vnote.play();b.textContent='❚❚ Jon’s talking';};
   vnote.onended=vnote.onpause=()=>{SND.duck=false;b.textContent='▶ Hear it from Jon';};}
 document.querySelectorAll('[data-note]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-note]').forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false')));
-$('#gbpost').onclick=()=>GB.post();$('#gbnext').onclick=()=>show('signup');$('#sugo').onclick=()=>SU.go();$('#pickup').onclick=()=>PHONE.pickUp();
+$('#gbpost').onclick=()=>GB.post();$('#gbnext').onclick=()=>show('signup');$('#sugo').onclick=()=>SU.go('list');$('#pickup').onclick=()=>PHONE.pickUp();
+$('#ungo').onclick=async()=>{const v=$('#uncontact').value.trim(),st=$('#unst');
+  if(!(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)||/^[+\d][\d\s().-]{8,}$/.test(v))){st.textContent='Drop a real number or email.';return;}
+  st.textContent='Unlocking\u2026';let name=null;try{name=localStorage.getItem('swaii-name');}catch(e){}
+  const {error}=await NET.sb.from('signups').insert({contact:v,name,interests:['music'],source:'faces',visitor_id:NET.me});
+  if(error){st.textContent='Didn\u2019t go through. Try again.';return;}try{localStorage.setItem('swaii-listed','1');}catch(e){}TRACK.add('signup','faces');
+  $('#ungate').hidden=true;$('#unopen').hidden=false;$('#unaudio').play().catch(()=>{});};
+$('#inqsend').onclick=()=>INQ.send();$('#inqx').onclick=()=>$('#inq').close();
 $('#unx').onclick=()=>{$('#unaudio').pause();$('#unlock').close();};
 
 /* ---------------------------------------------------------- boot */
@@ -1061,9 +1102,9 @@ function loop(t){
   last=t;renderer.render(scene,camera);
 }
 addEventListener('resize',resize);
-window.enterGallery=function(){SND.start();camPos.copy(OV.pos).add(new THREE.Vector3(0,.1,3.5));camLook.copy(OV.look);yaw=0;pitch=0;tweenTo({pos:OV.pos,look:overviewLook()},1800);
+window.enterGallery=function(){SND.start();TRACK.once('enter','door');camPos.copy(OV.pos).add(new THREE.Vector3(0,.1,3.5));camLook.copy(OV.look);yaw=0;pitch=0;tweenTo({pos:OV.pos,look:overviewLook()},1800);
   setTimeout(()=>ui.hint.classList.add('on'),1900);PHONE.arm();
   setTimeout(()=>{if(!cur&&ui.scene.classList.contains('in')){ui.hint.textContent='Turn around. Put your name on the wall.';ui.hint.classList.add('on');}},14000);};
-window.__swaii={FACES,PARTY,PHONE};
+window.__swaii={FACES,PARTY,PHONE};window.__inq=(p,k)=>INQ.open(p,k);
 window.galleryDeep=function(k){if(ITEMS[k])setTimeout(()=>show(k),1500);};
 boot();
