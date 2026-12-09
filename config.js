@@ -52,7 +52,7 @@ var SITE = {
           desc: "A face that took the hit and stopped flinching. The black eye is still there and the gold still shines. The pain never left; it just stopped registering. This piece speaks on what we get used to so we can survive.",
           original: "$950", prints: "from $45" },
     u3: { voice: "", year: "2026", medium: "Oil, spray paint, oil pastel, and fire on plywood", size: "36\" × 48\"",
-          desc: "This piece speaks on the silence expected from Black Americans. Half of him is burned into raw wood, half is swallowed by the flag. One eye is tired, one is wide awake, and the flag’s eye sees nothing. Scratched into the grain, where you have to get close: I ain’t as dumb as you thought.",
+          desc: "“Dumb nigga” chants the cracks who miseducated you. Told you the only difference between you and a monkey is that you are hairless. “I ain’t as dumb as you think” mumbles the miseducated nigga. Believe me, life with a sword means you better stay protected.",
           original: "$1,500", prints: "from $45" },
     u2: { voice: "", year: "2026", medium: "Mixed media, flag, and fire on plywood", size: "36\" × 48\"",
           desc: "This piece speaks on America taping Black America’s mouth shut with its own flag. The two eyes it gave you are blind; only the third eye sees. A poem runs down the side for everything the mouth can’t say.",
