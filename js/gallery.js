@@ -338,8 +338,8 @@ function radio(){
   addItem('radio',g,{w:.75,h:.5,kind:'radio',center:new THREE.Vector3(ROOM.x1-.4,.95,-.2),normal:new THREE.Vector3(-1,0,0),title:'The radio',meta:'Tap it to tune in to the podcast.'});
 }
 function exitSign(){
-  // a beat-up white door in the back-left corner, EXIT glowing above it
-  const g=new THREE.Group();g.position.set(-5.05,0,ROOM.z0+.01);scene.add(g);
+  // a beat-up white door on the front wall, left corner, EXIT glowing above it
+  const g=new THREE.Group();g.position.set(-4.85,0,ROOM.z1-.01);g.rotation.y=Math.PI;scene.add(g);
   const paint=std({color:'#f1eee8',roughness:.55}),frame=std({color:'#e2ded6',roughness:.6}),brass=std({color:'#b08d57',metalness:1,roughness:.35});
   box(1.2,2.3,.06,frame,[0,1.15,.03],g);
   const dc=cnv(256,512),dx=dc.getContext('2d');dx.fillStyle='#f1eee8';dx.fillRect(0,0,256,512);
@@ -353,7 +353,7 @@ function exitSign(){
   const t=tex(c);box(.5,.19,.05,std({color:'#f4f4f4',roughness:.4}),[0,0,0],sg);
   const f=new THREE.Mesh(new THREE.PlaneGeometry(.46,.16),std({map:t,emissive:'#ff3b30',emissiveMap:t,emissiveIntensity:1.2}));f.position.z=.027;sg.add(f);
   const l=new THREE.PointLight('#ff3b30',1.4,2.6);l.position.set(0,-.25,.35);sg.add(l);
-  addItem('exit',g,{w:1.4,h:2.9,kind:'exit',center:new THREE.Vector3(-5.05,1.35,ROOM.z0),normal:new THREE.Vector3(0,0,1),title:'Exit',meta:'Links, and the way back out.'});
+  addItem('exit',g,{w:1.4,h:2.9,kind:'exit',center:new THREE.Vector3(-4.85,1.35,ROOM.z1),normal:new THREE.Vector3(0,0,-1),title:'Exit',meta:'Links, and the way back out.'});
 }
 
 /* ---------------------------------------------------- CRUSH DEPTH: the room through the mouth */
@@ -437,11 +437,6 @@ function floorStuff(){
   const back=std({map:canvasBack(),roughness:.9}),edge=std({color:'#efe9dd',roughness:.9});
   [[1.0,1.3,2.4],[.8,1.0,2.75],[1.2,1.5,2.05]].forEach(([w,h,z],i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.035),[edge,edge,edge,edge,edge,back]);
     m.position.set(ROOM.x1-.18-i*.05,h/2*.98,z);m.rotation.y=-Math.PI/2;m.rotation.x=0;m.rotateX(-.13);m.castShadow=m.receiveShadow=true;scene.add(m);});
-  // a stepladder by the left column
-  const lad=std({color:'#c9c4bb',metalness:.6,roughness:.5});
-  const L=new THREE.Group();L.position.set(4.9,0,-9.3);L.rotation.y=-.6;scene.add(L);
-  for(const s of [-1,1]){const r=box(.04,1.9,.03,lad,[s*.22,.93,-.18],L);r.rotation.x=.18;const r2=box(.04,1.9,.03,lad,[s*.22,.93,.18],L);r2.rotation.x=-.18;}
-  for(let i=0;i<5;i++)box(.44,.025,.1,lad,[0,.3+i*.33,-.17+i*.032],L);
 }
 
 /* ---------------------------------------------------- covers: one per song, simple for now */
