@@ -80,22 +80,8 @@ function tex(c,{rep=false,aniso=8}={}){const t=new THREE.CanvasTexture(c);t.colo
 
 /* each wall: mostly clean white, chaos packed into zones */
 function wallBack(){ const w=12*PX,h=5*PX,c=cnv(w,h),x=c.getContext('2d');plaster(x,w,h);
-  // name over the turntable, brushed in black, dripping
-  x.save();x.font=`${PX*.95}px "Archivo Black"`;x.textAlign='center';x.fillStyle=PAL.black;x.globalAlpha=.92;x.fillText('JON SWAII',w/2,PX*1.55);x.restore();
-  for(let i=0;i<9;i++)drip(x,w/2+R(-PX*2.6,PX*2.6),PX*1.55-R(0,20),'rgba(21,19,17,.88)',R(30,160),R(4,9));
-  scrawl(x,'the remarkable nobody',w/2-PX*1.2,PX*1.95,PX*.2,-.02,PAL.blue,'Reenie Beanie');
-  // top-left corner: a huge ghost face, orange smear, drips off the ceiling line
-  face(x,PX*1.2,PX*1.3,PX*2.2,{col:'rgba(30,26,22,.55)'});
-  brush(x,PX*.1,PX*.25,PX*2.6,PX*.5,.08,PAL.orange,.75);
-  for(let i=0;i<6;i++)drip(x,R(PX*.2,PX*2.6),R(PX*.2,PX*.4),PAL.orange,R(60,260),R(5,12));
-  // right top: poetry block
-  const poem=['love by the seconds','we been dying slow','they call you nobody','till you know it’s true','know yourself','get free.'];
-  poem.forEach((l,i)=>scrawl(x,l,w-PX*3.1,PX*.75+i*PX*.32,PX*.24,R(-.03,.02),i===5?PAL.red:PAL.black,'Permanent Marker',.8));
-  // bottom right: pink + purple low smear at the skirting, blue ballpoint doodles by the turntable
-  brush(x,w-PX*2.8,h-PX*.55,PX*2.6,PX*.45,-.04,PAL.pink,.7);brush(x,w-PX*2.2,h-PX*.35,PX*1.8,PX*.25,.03,PAL.purple,.6);
-  for(let i=0;i<5;i++){x.strokeStyle=PAL.blue;x.lineWidth=1.4;x.globalAlpha=.7;x.beginPath();const bx=w/2+R(-PX*1.4,PX*1.4),by=h-PX*R(1.2,1.8);
-    for(let t=0;t<40;t++)x.lineTo(bx+Math.cos(t*.7)*R(6,26)+t*2,by+Math.sin(t*.9)*R(6,20));x.stroke();x.globalAlpha=1;}
-  crack(x,PX*7.4,2,PX*1.2,1.5);crack(x,PX*4,h-2,PX*.8,-1.4);crack(x,w-PX*.6,PX*2,PX*.9,2.2);
+  // the gallery wall stays clean: just plaster and a couple of hairline cracks
+  crack(x,PX*11.3,2,PX*.7,1.6);crack(x,PX*.5,h-2,PX*.5,-1.3);
   return tex(c);}
 function wallLeft(){ const w=14*PX,h=5*PX,c=cnv(w,h),x=c.getContext('2d');plaster(x,w,h);
   // u=0 is the front of the room (z=4), u grows toward the back
@@ -233,8 +219,38 @@ function hang(key,src,wM,hM,pos,rotY,kind,info){
   // spot from the track
   const sp=new THREE.SpotLight('#fff3df',26,8,.45,.75,1.4);sp.position.copy(g.localToWorld(new THREE.Vector3(0,hM/2+1.6,1.9)));
   sp.target.position.copy(g.localToWorld(new THREE.Vector3(0,0,0)));scene.add(sp,sp.target);
-  addItem(key,g,Object.assign({w:wM,h:hM,kind:'art',src},info));
+  // picture light: brass bar over the piece, tap it to switch on/off
+  const brass=std({color:'#b8955a',metalness:1,roughness:.35}),glow=new THREE.MeshBasicMaterial({color:'#fff1d0'});
+  const lamp=new THREE.Group();lamp.position.set(0,hM/2+.13,0);g.add(lamp);
+  box(.1,.06,.02,brass,[0,0,.01],lamp);
+  const armM=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.2,10),brass);armM.rotation.x=Math.PI/2-.35;armM.position.set(0,.03,.1);lamp.add(armM);
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,wM*.55,20),brass);bar.rotation.z=Math.PI/2;bar.position.set(0,.06,.2);lamp.add(bar);
+  const bulb=new THREE.Mesh(new THREE.BoxGeometry(wM*.5,.008,.03),glow);bulb.position.set(0,.03,.2);lamp.add(bulb);
+  const hitL=new THREE.Mesh(new THREE.BoxGeometry(wM*.7,.3,.4),new THREE.MeshBasicMaterial({visible:false}));hitL.position.set(0,.04,.18);lamp.add(hitL);
+  LIGHTS[key]={on:true,set(on){this.on=on;sp.intensity=on?26:0;tint.intensity=on&&halo.material.opacity>0?9:0;halo.visible=on;bulb.material.color.set(on?'#fff1d0':'#3a3226');front.color.set(on?'#ffffff':'#5c5a57');
+    const b=$('#plight');if(b&&cur===key)b.textContent=on?'Light off':'Light on';}};
+  // wall label, gallery style, to the left of the piece
+  const a=(SITE.art||{})[key]||{};let lc=null;
+  if(a.desc||a.medium){lc=new THREE.Vector3(-(wM/2+.42),-.3,0);
+    const lw=.44,lh=.48,lbl=new THREE.Mesh(new THREE.BoxGeometry(lw,lh,.006),[std({color:'#f4f2ee'}),std({color:'#f4f2ee'}),std({color:'#f4f2ee'}),std({color:'#f4f2ee'}),new THREE.MeshBasicMaterial({map:labelTex(info.title,a),color:'#ecebe8',toneMapped:false}),std({color:'#f4f2ee'})]);
+    lbl.position.set(lc.x,lc.y,.006);g.add(lbl);}
+  const ctr=g.localToWorld(new THREE.Vector3(lc?-.3:0,0,0));
+  addItem(key,g,Object.assign({w:wM+(lc?.95:0),h:hM,kind:'art',src,center:ctr,normal:new THREE.Vector3(0,0,1).applyAxisAngle(new THREE.Vector3(0,1,0),rotY)},info));
+  lamp.traverse(o=>{if(o.isMesh)o.userData.lamp=key;});
 }
+const LIGHTS={};
+function labelTex(title,a){const W=440*2,H=480*2,c=cnv(W,H),x=c.getContext('2d');x.fillStyle='#f6f4f0';x.fillRect(0,0,W,H);
+  const L=64;let y=120;x.fillStyle='#1d1d1f';x.textBaseline='alphabetic';
+  x.fillStyle='#111';x.font='700 60px Inter, sans-serif';x.fillText('Jon Swaii',L,y);y+=76;
+  x.font='italic 500 50px Inter, sans-serif';const t=title+(a.year?', ':'');x.fillText(t,L,y);
+  if(a.year){x.font='500 50px Inter, sans-serif';x.fillText(a.year,L+x.measureText(t).width+0,y);}y+=64;
+  x.fillStyle='#2a2a2c';x.font='500 40px Inter, sans-serif';
+  y=wrap(x,a.medium||'',L,y,W-L*2,50);y=wrap(x,a.size||'',L,y,W-L*2,50);
+  if(a.desc){y+=30;x.fillStyle='#d2d0cb';x.fillRect(L,y,90,4);y+=70;x.fillStyle='#1d1d1f';x.font='500 36px Inter, sans-serif';wrap(x,a.desc,L,y,W-L*2,49);}
+  return tex(c);}
+function wrap(x,s,X,y,maxW,lh){if(!s)return y;const words=s.split(' ');let line='';
+  for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){x.fillText(line,X,y);y+=lh;line=w;}else line=t;}
+  if(line){x.fillText(line,X,y);y+=lh;}return y;}
 function wood(){const c=cnv(512,512),x=c.getContext('2d');x.fillStyle='#5a3620';x.fillRect(0,0,512,512);
   for(let i=0;i<180;i++){x.strokeStyle=`rgba(${R(20,60)|0},${R(10,30)|0},0,${R(.1,.35)})`;x.lineWidth=R(1,4);x.beginPath();let y=R(0,512);x.moveTo(0,y);for(let t=0;t<=512;t+=32)x.lineTo(t,y+=R(-3,3));x.stroke();}
   return tex(c);}
@@ -671,9 +687,12 @@ function route(was,target){ // walk through the door when crossing rooms
 function show(k){const was=cur;cur=k;TRACK.once('view',k);ui.hint.classList.remove('on');const it=ITEMS[k];ui.scene.classList.add('focus');ui.hint.classList.remove('on');
   route(was,focusPose(it));SND.deep(k==='deep');
   ui.pt.textContent=it.title;ui.pm.textContent=it.meta;
-  if(it.kind==='art'){const a=(SITE.art||{})[k]||{};const st=$('#pstory'),pr=$('#pprice');
-    st.textContent=a.story||'';st.hidden=!a.story;
-    const bits=[];if(a.size)bits.push(a.size);if(a.original)bits.push('Original '+a.original);if(a.prints)bits.push('Prints '+a.prints);
+  if(it.kind==='art'){const a=(SITE.art||{})[k]||{};const st=$('#pstory'),pr=$('#pprice'),lb=$('#plabel');
+    ui.pt.textContent='Jon Swaii';ui.pm.innerHTML='';const ti=document.createElement('i');ti.textContent=it.title;ui.pm.append(ti,a.year?', '+a.year:'');
+    lb.textContent='';[a.medium,a.size].filter(Boolean).forEach(s=>{const d=document.createElement('div');d.textContent=s;lb.appendChild(d);});lb.hidden=!lb.childElementCount;
+    st.textContent=a.desc||'';st.hidden=!a.desc;
+    const L=LIGHTS[k];$('#plight').hidden=!L;if(L){$('#plight').textContent=L.on?'Light off':'Light on';$('#plight').onclick=()=>L.set(!L.on);}
+    const bits=[];if(a.original)bits.push('Original '+a.original);if(a.prints)bits.push('Prints '+a.prints);
     pr.textContent=bits.join(' · ');pr.hidden=!bits.length;
     $('#pinq').textContent=a.original&&/sold/i.test(a.original)?'Ask about prints':'I want this piece';$('#pinq').onclick=()=>INQ.open(it.title,/sold/i.test(a.original||'')?'print':'original');}
   if(it.kind==='prints')fillPrints();
@@ -716,12 +735,13 @@ addEventListener('pointerup',e=>{if(painting){painting=false;lastUV=null;NET.sen
 function pick(e){mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);
   const hit=ray.intersectObjects(pickables,true)[0];pick.hit=hit;return hit?hit.object.userData.key:null;}
 function onPick(k){if(!k)return;const it=ITEMS[k]||{};
+  const lk=pick.hit&&pick.hit.object.userData.lamp;if(lk&&LIGHTS[lk]){LIGHTS[lk].set(!LIGHTS[lk].on);return;}
   if(k.startsWith&&k.startsWith('hf')){FACES.found(+k.slice(2));return;}
   if(it.kind==='vinyl'){if(!INROOM(cur))show('listen');play(it.idx);return;}
   if(it.kind==='sp'&&cur==='sp'){const pd=pick.hit&&pick.hit.object.userData.pad;if(pd!=null)hitPad(pd);return;}
   if(it.kind==='rec'&&cur==='listen'){show('rec');return;}
   if(cur!==k){show(k);return;}
-  if(it.kind==='art'){const lb=$('#lb');lb.querySelector('img').src=it.src;lb.querySelector('img').alt=it.title;lb.querySelector('.cap').textContent=it.title+' · '+it.meta.replace('Jon Swaii · ','');lb.showModal();}
+  if(it.kind==='art'){const lb=$('#lb');lb.querySelector('img').src=it.src;lb.querySelector('img').alt=it.title;{const a=(SITE.art||{})[k]||{};lb.querySelector('.cap').textContent='Jon Swaii · '+it.title+(a.year?', '+a.year:'')+(a.medium?' · '+a.medium:'');}lb.showModal();}
   else if(it.kind==='rec')toggleDeck();else if(it.kind==='paint'){}else if(it.kind==='deep'){wheelKick=1;SND.creak&&SND.creak();}else if(it.kind==='radio')tune();else if(it.kind==='tv')tvPlay();}
 $('#lbx').onclick=()=>$('#lb').close();$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')e.target.close();});
 
@@ -1069,9 +1089,9 @@ async function boot(){
   try{await Promise.race([Promise.all(['Permanent Marker','Reenie Beanie','Archivo Black','IBM Plex Mono'].map(f=>document.fonts.load(`40px "${f}"`))),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
   // build piece by piece: if one part breaks on some phone, the rest still opens
   const steps=[()=>{buildRoom();lights();},
-    ()=>hang('u1','art/07.jpg',1.6,2.24,[-3.15,1.85,ROOM.z0+.005],0,'plywood',{title:'It Doesn\u2019t Hurt Anymore',meta:'Jon Swaii \u00b7 Fire, spray paint, oil pastel and oil on plywood'}),
-    ()=>hang('u2','art/08.jpg',1.66,2.24,[3.2,1.85,ROOM.z0+.005],0,'plywood',{title:'Pledge',meta:'Jon Swaii \u00b7 Fire, mixed media and a real flag on plywood'}),
-    ()=>hang('u3','art/09.jpg',1.68,2.24,[0,1.85,ROOM.z0+.005],0,'plywood',{title:'America\u2019s Boy',meta:'Jon Swaii \u00b7 Fire, acrylic, oil pastel and paint marker on wood'}),
+    ()=>hang('u1','art/07.jpg',1.6,2.24,[-2.75,1.85,ROOM.z0+.005],0,'plywood',{title:'It Doesn\u2019t Hurt Anymore',meta:''}),
+    ()=>hang('u2','art/08.jpg',1.66,2.24,[3.45,1.85,ROOM.z0+.005],0,'plywood',{title:'Pledge',meta:''}),
+    ()=>hang('u3','art/09.jpg',1.68,2.24,[.35,1.85,ROOM.z0+.005],0,'plywood',{title:'America\u2019s Boy',meta:''}),
     turntable,listeningRoom,printRack,tv,radio,exitSign,hatch,paintWall,floorStuff,guestbook,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
   for(const f of steps){try{f();}catch(e){console.error('build step failed',e);}}
   // the doorway into the listening room is itself a way in
