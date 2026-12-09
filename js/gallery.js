@@ -660,7 +660,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 
 /* ---------------------------------------------------------- ui */
 const ui={panel:$('#panel'),pt:$('#pt'),pm:$('#pm'),hint:$('#hint'),scene:$('#scene')};
-const ORDER=['u1','u2','prints','radio','deep','listen','rec','sp','tv','paint','guest','signup'];
+const ORDER=['u1','u3','u2','prints','radio','deep','listen','rec','sp','tv','paint','guest','signup'];
 const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||(k&&k.startsWith&&k.startsWith('vin'));
 const DOOR_OUT=new THREE.Vector3(-4.4,1.65,-6.5),DOOR_IN=new THREE.Vector3(-7.3,1.63,-6.5);
 function route(was,target){ // walk through the door when crossing rooms
@@ -1069,8 +1069,9 @@ async function boot(){
   try{await Promise.race([Promise.all(['Permanent Marker','Reenie Beanie','Archivo Black','IBM Plex Mono'].map(f=>document.fonts.load(`40px "${f}"`))),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
   // build piece by piece: if one part breaks on some phone, the rest still opens
   const steps=[()=>{buildRoom();lights();},
-    ()=>hang('u1','art/07.jpg',1.6,2.24,[-2.6,1.85,ROOM.z0+.005],0,'plywood',{title:'It Doesn\u2019t Hurt Anymore',meta:'Jon Swaii \u00b7 Fire, spray paint, oil pastel and oil on plywood'}),
-    ()=>hang('u2','art/08.jpg',1.66,2.24,[2.75,1.85,ROOM.z0+.005],0,'plywood',{title:'Pledge',meta:'Jon Swaii \u00b7 Fire, mixed media and a real flag on plywood'}),
+    ()=>hang('u1','art/07.jpg',1.6,2.24,[-3.15,1.85,ROOM.z0+.005],0,'plywood',{title:'It Doesn\u2019t Hurt Anymore',meta:'Jon Swaii \u00b7 Fire, spray paint, oil pastel and oil on plywood'}),
+    ()=>hang('u2','art/08.jpg',1.66,2.24,[3.2,1.85,ROOM.z0+.005],0,'plywood',{title:'Pledge',meta:'Jon Swaii \u00b7 Fire, mixed media and a real flag on plywood'}),
+    ()=>hang('u3','art/09.jpg',1.68,2.24,[0,1.85,ROOM.z0+.005],0,'plywood',{title:'America\u2019s Boy',meta:'Jon Swaii \u00b7 Fire, acrylic, oil pastel and paint marker on wood'}),
     turntable,listeningRoom,printRack,tv,radio,exitSign,hatch,paintWall,floorStuff,guestbook,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
   for(const f of steps){try{f();}catch(e){console.error('build step failed',e);}}
   // the doorway into the listening room is itself a way in

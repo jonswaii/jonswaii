@@ -48,7 +48,9 @@ var SITE = {
     u1: { voice: "", story: "A face that took the hit and stopped flinching. The black eye is still there and the gold grills still shine: the pain never left, it just stopped registering. Burned into plywood with fire, then built back up in spray paint, oil pastel and oil. It’s about what we get used to so we can survive.",
           size: "48 × 36 in", original: "$950", prints: "from $45" },
     u2: { voice: "", story: "America taping Black America’s mouth shut, with its own flag. The two eyes it gave you are blind; only the third eye sees. A poem runs down the side for everything the mouth can’t say.",
-          size: "48 × 36 in", original: "$1,200", prints: "from $45" }
+          size: "48 × 36 in", original: "$1,200", prints: "from $45" },
+    u3: { voice: "", story: "Half of him is burned into raw wood, half of him is the flag. One eye is tired, one is wide awake, and the flag’s eye sees nothing at all. Gold in his mouth. Scratched into the grain where you have to get close to read it: I ain’t as dumb as you thought.",
+          size: "48 × 36 in", original: "$1,500", prints: "from $45" }
   },
 
   // Crush Depth vault: plays from the room through the mouth
