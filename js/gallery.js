@@ -790,7 +790,7 @@ au.addEventListener('play',()=>{if(!scratching)SND.needle(true);paintNow();});au
 au.addEventListener('ended',()=>{let n=ct;for(let k=1;k<=btns.length;k++){const j=(ct+k)%btns.length;if(!btns[j].disabled){n=j;break;}}play(n);});
 
 /* tv */
-function tvPlay(){const id=SITE.latestVideoId;if(!id){open(SITE.youtube||'https://www.youtube.com/@jonswaii','_blank');return;}
+function tvPlay(){DM.stop();const id=SITE.latestVideoId;if(!id){open(SITE.youtube||'https://www.youtube.com/@jonswaii','_blank');return;}
   tvOn=true;if(!au.paused)au.pause();const m=$('#tvm');m.querySelector('.frame').innerHTML='';
   const f=document.createElement('iframe');f.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;f.title='Latest Jon Swaii video';
   f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;m.querySelector('.frame').appendChild(f);m.showModal();}
@@ -804,7 +804,7 @@ function drawTV(t){const c=tvCtx,w=320,h=240;
 
 /* radio */
 const out=$('#rout');let ctx,tuning=false;
-function tune(){if(tuning)return;tuning=true;radioOn=1;out.innerHTML='<b>Tuning…</b>14.2 MHz · searching';
+function tune(){if(tuning)return;DM.stop();tuning=true;radioOn=1;out.innerHTML='<b>Tuning…</b>14.2 MHz · searching';
   try{ctx=SND.ctx||(ctx||new (window.AudioContext||window.webkitAudioContext)());const len=ctx.sampleRate*1.6,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
     for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(.35+.25*Math.sin(i/900));const n=ctx.createBufferSource();n.buffer=buf;const g=ctx.createGain();g.gain.value=.12;
     const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;n.connect(bp).connect(g).connect(SND.out||ctx.destination);n.start();}catch(e){}
@@ -1117,7 +1117,16 @@ function loop(t){
   last=t;renderer.render(scene,camera);
 }
 addEventListener('resize',resize);
-window.enterGallery=function(){SND.start();TRACK.once('enter','door');camPos.copy(OV.pos).add(new THREE.Vector3(0,.1,3.5));camLook.copy(OV.look);yaw=0;pitch=0;tweenTo({pos:OV.pos,look:overviewLook()},1800);
+/* door music: plays as you walk in, fades out the moment anything else plays */
+const DM={el:$('#dmusic'),g:null,live:false,
+  start(){const s=SITE.doorSong;if(!s||!s.file||this.live)return;const el=this.el;el.src=s.file;el.volume=1;
+    try{if(SND.ctx&&SND.out&&!this.g){const src=SND.ctx.createMediaElementSource(el);this.g=SND.ctx.createGain();src.connect(this.g).connect(SND.out);}
+      if(this.g){const t=SND.ctx.currentTime;this.g.gain.cancelScheduledValues(t);this.g.gain.setValueAtTime(0,t);this.g.gain.linearRampToValueAtTime(s.volume||.6,t+3);}}catch(e){}
+    this.live=true;el.play().catch(()=>{this.live=false;});TRACK.once('door_song',s.title||'');},
+  stop(){if(!this.live)return;this.live=false;const el=this.el;
+    if(this.g&&SND.ctx){const t=SND.ctx.currentTime;this.g.gain.cancelScheduledValues(t);this.g.gain.setValueAtTime(this.g.gain.value,t);this.g.gain.linearRampToValueAtTime(0,t+1.2);setTimeout(()=>el.pause(),1300);}else el.pause();}};
+document.addEventListener('play',e=>{if(e.target!==DM.el)DM.stop();},true);
+window.enterGallery=function(){SND.start();setTimeout(()=>DM.start(),600);TRACK.once('enter','door');camPos.copy(OV.pos).add(new THREE.Vector3(0,.1,3.5));camLook.copy(OV.look);yaw=0;pitch=0;tweenTo({pos:OV.pos,look:overviewLook()},1800);
   setTimeout(()=>ui.hint.classList.add('on'),1900);
   setTimeout(()=>{if(!cur&&ui.scene.classList.contains('in')){ui.hint.textContent='Turn around. Put your name on the wall.';ui.hint.classList.add('on');}},14000);};
 window.__swaii={FACES,PARTY,PHONE};window.__inq=(p,k)=>INQ.open(p,k);

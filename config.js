@@ -43,6 +43,9 @@ var SITE = {
   // Database for the guestbook, the shared paint wall, sign-ups and "who's here" (see supabase.sql)
   supabase: { url: "https://kwtdqggywbiysgsfmgtj.supabase.co", key: "sb_publishable_0O2D2kAhOj3W-X6CDw7GLA_ZA3O2Mk3" },
 
+  // Plays when someone opens the door. Fades out as soon as they play anything else. Set file:"" to turn it off.
+  doorSong: { title: "You Tried, You Failed", file: "music/you-tried-you-failed.mp3", volume: 0.6 },
+
   // Paintings: story, size and prices show on each piece's card in the gallery. Leave "" to hide.
   art: {
     u1: { voice: "", year: "2026", medium: "Oil, spray paint, oil pastel, and fire on plywood", size: "36\" × 48\"",
