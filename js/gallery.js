@@ -509,7 +509,7 @@ function listeningRoom(){
     const m2=cyl(.09,.09,.04,cone,[0,.72,.22],sp,32);m2.rotation.x=Math.PI/2;woofers.push(m2);
     const tw=cyl(.03,.03,.03,rim,[0,.95,.22],sp,24);tw.rotation.x=Math.PI/2;}
   // couch on the side wall + floor lamp
-  const fab=std({color:'#2f4a3a',roughness:.95});const C=new THREE.Group();C.position.set(-9.0,0,LR.z1-.5);C.rotation.y=Math.PI;g.add(C);
+  const fab=std({color:'#2f4a3a',roughness:.95});const C=new THREE.Group();C.position.set(-9.0,0,LR.z1-.5);C.rotation.y=0;g.add(C);
   box(2.1,.42,.85,fab,[0,.21,0],C);box(2.1,.5,.2,fab,[0,.62,.33],C);box(.2,.62,.85,fab,[-1.0,.31,0],C);box(.2,.62,.85,fab,[1.0,.31,0],C);
   for(const x of [-.5,.5])box(.95,.12,.7,std({color:'#36553f',roughness:.95}),[x,.47,-.04],C);
   const brass=std({color:'#b08d57',metalness:1,roughness:.35});
@@ -522,8 +522,8 @@ function listeningRoom(){
   studio(g);
   spDeck();
   // the room itself is a stop on the tour
-  addItem('listen',new THREE.Group(),{kind:'listen',w:3,h:2,title:'The studio',meta:'Unreleased music, the booth, the SP and the prints. Tap the board to run a track.',
-    pose:{pos:new THREE.Vector3(-7.15,1.62,LRC),look:new THREE.Vector3(LR.x0,1.45,LRC)}});
+  addItem('listen',new THREE.Group(),{kind:'listen',w:3,h:2,title:'The studio',meta:'Unreleased music, the booth, the SP and the prints. Drag to look around.',
+    pose:{pos:new THREE.Vector3(-7.6,1.62,LRC),look:new THREE.Vector3(LR.x0,1.45,LRC)}});
   // a sign by the door in the main room
   const sc=cnv(512,96),sx=sc.getContext('2d');sx.font='54px "Permanent Marker"';sx.fillStyle=PAL.black;sx.fillText('← THE STUDIO',10,66);
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.26),std({map:tex(sc),transparent:true,roughness:.9}));sign.position.set(ROOM.x0+.03,3.5,-6.5);sign.rotation.y=Math.PI/2;scene.add(sign);
@@ -780,12 +780,14 @@ addEventListener('keydown',e=>{if(!ui.scene.classList.contains('in')||document.q
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let drag=null,moved=false;
 canvas.addEventListener('pointerdown',e=>{
   if(cur==='paint'){const uv=paintHit(e);if(uv){painting=true;lastUV={u:uv.x,v:uv.y};stroke=[[+uv.x.toFixed(4),+uv.y.toFixed(4)]];dab(uv.x,uv.y,null);canvas.setPointerCapture(e.pointerId);return;}}
-  drag={x:e.clientX,y:e.clientY,yaw,pitch};moved=false;});
+  drag={x:e.clientX,y:e.clientY,yaw,pitch};moved=false;
+  if(cur==='listen'){if(anim){camPos.copy(anim.p1);camLook.copy(anim.l1);anim=null;}const d=camLook.clone().sub(camPos);drag.ly=Math.atan2(d.x,-d.z);drag.lp=Math.atan2(d.y,Math.hypot(d.x,d.z));}});
 addEventListener('pointermove',e=>{
   if(painting){const uv=paintHit(e);if(uv){const p={u:uv.x,v:uv.y};dab(p.u,p.v,lastUV);lastUV=p;if(stroke.length<400)stroke.push([+p.u.toFixed(4),+p.v.toFixed(4)]);}return;}
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)moved=true;
+    if(moved&&cur==='listen'&&drag.ly!==undefined){const y=drag.ly+dx*.004,p=THREE.MathUtils.clamp(drag.lp-dy*.0025,-.5,.45);anim=null;camLook.set(camPos.x+Math.sin(y)*4,camPos.y+Math.tan(p)*4,camPos.z-Math.cos(y)*4);}
     if(moved&&!cur){yaw=drag.yaw+dx*.004;pitch=THREE.MathUtils.clamp(drag.pitch-dy*.0025,-.28,.3);anim=null;camLook.copy(overviewLook());}}
-  else if(e.pointerType==='mouse'){const k=pick(e);canvas.style.cursor=k?'pointer':(cur?'default':'grab');}
+  else if(e.pointerType==='mouse'){const k=pick(e);canvas.style.cursor=k?'pointer':(cur&&cur!=='listen'?'default':'grab');}
 });
 addEventListener('pointerup',e=>{if(painting){painting=false;lastUV=null;NET.sendStroke(stroke,brushCol,brushSize,dripOn);setTimeout(saveWall,1500);return;}if(drag&&!moved){const k=pick(e);onPick(k);}drag=null;});
 function pick(e){mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);
