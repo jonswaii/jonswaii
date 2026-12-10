@@ -43,6 +43,9 @@ var SITE = {
   // Database for the guestbook, the shared paint wall, sign-ups and "who's here" (see supabase.sql)
   supabase: { url: "https://kwtdqggywbiysgsfmgtj.supabase.co", key: "sb_publishable_0O2D2kAhOj3W-X6CDw7GLA_ZA3O2Mk3" },
 
+  // What's inside the locked glass case in the auction room (opens once someone finds every hidden face).
+  secret: { title: "You looked closer than most.", text: "The next piece goes to the Nobody List before anyone else sees it. Get on it and you’re on the inside." },
+
   // Plays when someone opens the door. Fades out as soon as they play anything else. Set file:"" to turn it off.
   doorSong: { title: "The Remarkable Nobody", file: "music/the-remarkable-nobody.mp3", volume: 0.6 },
 
