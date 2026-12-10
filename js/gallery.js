@@ -329,26 +329,6 @@ function radio(){
   cyl(.03,.04,.012,blk,[.33,.766,.08],g,24);const mic=cyl(.018,.022,.09,blk,[.33,.82,.08],g,24);
   addItem('radio',g,{w:.75,h:.5,kind:'radio',center:new THREE.Vector3(ROOM.x1-.4,.95,-.2),normal:new THREE.Vector3(-1,0,0),title:'The radio',meta:'Tap it to tune in to the podcast.'});
 }
-function exitSign(){
-  // a beat-up white door on the front wall, left corner, EXIT glowing above it
-  const g=new THREE.Group();g.position.set(-4.85,0,ROOM.z1-.01);g.rotation.y=Math.PI;scene.add(g);
-  const paint=std({color:'#f1eee8',roughness:.55}),frame=std({color:'#e2ded6',roughness:.6}),brass=std({color:'#b08d57',metalness:1,roughness:.35});
-  box(1.2,2.3,.06,frame,[0,1.15,.03],g);
-  const dc=cnv(256,512),dx=dc.getContext('2d');dx.fillStyle='#f1eee8';dx.fillRect(0,0,256,512);
-  dx.strokeStyle='rgba(0,0,0,.12)';dx.lineWidth=3;dx.strokeRect(28,40,200,180);dx.strokeRect(28,260,200,210);
-  for(let i=0;i<40;i++){dx.fillStyle=`rgba(80,70,60,${R(.03,.12)})`;dx.fillRect(R(0,256),R(380,512),R(4,30),R(1,3));}
-  scrawl(dx,'not yet',70,150,34,-.1,PAL.blue,'Reenie Beanie');
-  const door=new THREE.Mesh(new THREE.BoxGeometry(1.0,2.2,.05),[paint,paint,paint,paint,std({map:tex(dc),roughness:.55}),paint]);door.position.set(0,1.11,.07);door.castShadow=true;g.add(door);
-  const kn=cyl(.03,.03,.05,brass,[.38,1.05,.11],g,20);kn.rotation.x=Math.PI/2;
-  const sg=new THREE.Group();sg.position.set(0,2.55,.04);g.add(sg);
-  const c=cnv(256,96),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,96);x.fillStyle='#d70015';x.font='64px "Archivo Black"';x.textAlign='center';x.fillText('EXIT',128,74);
-  const t=tex(c);box(.5,.19,.05,std({color:'#f4f4f4',roughness:.4}),[0,0,0],sg);
-  const f=new THREE.Mesh(new THREE.PlaneGeometry(.46,.16),std({map:t,emissive:'#ff3b30',emissiveMap:t,emissiveIntensity:1.2}));f.position.z=.027;sg.add(f);
-  const l=new THREE.PointLight('#ff3b30',1.4,2.6);l.position.set(0,-.25,.35);sg.add(l);
-  addItem('exit',g,{w:1.4,h:2.9,kind:'exit',center:new THREE.Vector3(-4.85,1.35,ROOM.z1),normal:new THREE.Vector3(0,0,-1),title:'Exit',meta:'Links, and the way back out.'});
-}
-
-
 /* ---------------------------------------------------- THE AUCTION ROOM (its own space, reached by the black door) */
 const AU={x:40,z:0,w:10,d:8,h:5};const AUREC=new THREE.Vector3(43.3,.85,-2.0);const INAU=k=>k==='auction'||k==='autt'||k==='ausold'||k==='aucase'||k==='aubook';
 let auLot=null,auBoard=null,auBoardCtx=null,auLotMat=null,auPlac=null,auTick=null,auTickCtx=null,auSoldG=null,auBookCtx=null,auBookTex=null,auLid=null,auGavel=null,gavelT=0,shakeT=0;
@@ -702,12 +682,6 @@ function hull(w,h,txt){const c=cnv(w,h),x=c.getContext('2d');
   for(let i=0;i<8;i++){const rx=R(0,w),ry=R(0,h*.6);const rg=x.createLinearGradient(rx,ry,rx,ry+R(80,260));rg.addColorStop(0,'rgba(150,70,30,.35)');rg.addColorStop(1,'rgba(150,70,30,0)');x.fillStyle=rg;x.fillRect(rx,ry,R(3,10),R(80,260));}
   (txt||[]).forEach(([t,tx,ty,sz,col,f])=>scrawl(x,t,tx,ty,sz,R(-.04,.04),col,f||'Permanent Marker',.85));
   return tex(c);}
-function crushFar(){const w=4.2*PX,h=4*PX,c=cnv(w,h),x=c.getContext('2d');
-  const g=x.createRadialGradient(w/2,h*.45,20,w/2,h*.45,w*.7);g.addColorStop(0,'#3a2550');g.addColorStop(1,'#120f1e');x.fillStyle=g;x.fillRect(0,0,w,h);
-  face(x,w/2,h*.47,PX*2.7,{third:true,fill:PAL.orange,fill2:PAL.purple,fillA:.8,col:'#0d0b0a',iris:'#8fd0a0',tear:true});
-  x.save();x.font=`${PX*.42}px "Archivo Black"`;x.textAlign='center';x.fillStyle='#e9e2d0';x.globalAlpha=.9;x.fillText('CRUSH DEPTH',w/2,PX*.62);x.restore();
-  for(let i=0;i<7;i++)drip(x,w/2+R(-PX*1.4,PX*1.4),PX*.64,'rgba(233,226,208,.85)',R(30,140),R(3,7));
-  scrawl(x,'still here',PX*.35,h-PX*.3,PX*.3,-.05,'#e9e2d0');return tex(c);}
 function drawPort(t){const c=portCtx,s=256;const g=c.createRadialGradient(s/2,s*.2,10,s/2,s/2,s*.75);g.addColorStop(0,'#1d5d6e');g.addColorStop(.6,'#0b2233');g.addColorStop(1,'#040b12');c.fillStyle=g;c.fillRect(0,0,s,s);
   c.globalAlpha=.12;c.fillStyle='#bff';for(let i=0;i<4;i++){c.beginPath();const x0=s*.2+i*45+Math.sin(t*.0004+i)*20;c.moveTo(x0,0);c.lineTo(x0+30,0);c.lineTo(x0+70,s);c.lineTo(x0+40,s);c.fill();}
   c.globalAlpha=.7;c.fillStyle='#cfffff';for(let i=0;i<22;i++){const bx=(i*53+Math.sin(t*.001+i)*8)%s,by=s-((t*.03+i*37)%(s+20));c.beginPath();c.arc(bx,by,1.5+(i%3),0,7);c.fill();}
@@ -721,52 +695,7 @@ function drawGauge(t){const c=gaugeCtx,s=256;c.fillStyle='#efe6cf';c.beginPath()
   const v=Math.min(.97,depth/500)+Math.sin(t*.02)*.006;const a=Math.PI*.75+v*Math.PI*1.5;
   c.strokeStyle='#111';c.lineWidth=4;c.beginPath();c.moveTo(s/2,s/2);c.lineTo(s/2+Math.cos(a)*92,s/2+Math.sin(a)*92);c.stroke();c.beginPath();c.arc(s/2,s/2,8,0,7);c.fillStyle='#111';c.fill();
   gaugeTex.needsUpdate=true;}
-function crushRoom(){
-  const W=CD.x1-CD.x0,D=CD.z1-CD.z0,g=new THREE.Group();scene.add(g);
-  const far=new THREE.Mesh(new THREE.PlaneGeometry(D,CD.h),std({map:crushFar(),roughness:.8}));far.position.set(CD.x1,CD.h/2,CD.zc);far.rotation.y=-Math.PI/2;g.add(far);
-  const sideA=new THREE.Mesh(new THREE.PlaneGeometry(W,CD.h),std({map:hull(W*PX,CD.h*PX,[['pressure is fuel.',PX*.6,PX*.9,PX*.3,'#e9e2d0']]),roughness:.55,metalness:.35}));
-  sideA.position.set(CD.x0+W/2,CD.h/2,CD.z0);g.add(sideA);
-  const sideB=new THREE.Mesh(new THREE.PlaneGeometry(W,CD.h),std({map:hull(W*PX,CD.h*PX,[['until it’s too much.',PX*1.6,PX*.9,PX*.3,PAL.red]]),roughness:.55,metalness:.35}));
-  sideB.position.set(CD.x0+W/2,CD.h/2,CD.z1);sideB.rotation.y=Math.PI;g.add(sideB);
-  // the back of the mouth wall, seen from inside
-  const nb=hull(D*PX,CD.h*PX,[]);const nw=(z0,z1,y0,y1)=>{const m=seg(nb,D,CD.h,z0-CD.z0,z1-CD.z0,y0,y1);m.material.metalness=.35;m.material.roughness=.55;m.position.set(CD.x0+.02,(y0+y1)/2,(z0+z1)/2);m.rotation.y=Math.PI/2;g.add(m);};
-  nw(CD.z0,-8.7,0,CD.h);nw(-6.3,CD.z1,0,CD.h);nw(-8.7,-6.3,3.2,CD.h);
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),std({color:'#15121f',roughness:.12,metalness:.4}));fl.rotation.x=-Math.PI/2;fl.position.set(CD.x0+W/2,.001,CD.zc);fl.receiveShadow=true;g.add(fl);
-  const ce=new THREE.Mesh(new THREE.PlaneGeometry(W,D),std({color:'#0f0d18',roughness:.9}));ce.rotation.x=Math.PI/2;ce.position.set(CD.x0+W/2,CD.h,CD.zc);g.add(ce);
-  // pipes along the ceiling
-  const pipe=std({color:'#6b5a4a',metalness:.9,roughness:.45});
-  for(const z of [CD.z0+.25,CD.z0+.5,CD.z1-.3]){const pp=cyl(.06,.06,W,pipe,[CD.x0+W/2,CD.h-.3,z],g,16);pp.rotation.z=Math.PI/2;}
-  // porthole on the left hull
-  const brass=std({color:'#b08d57',metalness:1,roughness:.3});
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(.48,.07,20,60),brass);ring.position.set(CD.x0+3.2,1.8,CD.z0+.05);g.add(ring);
-  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const b=cyl(.018,.018,.03,brass,[CD.x0+3.2+Math.cos(a)*.56,1.8+Math.sin(a)*.56,CD.z0+.04],g,10);b.rotation.x=Math.PI/2;}
-  const pc=cnv(256,256);portCtx=pc.getContext('2d');portTex=tex(pc);
-  const port=new THREE.Mesh(new THREE.CircleGeometry(.47,48),std({map:portTex,emissive:'#ffffff',emissiveMap:portTex,emissiveIntensity:1.1,roughness:.05}));port.position.set(CD.x0+3.2,1.8,CD.z0+.03);g.add(port);
-  const pl2=new THREE.PointLight('#57c7d9',4,5,1.6);pl2.position.set(CD.x0+3.2,1.8,CD.z0+.8);scene.add(pl2);
-  // pressure gauge on the right hull
-  const gc=cnv(256,256);gaugeCtx=gc.getContext('2d');gaugeTex=tex(gc);
-  const gb=cyl(.28,.28,.08,brass,[CD.x0+2.6,1.6,CD.z1-.06],g,48);gb.rotation.x=Math.PI/2;
-  const gf=new THREE.Mesh(new THREE.CircleGeometry(.24,48),std({map:gaugeTex,roughness:.2}));gf.position.set(CD.x0+2.6,1.6,CD.z1-.105);gf.rotation.y=Math.PI;g.add(gf);
-  const pl=new THREE.PointLight('#b07bff',7,7,1.5);pl.position.set(CD.x0+2.5,3.2,CD.zc);scene.add(pl);
-  const pl3=new THREE.PointLight('#ff7a3d',3,4,1.6);pl3.position.set(CD.x1-.8,.6,CD.zc);scene.add(pl3);
-  // the doorway is the way in
-  const hit=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.2),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(ROOM.x1-.02,1.6,CD.zc);hit.rotation.y=-Math.PI/2;scene.add(hit);
-  addItem('deep',hit,{w:2.4,h:3.2,kind:'deep',title:'Crush Depth',meta:'Pressure is fuel. Until it’s too much.',
-    path:[{pos:new THREE.Vector3(4.4,1.65,CD.zc),look:new THREE.Vector3(CD.x1,1.7,CD.zc)},{pos:new THREE.Vector3(CD.x0+1.1,1.62,CD.zc),look:new THREE.Vector3(CD.x1,1.82,CD.zc)}]});
-}
 function floorStuff(){
-  // drop cloth + paint cans in the front-left corner
-  const cg=new THREE.PlaneGeometry(2.6,2,30,24);const p=cg.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.max(0,Math.sin(p.getX(i)*3+R(0,.4))*.025+Math.cos(p.getY(i)*4)*.02));cg.computeVertexNormals();
-  const cloth=new THREE.Mesh(cg,std({map:clothTex(),roughness:.95,side:THREE.DoubleSide}));cloth.rotation.x=-Math.PI/2;cloth.rotation.z=.2;cloth.position.set(-4.3,.012,1.4);cloth.receiveShadow=true;scene.add(cloth);
-  const tin=std({color:'#bfc3c7',metalness:1,roughness:.35});
-  [[-4.9,1.0,PAL.orange],[-4.5,1.2,PAL.purple],[-4.75,1.55,PAL.gold],[-4.1,.85,PAL.pink]].forEach(([x,z,col],i)=>{
-    const can=cyl(.085,.085,.19,tin,[x,.095+.012,z],scene,32);
-    const paint=new THREE.Mesh(new THREE.CircleGeometry(.08,32),std({color:col,roughness:.2}));paint.rotation.x=-Math.PI/2;paint.position.set(x,.2+.013,z);scene.add(paint);
-    const drip=box(.03,.12,.005,std({color:col,roughness:.2}),[x,.15,z+.086]);
-    if(i===1){const lid=cyl(.088,.088,.006,tin,[x+.2,.015,z+.05],scene,32);lid.rotation.z=.08;}});
-  // brushes in a jar
-  const jar=cyl(.06,.055,.16,new THREE.MeshPhysicalMaterial({color:'#dfe9e6',transmission:.6,roughness:.1,transparent:true,opacity:.6}),[-3.9,.092,1.6],scene,24);
-  for(let i=0;i<4;i++){const b=cyl(.006,.006,.32,std({color:i%2?'#8a5a2b':'#1d1d1d',roughness:.6}),[-3.9+R(-.03,.03),.25,1.6+R(-.03,.03)],scene,8);b.rotation.z=R(-.25,.25);b.rotation.x=R(-.2,.2);}
   // blank canvases leaning on the right wall near the front, backs out
   const back=std({map:canvasBack(),roughness:.9}),edge=std({color:'#efe9dd',roughness:.9});
   [[1.0,1.3,2.4],[.8,1.0,2.75],[1.2,1.5,2.05]].forEach(([w,h,z],i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.035),[edge,edge,edge,edge,edge,back]);
@@ -964,52 +893,11 @@ function printRack(){
 
 /* ---------------------------------------------------- the mouth is sealed for now */
 let wheel;
-function hatch(){
-  const c=cnv(480,640),x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,640);g.addColorStop(0,'#2a2433');g.addColorStop(1,'#1a1622');x.fillStyle=g;x.fillRect(0,0,480,640);
-  for(let i=0;i<4000;i++){x.fillStyle=`rgba(${R(120,200)|0},${R(100,160)|0},${R(150,210)|0},${R(.02,.07)})`;x.fillRect(R(0,480),R(0,640),2,2);}
-  x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=4;[160,320,480].forEach(y=>{x.beginPath();x.moveTo(0,y);x.lineTo(480,y);x.stroke();});
-  x.fillStyle='rgba(210,200,230,.35)';for(let px=14;px<480;px+=30)for(const y of [14,170,330,490,626]){x.beginPath();x.arc(px,y,4,0,7);x.fill();}
-  for(let i=0;i<6;i++){const rx=R(0,480),ry=R(0,300);const rg=x.createLinearGradient(rx,ry,rx,ry+R(120,300));rg.addColorStop(0,'rgba(160,70,30,.45)');rg.addColorStop(1,'rgba(160,70,30,0)');x.fillStyle=rg;x.fillRect(rx,ry,R(4,10),R(120,300));}
-  x.save();x.font='54px "Archivo Black"';x.textAlign='center';x.fillStyle='#e9e2d0';x.fillText('CRUSH',240,110);x.fillText('DEPTH',240,168);x.restore();
-  for(let i=0;i<5;i++)drip(x,R(110,370),170,'rgba(233,226,208,.85)',R(20,90),R(2,5));
-  x.save();x.translate(240,560);x.rotate(-.04);x.fillStyle=PAL.red;x.globalAlpha=.9;x.fillRect(-170,-34,340,60);x.globalAlpha=1;x.font='36px "Archivo Black"';x.textAlign='center';x.fillStyle='#f3ead8';x.fillText('COMING SOON',0,10);x.restore();
-  scrawl(x,'not yet.',300,620,30,-.05,'#e9e2d0','Reenie Beanie');
-  const g3=new THREE.Group();g3.position.set(ROOM.x1-.06,0,-7.5);g3.rotation.y=-Math.PI/2;scene.add(g3);
-  const steel=std({map:tex(c),roughness:.5,metalness:.55});
-  const door=new THREE.Mesh(new THREE.BoxGeometry(2.4,3.2,.12),[steel,steel,steel,steel,steel,steel]);door.position.set(0,1.6,0);door.castShadow=door.receiveShadow=true;g3.add(door);
-  // heavy hatch wheel
-  const brass=std({color:'#9c7a46',metalness:1,roughness:.35});
-  wheel=new THREE.Group();wheel.position.set(0,1.55,.12);g3.add(wheel);
-  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(.34,.035,16,48),brass));
-  for(let i=0;i<4;i++){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.68,10),brass);sp.rotation.z=i*Math.PI/4;wheel.add(sp);}
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.08,24),brass);hub.rotation.x=Math.PI/2;wheel.add(hub);
-  // chain across it
-  const link=std({color:'#6d6a66',metalness:1,roughness:.4});
-  for(const [a,y0] of [[.55,.6],[-.55,.6]]){for(let i=0;i<16;i++){const l=new THREE.Mesh(new THREE.TorusGeometry(.045,.012,8,16),link);
-    l.position.set(-1.05+i*.14,y0+1.0+(a>0?i*.14*Math.tan(a):(15-i)*.14*Math.tan(-a)),.15);l.rotation.y=i%2?Math.PI/2:0;l.rotation.z=a;g3.add(l);}}
-  const lock=box(.12,.15,.06,std({color:'#b08d57',metalness:1,roughness:.3}),[0,1.68,.2],g3);
-  const glow=new THREE.PointLight('#b07bff',1.2,3);glow.position.set(-.4,.2,0);g3.add(glow);
-  addItem('deep',g3,{w:2.4,h:3.2,kind:'deep',center:new THREE.Vector3(ROOM.x1,1.6,-7.5),normal:new THREE.Vector3(-1,0,0),title:'Crush Depth',meta:'Coming soon.'});
-}
-
 /* ---------------------------------------------------- the paint wall: visitors paint on it */
 let stroke=[];let paintCtx,paintTex,paintMesh,brushCol=PAL.orange,brushSize=14,dripOn=true,painting=false,lastUV=null;const drips=[];
 function primed(){const c=paintCtx,w=1536,h=1024;c.fillStyle='#fbfaf6';c.fillRect(0,0,w,h);
   for(let i=0;i<3000;i++){c.fillStyle=`rgba(200,195,185,${R(.05,.18)})`;c.fillRect(R(0,w),R(0,h),2,2);}
   c.globalAlpha=.25;scrawl(c,'paint something.',w*.34,h*.52,64,-.03,PAL.blue,'Reenie Beanie',1);c.globalAlpha=1;}
-function paintWall(){
-  const c=cnv(1536,1024);paintCtx=c.getContext('2d');paintTex=tex(c);primed();
-  try{const saved=localStorage.getItem('swaii-wall');if(saved){const im=new Image();im.onload=()=>{paintCtx.drawImage(im,0,0);paintTex.needsUpdate=true;};im.src=saved;}}catch(e){}
-  const g=new THREE.Group();g.position.set(ROOM.x0+.02,0,1.75);g.rotation.y=Math.PI/2;scene.add(g);
-  box(2.56,1.76,.03,std({color:'#e8e2d6',roughness:.8}),[0,1.55,.015],g);
-  paintMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.6),std({map:paintTex,roughness:.7}));paintMesh.position.set(0,1.55,.032);g.add(paintMesh);
-  const tape=std({color:'#d9cf9e',roughness:.8,transparent:true,opacity:.9});
-  for(const [x,y,r] of [[-1.2,2.35,.6],[1.2,2.35,-.6],[-1.2,.75,-.6],[1.2,.75,.6]]){const tp=new THREE.Mesh(new THREE.PlaneGeometry(.22,.07),tape);tp.position.set(x,y,.036);tp.rotation.z=r;g.add(tp);}
-  const sc=cnv(512,80),sx=sc.getContext('2d');sx.fillStyle='rgba(0,0,0,0)';sx.clearRect(0,0,512,80);sx.font='46px "Permanent Marker"';sx.fillStyle=PAL.black;sx.fillText('YOUR WALL →',20,58);
-  const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.19),std({map:tex(sc),transparent:true,roughness:.9}));sign.position.set(-.5,2.62,.02);g.add(sign);
-  const sp=new THREE.SpotLight('#fff3df',20,7,.5,.7,1.4);sp.position.copy(g.localToWorld(new THREE.Vector3(0,3.2,1.9)));sp.target.position.copy(g.localToWorld(new THREE.Vector3(0,1.55,0)));scene.add(sp,sp.target);
-  addItem('paint',g,{w:2.6,h:1.8,kind:'paint',center:new THREE.Vector3(ROOM.x0,1.55,1.75),normal:new THREE.Vector3(1,0,0),title:'Your wall',meta:'Pick a color and paint right on it.'});
-}
 function dab(u,v,prev,col=brushCol,size=brushSize,drp=dripOn){const brushCol_=col,brushSize_=size;const c=paintCtx,X=u*1536,Y=(1-v)*1024;c.strokeStyle=col;c.fillStyle=col;c.lineCap='round';c.lineJoin='round';
   if(prev){const PX_=prev.u*1536,PY=(1-prev.v)*1024;const n=Math.ceil(Math.hypot(X-PX_,Y-PY)/3);
     for(let i=0;i<=n;i++){const t=i/n,x=PX_+(X-PX_)*t,y=PY+(Y-PY)*t;for(let k=0;k<5;k++){c.globalAlpha=R(.25,.6);c.beginPath();c.arc(x+R(-size*.35,size*.35),y+R(-size*.35,size*.35),size*R(.25,.5),0,7);c.fill();}}}
@@ -1066,10 +954,18 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 
 /* ---------------------------------------------------------- ui */
 const ui={panel:$('#panel'),pt:$('#pt'),pm:$('#pm'),hint:$('#hint'),scene:$('#scene')};
-const ORDER=['u1','u3','u2','u4','listen','rec','mic','sp','prints','paint','signup','auction','theater'];
+const ORDER=['u1','u3','u2','u4','listen','rec','mic','sp','prints','signup','auction','theater'];
 const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||k==='mic'||k==='prints'||(k&&k.startsWith&&k.startsWith('vin'));
 const DOOR_OUT=new THREE.Vector3(-4.4,1.65,-6.5),DOOR_IN=new THREE.Vector3(-7.3,1.63,-6.5);
-function fadeJump(target){const f=$('#fade');f.classList.add('on');setTimeout(()=>{anim=null;camPos.copy(target.pos);camLook.copy(target.look);camera.position.copy(camPos);camera.lookAt(camLook);setTimeout(()=>f.classList.remove('on'),120);},380);}
+
+// zones: the auction room and theater live far away; only the room you're in is drawn and lit
+let ZONE='gal';
+function zoneOf(o){if(o.userData.zone)return o.userData.zone;const p=new THREE.Vector3();o.getWorldPosition(p);
+  if(o.isPoints||(o.geometry&&!o.isLight&&o.position.lengthSq()===0&&o.geometry.boundingSphere===null)){o.geometry&&o.geometry.computeBoundingSphere();if(o.geometry&&o.geometry.boundingSphere)p.copy(o.geometry.boundingSphere.center).applyMatrix4(o.matrixWorld);}
+  return o.userData.zone=p.x>30?'au':p.x<-30?'th':'gal';}
+function setZone(z){ZONE=z;const ghosts=new Set(GHOSTS.pool);scene.children.forEach(o=>{if(o===camera||ghosts.has(o)||o.isDirectionalLight||o.isHemisphereLight||o.isAmbientLight||o.userData.always)return;
+  const oz=zoneOf(o);o.visible=oz===z;});}
+function fadeJump(target){const f=$('#fade');f.classList.add('on');setTimeout(()=>{anim=null;setZone(INAU(cur)?'au':INTH(cur)?'th':'gal');camPos.copy(target.pos);camLook.copy(target.look);camera.position.copy(camPos);camera.lookAt(camLook);setTimeout(()=>f.classList.remove('on'),120);},380);}
 function route(was,target){ // walk through the door when crossing rooms
   if(INTH(was)&&!INTH(cur))thStop();
   if(INAU(was)!==INAU(cur)||INTH(was)!==INTH(cur))return fadeJump(target);
@@ -1077,7 +973,15 @@ function route(was,target){ // walk through the door when crossing rooms
   if(a===b)return tweenTo(target);
   if(b)return tweenPath([{pos:DOOR_OUT,look:new THREE.Vector3(LR.x0,1.6,-6.5)},{pos:DOOR_IN,look:new THREE.Vector3(LR.x0,1.55,-6.5)},target],950);
   tweenPath([{pos:DOOR_IN,look:new THREE.Vector3(0,1.65,-6.5)},{pos:DOOR_OUT,look:new THREE.Vector3(2,1.65,-6.5)},target],950);}
-function show(k){const was=cur;cur=k;TRACK.once('view',k);ui.hint.classList.remove('on');const it=ITEMS[k];ui.scene.classList.add('focus');ui.hint.classList.remove('on');
+
+// the far rooms only get built the first time someone walks in
+const BUILT={au:false,th:false};
+function ensureRoom(k){
+  if(INAU(k)&&!BUILT.au){BUILT.au=true;try{auctionRoom();scene.updateMatrixWorld(true);AUC.apply();drawSold(AUX.sold||[]);drawBook(AUX.book||[]);}catch(e){console.error('auction room',e);}}
+  if(INTH(k)&&!BUILT.th){BUILT.th=true;try{theaterRoom();scene.updateMatrixWorld(true);}catch(e){console.error('theater',e);}}
+  if((INAU(k)&&BUILT.au)||(INTH(k)&&BUILT.th))scene.children.forEach(o=>{if(!o.userData.zone)zoneOf(o);});
+}
+function show(k){ensureRoom(k);if(!ITEMS[k])return;const was=cur;cur=k;TRACK.once('view',k);ui.hint.classList.remove('on');const it=ITEMS[k];ui.scene.classList.add('focus');ui.hint.classList.remove('on');
   route(was,focusPose(it));SND.deep(k==='deep');
   ui.pt.textContent=it.title;ui.pm.textContent=it.meta;
   if(it.kind==='art'){const a=(SITE.art||{})[k]||{};const st=$('#pstory'),pr=$('#pprice'),lb=$('#plabel');
@@ -1296,30 +1200,11 @@ function signupBoard(){
   addItem('signup',g,{w:1.4,h:1.8,kind:'signup',center:new THREE.Vector3(3.45,1.62,ROOM.z1),normal:new THREE.Vector3(0,0,-1),title:'The Nobody List',meta:'When I hide free art around Richmond, you get the location first. Plus the first listen of Crush Depth and listening party invites.'});
 }
 let handset,cordMesh;
-function payphone(){
-  const g=new THREE.Group();g.position.set(5.25,0,ROOM.z1-.02);g.rotation.y=Math.PI;scene.add(g);
-  const steel=std({color:'#8d9196',metalness:.85,roughness:.35}),dark=std({color:'#1c1d20',metalness:.4,roughness:.5}),chrome=std({color:'#d6d8db',metalness:1,roughness:.2});
-  box(.5,.78,.2,steel,[0,1.4,.1],g);box(.46,.1,.06,dark,[0,1.86,.13],g);
-  const sc=cnv(256,48),sx=sc.getContext('2d');sx.fillStyle='#0d47a1';sx.fillRect(0,0,256,48);sx.fillStyle='#fff';sx.font='32px "Archivo Black"';sx.textAlign='center';sx.fillText('PHONE',128,36);
-  const sg=new THREE.Mesh(new THREE.PlaneGeometry(.44,.08),std({map:tex(sc),emissive:'#4a8cff',emissiveMap:tex(sc),emissiveIntensity:.5}));sg.position.set(0,1.86,.161);g.add(sg);
-  const kc=cnv(192,256),kx=kc.getContext('2d');kx.fillStyle='#2a2b2f';kx.fillRect(0,0,192,256);kx.font='26px "IBM Plex Mono"';kx.textAlign='center';
-  '123456789*0#'.split('').forEach((d,i)=>{const cx=36+(i%3)*60,cy=40+Math.floor(i/3)*58;kx.fillStyle='#c9ccd1';kx.fillRect(cx-22,cy-22,44,40);kx.fillStyle='#111';kx.fillText(d,cx,cy+8);});
-  const kp=new THREE.Mesh(new THREE.PlaneGeometry(.18,.24),std({map:tex(kc),roughness:.5}));kp.position.set(.08,1.36,.201);g.add(kp);
-  box(.07,.02,.01,dark,[.08,1.62,.202],g);// coin slot
-  box(.04,.16,.05,dark,[-.17,1.52,.22],g);// hook
-  handset=new THREE.Group();handset.position.set(-.17,1.45,.25);g.add(handset);
-  const hb=new THREE.Mesh(new THREE.CapsuleGeometry(.025,.2,6,12),dark);handset.add(hb);
-  for(const y of [.12,-.12]){const e=new THREE.Mesh(new THREE.CylinderGeometry(.04,.035,.05,20),dark);e.position.set(0,y,.025);e.rotation.x=Math.PI/2;handset.add(e);}
-  const pts=[];for(let i=0;i<=40;i++){const t=i/40;pts.push(new THREE.Vector3(-.17+Math.sin(t*30)*.012,1.33-t*.32+Math.sin(t*Math.PI)*-.05,.25-t*.05+Math.cos(t*30)*.012));}
-  cordMesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),120,.006,6,false),chrome);g.add(cordMesh);
-  addItem('phone',g,{w:.7,h:.95,kind:'phone',center:new THREE.Vector3(5.25,1.4,ROOM.z1),normal:new THREE.Vector3(0,0,-1),title:'Payphone',meta:'Sometimes it rings.'});
-}
-
 /* ---------------------------------------------------- online bits (guestbook, shared wall, sign-ups, who's here) */
 const NET={sb:null,ready:false,me:(()=>{try{let v=localStorage.getItem('swaii-id');if(!v){v=Math.random().toString(36).slice(2,10);localStorage.setItem('swaii-id',v);}return v;}catch(e){return Math.random().toString(36).slice(2,10);}})(),
   async connect(){const c=SITE.supabase||{};if(!c.url||!c.key){document.body.classList.add('offline');return;}
     try{const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');this.sb=mod.createClient(c.url,c.key,{auth:{persistSession:false}});this.ready=true;
-      document.body.classList.add('online');document.body.classList.remove('offline');WALL.load();GHOSTS.join();AUC.load();AUC.sub();AUX.load();}catch(e){console.error('network',e);document.body.classList.add('offline');}},
+      document.body.classList.add('online');document.body.classList.remove('offline');GHOSTS.join();AUC.load();AUC.sub();AUX.load();}catch(e){console.error('network',e);document.body.classList.add('offline');}},
   sendStroke(pts,col,size,drp){if(!this.ready||!pts||!pts.length)return;this.sb.from('wall_strokes').insert({pts,color:col,size,drips:drp,by_id:this.me}).then(r=>{if(r.error)console.error(r.error);});}};
 // what people do in the building, anonymously (visitor id is a random string on their device)
 const TRACK={q:[],t0:Date.now(),seen:new Set(),
@@ -1491,10 +1376,11 @@ async function boot(){
     ()=>{const pn=std({color:'#f3f1ed',roughness:.95});box(.08,3.7,3.1,pn,[ROOM.x1-.04,1.85,-2.85]);
       hang('u4','art/10.jpg',1.68,2.24,[ROOM.x1-.085,1.85,-2.4],-Math.PI/2,'plywood',{title:'I Fed It Once and Now It Lives Here',meta:''});},
     ()=>hang('u3','art/09.jpg',1.68,2.24,[.35,1.85,ROOM.z0+.005],0,'plywood',{title:'I Ain\u2019t as Dumb as You Thought',meta:''}),
-    listeningRoom,printRack,auctionDoor,auctionRoom,theaterDoor,theaterRoom,paintWall,floorStuff,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
+    listeningRoom,printRack,auctionDoor,theaterDoor,floorStuff,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
   for(const f of steps){try{f();}catch(e){console.error('build step failed',e);}}
   // the doorway into the listening room is itself a way in
   try{const hit=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.2),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(ROOM.x0+.03,1.6,-6.5);hit.rotation.y=Math.PI/2;hit.userData.key='listen';scene.add(hit);pickables.push(hit);}catch(e){}
+  try{scene.updateMatrixWorld(true);setZone('gal');}catch(e){console.error('zones',e);}
   try{resize();}catch(e){}
   camPos.copy(OV.pos).add(new THREE.Vector3(0,0,1.2));camLook.copy(overviewLook());
   $('#scene').classList.add('ready');
@@ -1545,5 +1431,5 @@ window.enterGallery=function(){SND.start();setTimeout(()=>DM.start(),600);TRACK.
   const nl=$('#aunl');if(nl)nl.onclick=()=>show('signup');{const tp=$('#thplay');if(tp)tp.onclick=()=>THV.playing?thStop():thPlay();const tt=$('#thtick');if(tt)tt.onclick=()=>ticket();
     const ts=$('#tixsave');if(ts)ts.onclick=()=>{const a=document.createElement('a');a.download='jon-swaii-ticket.png';a.href=$('#tixc').toDataURL('image/png');a.click();};}const bf=$('#aubookf');if(bf)bf.addEventListener('submit',e=>AUX.sign(e));const pl=$('#aupill');if(pl)pl.onclick=()=>show('auction');}
 window.__swaii={FACES,PARTY,PHONE,AUC};window.__inq=(p,k)=>INQ.open(p,k);
-window.galleryDeep=function(k){if(ITEMS[k])setTimeout(()=>show(k),1500);};
+window.galleryDeep=function(k){if(ITEMS[k]||INAU(k)||INTH(k))setTimeout(()=>show(k),1500);};
 boot();
