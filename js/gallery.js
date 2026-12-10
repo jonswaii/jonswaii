@@ -732,7 +732,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 
 /* ---------------------------------------------------------- ui */
 const ui={panel:$('#panel'),pt:$('#pt'),pm:$('#pm'),hint:$('#hint'),scene:$('#scene')};
-const ORDER=['u1','u3','u2','radio','deep','listen','rec','mic','sp','prints','tv','paint','guest','signup'];
+const ORDER=['u1','u3','u2','u4','radio','deep','listen','rec','mic','sp','prints','tv','paint','guest','signup'];
 const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||k==='mic'||k==='prints'||(k&&k.startsWith&&k.startsWith('vin'));
 const DOOR_OUT=new THREE.Vector3(-4.4,1.65,-6.5),DOOR_IN=new THREE.Vector3(-7.3,1.63,-6.5);
 function route(was,target){ // walk through the door when crossing rooms
@@ -1132,6 +1132,8 @@ async function boot(){
   const steps=[()=>{buildRoom();lights();},
     ()=>hang('u1','art/07.jpg',1.6,2.24,[-2.75,1.85,ROOM.z0+.005],0,'plywood',{title:'It Doesn\u2019t Hurt Anymore',meta:''}),
     ()=>hang('u2','art/08.jpg',1.66,2.24,[3.45,1.85,ROOM.z0+.005],0,'plywood',{title:'Pledge',meta:''}),
+    ()=>{const pn=std({color:'#f3f1ed',roughness:.95});box(.08,3.7,3.1,pn,[ROOM.x1-.04,1.85,-2.85]);
+      hang('u4','art/10.jpg',1.68,2.24,[ROOM.x1-.085,1.85,-2.4],-Math.PI/2,'plywood',{title:'Untitled (The Whisper)',meta:''});},
     ()=>hang('u3','art/09.jpg',1.68,2.24,[.35,1.85,ROOM.z0+.005],0,'plywood',{title:'America\u2019s Boy',meta:''}),
     listeningRoom,printRack,tv,radio,exitSign,hatch,paintWall,floorStuff,guestbook,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
   for(const f of steps){try{f();}catch(e){console.error('build step failed',e);}}
