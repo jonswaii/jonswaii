@@ -455,8 +455,15 @@ function auctionRoom(){
    const bg=new THREE.Group();bg.position.set(AU.x+W/2-.06,0,AU.z+1.7);bg.rotation.y=-Math.PI/2;scene.add(bg);
    box(1.46,1.1,.04,std({color:'#0d0d0e',roughness:.5}),[0,1.8,0],bg);const bp=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.04),new THREE.MeshBasicMaterial({map:auBookTex,toneMapped:false}));bp.position.set(0,1.8,.025);bg.add(bp);
    const bl2=new THREE.PointLight('#ffb02a',.8,3);bl2.position.set(AU.x+W/2-.8,2,AU.z+1.7);scene.add(bl2);
-   addItem('aubook',bg,{w:1.5,h:1.2,kind:'aubook',center:new THREE.Vector3(AU.x+W/2,1.8,AU.z+1.7),normal:new THREE.Vector3(-1,0,0),title:'Tonight in the room',meta:'Sign in so the room knows you were here.'});
-   drawBook([]);}
+   addItem('aubook',bg,{w:1.7,h:1.9,kind:'aubook',center:new THREE.Vector3(AU.x+W/2,2.15,AU.z+1.7),normal:new THREE.Vector3(-1,0,0),title:'Tonight in the room',meta:'Sign in so the room knows you were here.'});
+   drawBook([]);
+   // @jonswaii in neon over the sign-in board: tap it to go to Instagram
+   const nc=cnv(1024,200),nx=nc.getContext('2d');nx.clearRect(0,0,1024,200);nx.font='120px "Permanent Marker"';nx.textAlign='center';nx.textBaseline='middle';
+   nx.shadowColor='#ff4fa3';nx.shadowBlur=34;nx.fillStyle='#ffd1e8';nx.fillText('@jonswaii',512,104);nx.shadowBlur=14;nx.fillText('@jonswaii',512,104);
+   const nm=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.3),new THREE.MeshBasicMaterial({map:tex(nc),transparent:true,toneMapped:false}));nm.position.set(0,2.75,.03);bg.add(nm);
+   const ng=new THREE.PointLight('#ff4fa3',1.4,3);ng.position.set(AU.x+W/2-.6,2.75,AU.z+1.7);scene.add(ng);
+   const ih=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.45),new THREE.MeshBasicMaterial({visible:false}));ih.position.set(0,2.75,.05);bg.add(ih);
+   ih.userData.key='auig';nm.userData.key='auig';pickables.push(ih);ITEMS.auig={obj:ih,kind:'auig',title:'Instagram'};}
   drawBoard();
   addItem('auction',auLot,{w:3.4,h:4.2,kind:'auction',center:new THREE.Vector3(AU.x,2.4,AU.z-D/2),normal:new THREE.Vector3(0,0,1),title:'The auction room',meta:'Live bidding. Tap the piece or the board to bid. Highest bid at zero takes it.',
     pose:{pos:new THREE.Vector3(AU.x,1.62,AU.z+2.6),look:new THREE.Vector3(AU.x,2.3,AU.z-D/2)}});
@@ -999,6 +1006,7 @@ function onPick(k){if(!k)return;const it=ITEMS[k]||{};
   if(it.kind==='rec'&&cur==='listen'){show('rec');return;}
   if(it.kind==='auction'&&cur==='auction'){AUC.focusBid();return;}
   if(it.kind==='augavel'){AUX.gavel();return;}
+  if(it.kind==='auig'){TRACK.add('ig','auction');window.open('https://www.instagram.com/jonswaii/','_blank','noopener');return;}
   if(it.kind==='autt'&&cur==='autt'){toggleDeck();return;}
   if(cur!==k){show(k);return;}
   if(it.kind==='art'){const lb=$('#lb');lb.querySelector('img').src=it.src;lb.querySelector('img').alt=it.title;{const a=(SITE.art||{})[k]||{};lb.querySelector('.cap').textContent='Jon Swaii · '+it.title+(a.year?', '+a.year:'')+(a.medium?' · '+a.medium:'');}lb.showModal();}
