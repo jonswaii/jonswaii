@@ -94,12 +94,6 @@ function wallLeft(){ const w=14*PX,h=5*PX,c=cnv(w,h),x=c.getContext('2d');plaste
 function wallRight(){ const w=14*PX,h=5*PX,c=cnv(w,h),x=c.getContext('2d');plaster(x,w,h);
   // u=0 at the back (z=-10), u grows toward the front. Doorway: u 1.3..3.7, up to 3.2m
   const d0=PX*1.3,d1=PX*3.7,top=h-PX*3.2;
-  // the doorway is a mouth: two eyes above it, lips and teeth around it
-  eye(x,PX*1.7,top-PX*.85,PX*.42,0,'#5f8e6e');eye(x,PX*3.3,top-PX*.9,PX*.5,0,'#5f8e6e');
-  x.fillStyle='rgba(120,40,40,.55)';x.beginPath();x.moveTo(d0-PX*.25,top+PX*.2);x.quadraticCurveTo((d0+d1)/2,top-PX*.55,d1+PX*.25,top+PX*.2);
-  x.lineTo(d1+PX*.25,top+PX*.35);x.quadraticCurveTo((d0+d1)/2,top-PX*.2,d0-PX*.25,top+PX*.35);x.fill();
-  x.fillStyle='rgba(240,232,214,.95)';for(let i=0;i<8;i++){const tx=d0+PX*.05+i*(d1-d0-PX*.1)/8;x.fillRect(tx,top-PX*.02,(d1-d0)/8-6,PX*.14);x.strokeStyle='#2a2522';x.strokeRect(tx,top-PX*.02,(d1-d0)/8-6,PX*.14);}
-  scrawl(x,'EXIT',d0+PX*.6,top-PX*1.55,PX*.28,-.02,PAL.red,'Permanent Marker',.0); // the lit sign is a real object
   // middle: blue ballpoint storm around the Let the Drugs piece
   for(let i=0;i<14;i++){x.strokeStyle=PAL.blue;x.globalAlpha=.55;x.lineWidth=1.2;x.beginPath();const bx=PX*R(5.6,8.4),by=PX*R(.6,1.4);
     x.moveTo(bx,by);for(let t=0;t<16;t++)x.lineTo(bx+R(-40,40)+t*6,by+R(-30,30));x.stroke();}x.globalAlpha=1;
@@ -109,7 +103,7 @@ function wallRight(){ const w=14*PX,h=5*PX,c=cnv(w,h),x=c.getContext('2d');plast
   crack(x,PX*9,2,PX*1.6,1.4);crack(x,PX*4.6,h-2,PX*1.2,-1.5);
   return tex(c);}
 function wallFront(){ const w=12*PX,h=5*PX,c=cnv(w,h),x=c.getContext('2d');plaster(x,w,h);
-  scrawl(x,'nobody was here',PX*4.7,PX*.75,PX*.42,-.04,PAL.black);brush(x,PX*4.4,PX*.95,PX*3.6,PX*.1,-.04,PAL.red,.7);
+
   face(x,PX*10.6,PX*1.3,PX*1.6,{col:'rgba(30,26,22,.35)'});
   for(let i=0;i<5;i++)drip(x,R(PX*.3,PX*1.6),PX*.05,PAL.gold,R(40,180),R(4,9));crack(x,PX*7.6,h-2,PX*.9,-1.5);return tex(c);}
 function wallDeep(){ const w=4*PX,h=4*PX,c=cnv(w,h),x=c.getContext('2d');
@@ -172,10 +166,7 @@ function buildRoom(){
   { const rv=std({color:'#e9e5de',roughness:.9});box(.3,3.2,.04,rv,[ROOM.x0-.15,1.6,-5.3]);box(.3,3.2,.04,rv,[ROOM.x0-.15,1.6,-7.7]);box(.3,.04,2.4,rv,[ROOM.x0-.15,3.2,-6.5]); }
   // right wall: faces -x, local +x runs toward +z. u=0 at back. Doorway u 1.3..3.7, height 3.2
   const rw=(u0,u1,v0,v1)=>{const s=seg(tr,14,5,u0,u1,v0,v1);s.position.set(ROOM.x1,(v0+v1)/2,ROOM.z0+(u0+u1)/2);s.rotation.y=-Math.PI/2;scene.add(s);};
-  rw(0,1.3,0,5);rw(3.7,14,0,5);rw(1.3,3.7,3.2,5);
-  // door reveal
-  const rev=std({color:'#e9e5de',roughness:.9});
-  box(.3,3.2,.04,rev,[ROOM.x1+.15,1.6,ROOM.z0+1.3]);box(.3,3.2,.04,rev,[ROOM.x1+.15,1.6,ROOM.z0+3.7]);box(.3,.04,2.4,rev,[ROOM.x1+.15,3.2,ROOM.z0+2.5]);
+  rw(0,14,0,5);
   // floor + paint decals
   const ft=floorTex();ft.repeat.set(3,3.5);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(12,14),std({map:ft,roughness:.32,metalness:0}));floor.rotation.x=-Math.PI/2;floor.position.set(0,0,-3);floor.receiveShadow=true;scene.add(floor);
@@ -931,7 +922,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 
 /* ---------------------------------------------------------- ui */
 const ui={panel:$('#panel'),pt:$('#pt'),pm:$('#pm'),hint:$('#hint'),scene:$('#scene')};
-const ORDER=['u1','u3','u2','u4','radio','deep','listen','rec','mic','sp','prints','tv','paint','guest','signup','auction'];
+const ORDER=['u1','u3','u2','u4','listen','rec','mic','sp','prints','paint','signup','auction'];
 const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||k==='mic'||k==='prints'||(k&&k.startsWith&&k.startsWith('vin'));
 const DOOR_OUT=new THREE.Vector3(-4.4,1.65,-6.5),DOOR_IN=new THREE.Vector3(-7.3,1.63,-6.5);
 function fadeJump(target){const f=$('#fade');f.classList.add('on');setTimeout(()=>{anim=null;camPos.copy(target.pos);camLook.copy(target.look);camera.position.copy(camPos);camera.lookAt(camLook);setTimeout(()=>f.classList.remove('on'),120);},380);}
@@ -1053,7 +1044,7 @@ function tvPlay(){DM.stop();const id=SITE.latestVideoId;if(!id){open(SITE.youtub
   f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;m.querySelector('.frame').appendChild(f);m.showModal();}
 $('#tvx').onclick=()=>{const m=$('#tvm');m.close();};
 $('#tvm').addEventListener('close',()=>{$('#tvm .frame').innerHTML='';tvOn=false;});
-function drawTV(t){const c=tvCtx,w=320,h=240;
+function drawTV(t){if(!tvCtx)return;const c=tvCtx,w=320,h=240;
   if(tvOn){const bars=['#c0c0c0','#c0c000','#00c0c0','#00c000','#c000c0','#c00000','#0000c0'];bars.forEach((b,i)=>{c.fillStyle=b;c.fillRect(i*w/7,0,w/7+1,h*.75);});c.fillStyle='#111';c.fillRect(0,h*.75,w,h*.25);c.fillStyle='#fff';c.font='22px "IBM Plex Mono"';c.fillText('▶ ON AIR',100,h*.9);}
   else{const img=c.createImageData(w,h);for(let i=0;i<img.data.length;i+=4){const v=Math.random()*150+(Math.sin(i*.0007+t*.01)*30);img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255;}c.putImageData(img,0,0);
     c.fillStyle='rgba(0,0,0,.45)';c.fillRect(90,98,140,40);c.fillStyle='#fff';c.font='22px "IBM Plex Mono"';c.fillText('▶ CH 3',112,126);}
@@ -1177,7 +1168,7 @@ function payphone(){
 const NET={sb:null,ready:false,me:(()=>{try{let v=localStorage.getItem('swaii-id');if(!v){v=Math.random().toString(36).slice(2,10);localStorage.setItem('swaii-id',v);}return v;}catch(e){return Math.random().toString(36).slice(2,10);}})(),
   async connect(){const c=SITE.supabase||{};if(!c.url||!c.key){document.body.classList.add('offline');return;}
     try{const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');this.sb=mod.createClient(c.url,c.key,{auth:{persistSession:false}});this.ready=true;
-      document.body.classList.add('online');document.body.classList.remove('offline');GB.load();WALL.load();GHOSTS.join();AUC.load();AUC.sub();AUX.load();}catch(e){console.error('network',e);document.body.classList.add('offline');}},
+      document.body.classList.add('online');document.body.classList.remove('offline');WALL.load();GHOSTS.join();AUC.load();AUC.sub();AUX.load();}catch(e){console.error('network',e);document.body.classList.add('offline');}},
   sendStroke(pts,col,size,drp){if(!this.ready||!pts||!pts.length)return;this.sb.from('wall_strokes').insert({pts,color:col,size,drips:drp,by_id:this.me}).then(r=>{if(r.error)console.error(r.error);});}};
 // what people do in the building, anonymously (visitor id is a random string on their device)
 const TRACK={q:[],t0:Date.now(),seen:new Set(),
@@ -1349,7 +1340,7 @@ async function boot(){
     ()=>{const pn=std({color:'#f3f1ed',roughness:.95});box(.08,3.7,3.1,pn,[ROOM.x1-.04,1.85,-2.85]);
       hang('u4','art/10.jpg',1.68,2.24,[ROOM.x1-.085,1.85,-2.4],-Math.PI/2,'plywood',{title:'I Fed It Once and Now It Lives Here',meta:''});},
     ()=>hang('u3','art/09.jpg',1.68,2.24,[.35,1.85,ROOM.z0+.005],0,'plywood',{title:'I Ain\u2019t as Dumb as You Thought',meta:''}),
-    listeningRoom,printRack,auctionDoor,auctionRoom,tv,radio,exitSign,hatch,paintWall,floorStuff,guestbook,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
+    listeningRoom,printRack,auctionDoor,auctionRoom,paintWall,floorStuff,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
   for(const f of steps){try{f();}catch(e){console.error('build step failed',e);}}
   // the doorway into the listening room is itself a way in
   try{const hit=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.2),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(ROOM.x0+.03,1.6,-6.5);hit.rotation.y=Math.PI/2;hit.userData.key='listen';scene.add(hit);pickables.push(hit);}catch(e){}
@@ -1397,7 +1388,7 @@ const DM={el:$('#dmusic'),g:null,live:false,
 document.addEventListener('play',e=>{if(e.target!==DM.el)DM.stop();},true);
 window.enterGallery=function(){SND.start();setTimeout(()=>DM.start(),600);TRACK.once('enter','door');camPos.copy(OV.pos).add(new THREE.Vector3(0,.1,3.5));camLook.copy(OV.look);yaw=0;pitch=0;tweenTo({pos:OV.pos,look:overviewLook()},1800);
   setTimeout(()=>ui.hint.classList.add('on'),1900);
-  setTimeout(()=>{if(!cur&&ui.scene.classList.contains('in')){ui.hint.textContent='Turn around. Put your name on the wall.';ui.hint.classList.add('on');}},14000);};
+  setTimeout(()=>{if(!cur&&ui.scene.classList.contains('in')){ui.hint.textContent='Turn around. There’s a black door in the corner.';ui.hint.classList.add('on');}},14000);};
 {const f=$('#auform');if(f)f.addEventListener('submit',e=>AUC.bid(e));try{const t=localStorage.getItem('swaii-bidtag'),c=localStorage.getItem('swaii-bidc');if(t)$('#autagin').value=t;if(c)$('#aucontact').value=c;}catch(_){}
   const nl=$('#aunl');if(nl)nl.onclick=()=>show('signup');const bf=$('#aubookf');if(bf)bf.addEventListener('submit',e=>AUX.sign(e));const pl=$('#aupill');if(pl)pl.onclick=()=>show('auction');}
 window.__swaii={FACES,PARTY,PHONE,AUC};window.__inq=(p,k)=>INQ.open(p,k);
