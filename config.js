@@ -44,7 +44,7 @@ var SITE = {
   supabase: { url: "https://kwtdqggywbiysgsfmgtj.supabase.co", key: "sb_publishable_0O2D2kAhOj3W-X6CDw7GLA_ZA3O2Mk3" },
 
   // Plays when someone opens the door. Fades out as soon as they play anything else. Set file:"" to turn it off.
-  doorSong: { title: "You Tried, You Failed", file: "music/you-tried-you-failed.mp3", volume: 0.6 },
+  doorSong: { title: "The Remarkable Nobody", file: "music/the-remarkable-nobody.mp3", volume: 0.6 },
 
   // Paintings: story, size and prices show on each piece's card in the gallery. Leave "" to hide.
   art: {
