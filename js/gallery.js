@@ -262,12 +262,12 @@ function vinylTex(){const s=1024,c=cnv(s,s),x=c.getContext('2d');vinylC=c;x.fill
   x.fillStyle='#f3ead8';x.font=`${s*.035}px "Archivo Black"`;x.textAlign='center';x.fillText('JON SWAII',s/2,s/2-s*.06);
   x.font=`${s*.022}px "IBM Plex Mono"`;x.fillText('GLASS KNOT · 33⅓',s/2,s/2+s*.09);x.fillStyle='#111';x.beginPath();x.arc(s/2,s/2,s*.012,0,7);x.fill();return tex(c);}
 let record,arm,armRest=-.42,armPlay=-.05,wheelKick=0,vinylC=null;const RECPOS=new THREE.Vector3(-11.55,.85,-6.5);
-function turntable(){
-  const g=new THREE.Group();g.position.set(-11.05,0,-6.5);g.rotation.y=Math.PI/2;scene.add(g);
-  const wd=std({map:wood(),roughness:.45,metalness:.05}),wh=std({color:'#f2efe9',roughness:.55}),al=std({color:'#c9cbcf',metalness:1,roughness:.3}),
+function turntable(px=-11.05,pz=-6.5,ry=Math.PI/2,key='rec',dark=false){
+  const g=new THREE.Group();g.position.set(px,0,pz);g.rotation.y=ry;scene.add(g);
+  const wd=std({map:wood(),roughness:.45,metalness:.05}),wh=std({color:dark?'#1c1b1d':'#f2efe9',roughness:dark?.4:.55}),al=std({color:'#c9cbcf',metalness:1,roughness:.3}),
         blk=std({color:'#141414',roughness:.4}),rub=std({color:'#1b1b1b',roughness:.9});
   // low credenza full of records
-  box(1.5,.62,.48,wh,[0,.31,0],g);box(1.46,.02,.44,std({color:'#e3dfd8',roughness:.6}),[0,.62,0],g);
+  box(1.5,.62,.48,wh,[0,.31,0],g);box(1.46,.02,.44,std({color:dark?'#2a2826':'#e3dfd8',roughness:.6}),[0,.62,0],g);
   const spineCols=['#d9541e','#151311','#c9a227','#5b3a7a','#e58aa6','#2a3fb8','#efe9dd','#151311'];
   for(let i=0;i<34;i++){const t=.012+rnd()*.01;box(t,.3,.3,std({color:spineCols[i%8],roughness:.6}),[-.68+i*.04,.25,.04],g);}
   for(const x of [-.68,.68])cyl(.02,.015,.08,al,[x,-.0,.18],g,12).position.y=.04;
@@ -290,7 +290,8 @@ function turntable(){
   for(const x of [-.17,-.12])cyl(.012,.012,.012,al,[x,.09,.15],d,24);
   // a few records leaning against the credenza
   for(let i=0;i<3;i++){const s=box(.31,.31,.006,std({color:spineCols[(i*3)%8],roughness:.5}),[-.55+i*.03,.155,.27],g);s.rotation.x=-.2;}
-  addItem('rec',g,{w:.75,h:.42,kind:'rec',center:new THREE.Vector3(-11.05,.72,-6.62),normal:new THREE.Vector3(1,0,0),title:'The record player',meta:'Tap it to drop the needle.'});
+  const nrm=new THREE.Vector3(0,0,1).applyAxisAngle(new THREE.Vector3(0,1,0),ry);
+  addItem(key,g,{w:.75,h:.42,kind:key==='rec'?'rec':'autt',center:new THREE.Vector3(px,.72,pz),normal:nrm,title:'The record player',meta:'Tap it to drop the needle.'});
 }
 let tvScreen,tvCtx,tvOn=false;
 function tv(){
@@ -358,7 +359,7 @@ function exitSign(){
 
 
 /* ---------------------------------------------------- THE AUCTION ROOM (its own space, reached by the black door) */
-const AU={x:40,z:0,w:10,d:8,h:5};const INAU=k=>k==='auction';
+const AU={x:40,z:0,w:10,d:8,h:5};const AUREC=new THREE.Vector3(43.3,.85,-2.0);const INAU=k=>k==='auction';
 let auLot=null,auBoard=null,auBoardCtx=null,auLotMat=null,auPlac=null;
 function auctionDoor(){
   const g=new THREE.Group();g.position.set(5.15,0,ROOM.z1-.01);g.rotation.y=Math.PI;scene.add(g);
@@ -406,16 +407,22 @@ function auctionRoom(){
   const brass=std({color:'#b08d57',metalness:1,roughness:.3}),vel=std({color:'#6b0f12',roughness:.9});
   [-1.4,0,1.4].forEach(x=>{cyl(.17,.2,.04,brass,[x,.02,-D/2+1.4],g,24);cyl(.025,.025,.95,brass,[x,.5,-D/2+1.4],g,12);const k=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),brass);k.position.set(x,1.0,-D/2+1.4);g.add(k);});
   [-.7,.7].forEach(x=>{const r=new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(x-.68,.95,0),new THREE.Vector3(x,.72,0),new THREE.Vector3(x+.68,.95,0)),16,.025,8),vel);r.position.z=-D/2+1.4;g.add(r);});
-  // the podium with a gavel
-  const pod=new THREE.Group();pod.position.set(2.6,0,-D/2+1.8);pod.rotation.y=-.5;g.add(pod);
-  box(.7,1.1,.5,std({map:wood(),roughness:.5}),[0,.55,0],pod);const gv=new THREE.Group();gv.position.set(0,1.14,0);gv.rotation.y=.6;pod.add(gv);
-  cyl(.04,.04,.18,std({color:'#3a2414',roughness:.4}),[0,.04,0],gv,16).rotation.z=Math.PI/2;cyl(.012,.012,.26,std({color:'#3a2414'}),[0,.04,.13],gv,8).rotation.x=Math.PI/2;
   // soft fill so it's moody but readable
   const amb=new THREE.PointLight('#ffe7d0',4,10,1.6);amb.position.set(0,3.6,1.5);g.add(amb);
+  // the record player on a credenza by the right wall, and speakers either side of the lot
+  turntable(AU.x+3.3,AU.z-2.0,-.5,'autt',true);
+  {const tl=new THREE.SpotLight('#ffd9b0',14,5,.45,.7,1.4);tl.position.set(AU.x+2.9,3.8,AU.z-.6);tl.target.position.set(AU.x+3.3,.7,AU.z-2.0);scene.add(tl,tl.target);}
+  const cab=std({color:'#121214',roughness:.45}),cone=std({color:'#c9a227',metalness:.6,roughness:.4}),rim=std({color:'#2a2a2d',metalness:.5,roughness:.4});
+  [-2.1,2.1].forEach(x=>{const s=new THREE.Group();s.position.set(AU.x+x,0,AU.z-D/2+1.4);s.rotation.y=x<0?.2:-.2;scene.add(s);
+    box(.62,1.2,.42,cab,[0,.6,0],s);box(.58,.04,.38,rim,[0,1.21,0],s);
+    const w=cyl(.17,.17,.04,cone,[0,.38,.22],s,40);w.rotation.x=Math.PI/2;woofers.push(w);
+    const r1=new THREE.Mesh(new THREE.TorusGeometry(.175,.014,10,40),rim);r1.position.set(0,.38,.235);s.add(r1);
+    const m2=cyl(.09,.09,.04,cone,[0,.84,.22],s,32);m2.rotation.x=Math.PI/2;woofers.push(m2);
+    const tw=cyl(.03,.03,.03,std({color:'#b9bcc2',metalness:1,roughness:.3}),[0,1.05,.22],s,20);tw.rotation.x=Math.PI/2;});
   drawBoard();
-  addItem('auction',auLot,{w:3.4,h:4.2,kind:'auction',center:new THREE.Vector3(AU.x,2.4,AU.z-D/2),normal:new THREE.Vector3(0,0,1),title:'The auction room',meta:'Live bidding. Highest bid when the clock hits zero takes it.',
+  addItem('auction',auLot,{w:3.4,h:4.2,kind:'auction',center:new THREE.Vector3(AU.x,2.4,AU.z-D/2),normal:new THREE.Vector3(0,0,1),title:'The auction room',meta:'Live bidding. Tap the piece or the board to bid. Highest bid at zero takes it.',
     pose:{pos:new THREE.Vector3(AU.x,1.62,AU.z+2.6),look:new THREE.Vector3(AU.x,2.3,AU.z-D/2)}});
-  const hit=new THREE.Mesh(new THREE.PlaneGeometry(3.4,4.4),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(AU.x,2.4,AU.z-D/2+.25);scene.add(hit);hit.userData.key='auction';pickables.push(hit);
+  const hit=new THREE.Mesh(new THREE.PlaneGeometry(3.4,4.4),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(AU.x,2.4,AU.z-D/2+.25);scene.add(hit);hit.userData.key='auction';pickables.push(hit);bm.userData.key='auction';pickables.push(bm);
 }
 // live auction data
 const AUC={a:null,ch:null,loadedImg:null,
@@ -451,6 +458,8 @@ const AUC={a:null,ch:null,loadedImg:null,
     const form=$('#auform');form.hidden=s.mode!=='live';
     const need=a.current_bid?a.current_bid+a.min_raise:a.start_price;const amt=$('#auamt');amt.min=need;amt.step=a.min_raise;if(!amt.value||+amt.value<need)amt.value=need;
     const ol=$('#aurecent');ol.textContent='';(a.recent||[]).forEach(r=>{const li=document.createElement('li');const b=document.createElement('b');b.textContent='$'+Number(r.amount).toLocaleString();li.append(b,' '+r.tag);ol.appendChild(li);});},
+  focusBid(){setSheet(false);const s=this.state();if(s.mode!=='live')return;const f=$('#auamt');if(f){f.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>f.focus({preventScroll:true}),250);}
+    const fm=$('#auform');if(fm){fm.classList.remove('nudge');void fm.offsetWidth;fm.classList.add('nudge');}},
   async bid(e){e.preventDefault();const st=$('#aust'),btn=$('#aubid');const a=this.a;if(!a||!NET.ready)return;
     const amount=parseInt($('#auamt').value,10),tag=$('#autagin').value.trim(),contact=$('#aucontact').value.trim();
     btn.disabled=true;st.textContent='Placing it…';
@@ -863,7 +872,7 @@ function show(k){const was=cur;cur=k;TRACK.once('view',k);ui.hint.classList.remo
   if(it.kind==='guest')GB.open();
   if(it.kind==='signup')SU.open();
   if(it.kind==='audoor'){setTimeout(()=>show('auction'),10);return;}
-  if(it.kind==='auction'){AUC.load();setTimeout(()=>AUC.ui(),30);}
+  if(it.kind==='auction'){AUC.load();setTimeout(()=>AUC.ui(),30);if(au.paused&&!DM.live&&was!=='auction')setTimeout(()=>{const ok=btns.map((b,i)=>b.disabled?-1:i).filter(i=>i>=0);if(ok.length&&au.paused)play(ok[Math.floor(Math.random()*ok.length)]);},900);}
   const kx=it.kind==='listen'?'rec':it.kind;
   ui.panel.className='panel k-'+it.kind;
   document.querySelectorAll('.x').forEach(x=>x.hidden=x.dataset.x!==kx);
@@ -907,6 +916,8 @@ function onPick(k){if(!k)return;const it=ITEMS[k]||{};
   if(it.kind==='vinyl'){if(!INROOM(cur))show('listen');play(it.idx);return;}
   if(it.kind==='sp'&&cur==='sp'){const pd=pick.hit&&pick.hit.object.userData.pad;if(pd!=null)hitPad(pd);return;}
   if(it.kind==='rec'&&cur==='listen'){show('rec');return;}
+  if(it.kind==='auction'&&cur==='auction'){AUC.focusBid();return;}
+  if(it.kind==='autt'){if(cur!=='auction')show('auction');else{if(ct<0)play(Math.floor(Math.random()*btns.length));else toggleDeck();}return;}
   if(cur!==k){show(k);return;}
   if(it.kind==='art'){const lb=$('#lb');lb.querySelector('img').src=it.src;lb.querySelector('img').alt=it.title;{const a=(SITE.art||{})[k]||{};lb.querySelector('.cap').textContent='Jon Swaii · '+it.title+(a.year?', '+a.year:'')+(a.medium?' · '+a.medium:'');}lb.showModal();}
   else if(it.kind==='rec')toggleDeck();else if(it.kind==='paint'){}else if(it.kind==='deep'){wheelKick=1;SND.creak&&SND.creak();}else if(it.kind==='radio')tune();else if(it.kind==='tv')tvPlay();}
@@ -1165,7 +1176,10 @@ const GHOSTS={pool:[],others:{},ch:null,
     if(this.lastSent&&Math.abs(this.lastSent.x-p.x)+Math.abs(this.lastSent.z-p.z)<.05)return;this.lastSent=p;this.ch.track(p);},
   tick(){if(!this.pool.length)return;const keys=Object.keys(this.others);this.pool.forEach((m,i)=>{const o=this.others[keys[i]];
     if(!o){m.material.opacity=Math.max(0,m.material.opacity-.03);if(m.material.opacity<=0)m.visible=false;return;}
-    m.visible=true;m.material.opacity=Math.min(.9,m.material.opacity+.03);m.position.x+=(o.x-m.position.x)*.05;m.position.z+=(o.z-m.position.z)*.05;
+    m.visible=true;m.material.opacity=Math.min(.9,m.material.opacity+.03);
+    let tx=o.x,tz=o.z;if(o.x>30){const slots=[-1.9,1.9,-.95,.95,-2.8,2.8,0,-3.6];tx=AU.x+slots[i%slots.length];tz=AU.z-AU.d/2+2.1+(i>3?.6:0);
+      if(Math.abs(m.position.x-tx)>8){m.position.x=tx;m.position.z=tz;}}
+    m.position.x+=(tx-m.position.x)*.05;m.position.z+=(tz-m.position.z)*.05;
     m.lookAt(camera.position.x,.8,camera.position.z);});}};
 
 /* ---------------------------------------------------- hidden faces */
@@ -1272,7 +1286,7 @@ function loop(t){
   if(wheel){wheelKick*=.92;wheel.rotation.z=Math.sin(t*.03)*.12*wheelKick;}
   if(arm){const target=playing?armPlay:armRest;arm.rotation.y+=(target-arm.rotation.y)*.06;}
   if(t-(drawTV.t||0)>70){drawTV(t);drawTV.t=t;if(portCtx)drawPort(t);if(gaugeCtx){depth+=(cur==='deep'?.35:-.2);depth=Math.max(212,Math.min(468,depth));drawGauge(t);}}
-  SND.mix(camera.position.distanceTo(RECPOS),cur==='deep');
+  SND.mix(camera.position.distanceTo(INAU(cur)?AUREC:RECPOS),cur==='deep');
   FACES.tick(t);GHOSTS.tick(t);
   last=t;renderer.render(scene,camera);
 }

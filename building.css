@@ -61,7 +61,7 @@ a{color:inherit}
 .x[hidden]{display:none}
 .pnav{display:flex;gap:8px}
 .pnav[hidden]{display:none}
-.pbtn{all:unset;cursor:pointer;height:40px;min-width:44px;border-radius:999px;display:grid;place-items:center;font-size:1.2rem;font-weight:500;color:#1d1d1f;background:rgba(0,0,0,.06);box-shadow:none}
+.pbtn{all:unset;box-sizing:border-box;cursor:pointer;height:40px;min-width:44px;border-radius:999px;display:grid;place-items:center;font-size:1.2rem;font-weight:500;color:#1d1d1f;background:rgba(0,0,0,.06);box-shadow:none}
 .pbtn.wide{flex:1;font-size:.9rem;padding:0 16px}
 .x .pbtn.wide{width:100%;margin-top:10px}
 .pbtn:focus-visible{outline:2px solid #0071e3;outline-offset:2px}
@@ -251,3 +251,6 @@ a{color:inherit}
 .aurecent{list-style:none;padding:0;margin:10px 0 0;font-size:.82rem;color:#48484a;display:grid;gap:3px}
 .aurecent b{color:#1d1d1f;margin-right:6px}
 .aufine{font-size:.72rem;color:#8e8e93;margin:10px 0 0}
+#auform.nudge{animation:aunudge .7s}
+@keyframes aunudge{0%{box-shadow:0 0 0 0 rgba(215,0,21,.0)}30%{box-shadow:0 0 0 6px rgba(215,0,21,.35)}100%{box-shadow:0 0 0 0 rgba(215,0,21,0)}}
+#auform{border-radius:14px}
