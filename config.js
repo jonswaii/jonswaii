@@ -54,7 +54,7 @@ var SITE = {
     u3: { voice: "", year: "2026", medium: "Oil, spray paint, oil pastel, and fire on plywood", size: "36\" × 48\"",
           desc: "“Dumb nigga” chants the cracks who miseducated you. Told you the only difference between you and a monkey is that you are hairless. “I ain’t as dumb as you thought” mumbles the miseducated nigga. Believe me, life with a sword means you better stay protected.",
           original: "$1,500", prints: "from $45" },
-    u4: { voice: "", year: "2026", medium: "Ink, gesso, spray paint, oil pastel, and fire on plywood", size: "36\" × 48\"",
+    u4: { voice: "", year: "2026", medium: "Acrylic, oil paint, oil pastel, charcoal, and fire on plywood", size: "36\" × 48\"",
           desc: "Something’s always whispering. It don’t yell, it don’t have to. It sits on your shoulder with that yellow eye and tells you what you already wanted to hear. He’s the one screaming. The voice stays calm.",
           original: "$1,500", prints: "from $45" },
     u2: { voice: "", year: "2026", medium: "Mixed media, flag, and fire on plywood", size: "36\" × 48\"",
