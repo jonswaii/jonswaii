@@ -21,3 +21,8 @@ Read sign-ups and delete any guestbook note under Table Editor.
 ## Other switches in config.js
 - `art.u1.voice` / `art.u2.voice`: a voice note for each painting.
 - `party`: title, start time, file and length for a listening party.
+
+## Auction room
+- The black AUCTION door (front wall, right corner) leads to the auction room. It sits empty with "Next piece: TBA" until an auction is live.
+- Run auctions from `admin.html` (not linked anywhere; passcode-protected). Pick a piece, set starting bid, minimum raise, open/end times. Bids in the last 2 minutes add 2 minutes.
+- Bids and contacts live in Supabase (`auctions`, `bids`); contacts are only visible on the admin page. The admin page also shows the Nobody List, inquiries and visitor counts.
