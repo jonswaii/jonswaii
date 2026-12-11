@@ -324,3 +324,16 @@ a{color:inherit}
 .ebot .pbtn{background:#e8e4da;color:#151311;border:0}
 .esoon .pbtn{flex:0 0 auto;width:auto;height:auto;padding:11px 20px;border-radius:999px}
 .esoon h2{font-size:clamp(28px,9vw,44px)}
+/* ---- the booth ---- */
+.btabs{display:flex;gap:6px;margin:2px 0 10px}.btabs button{flex:1;padding:9px 8px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.6);font:600 .82rem Inter,sans-serif;color:#1d1d1f;cursor:pointer}
+.btabs button[aria-pressed="true"]{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+[data-x="booth"] input:not([type=checkbox]),[data-x="booth"] textarea{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:11px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.14);background:rgba(255,255,255,.85);font:400 16px Inter,sans-serif;color:#1d1d1f}
+.brec{display:flex;align-items:center;gap:10px;margin:6px 0}.brec .pbtn{flex:1}#btime{font:500 15px "IBM Plex Mono",monospace;min-width:44px;text-align:right}
+#brec.live{background:#b8231c!important;animation:recp 1s infinite}@keyframes recp{50%{opacity:.7}}
+.bfile{display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;cursor:pointer;margin:6px 0;text-align:center}.bfile input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.btake{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;padding:8px 10px;margin:6px 0;border-radius:12px;background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.08)}
+.btake span{font:600 .82rem Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btake button{border:0;background:none;font-size:15px;cursor:pointer;color:#6e6e73;padding:2px 6px}.btake audio{grid-column:1/-1;width:100%;height:34px}
+.bagree{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font:400 .8rem/1.4 Inter,sans-serif;color:#3a3a3c}.bagree input{margin-top:3px;width:18px;height:18px;flex:0 0 auto;accent-color:#1d1d1f}
+.bticket{font:700 30px "IBM Plex Mono",monospace;letter-spacing:.08em;text-align:center;padding:16px 10px;margin:8px 0;border:2px dashed #1d1d1f;border-radius:10px;background:#f6f1e3}
+#bpres{margin-top:8px}.booth-cta{margin-top:8px}
+@media (max-width:699px){.panel.k-booth{max-height:78vh;overflow-y:auto}}
