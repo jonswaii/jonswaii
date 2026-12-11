@@ -1007,7 +1007,7 @@ function show(k){ensureRoom(k);if(!ITEMS[k])return;const was=cur;cur=k;TRACK.onc
   const kx=it.kind==='listen'||it.kind==='autt'?'rec':it.kind;
   ui.panel.className='panel k-'+it.kind;
   document.querySelectorAll('.x').forEach(x=>x.hidden=x.dataset.x!==kx);
-  $('.pnav').hidden=ORDER.indexOf(k)<0;ui.panel.hidden=false;
+  $('.pnav').hidden=false;{const sub=ORDER.indexOf(k)<0;$('#pprev').hidden=sub;$('#pnext').hidden=sub;}ui.panel.hidden=false;
   history.replaceState&&history.replaceState(null,'','#'+k);}
 function back(){const was=cur;if(was==='rec'||was==='sp'||was==='mic'||was==='prints')return show('listen');
   if(was==='autt'||was==='ausold'||was==='aucase'||was==='aubook')return show('auction');
