@@ -337,3 +337,13 @@ a{color:inherit}
 .bticket{font:700 30px "IBM Plex Mono",monospace;letter-spacing:.08em;text-align:center;padding:16px 10px;margin:8px 0;border:2px dashed #1d1d1f;border-radius:10px;background:#f6f1e3}
 #bpres{margin-top:8px}.booth-cta{margin-top:8px}
 @media (max-width:699px){.panel.k-booth{max-height:78vh;overflow-y:auto}}
+/* ---- floor 6: the apartment ---- */
+.elev[data-f="6"] .eview{background:radial-gradient(ellipse at 50% 30%,#6b4a2a,#140d07 70%)}
+.apread p{margin:0 0 12px;line-height:1.6;font-size:.98rem}
+.apread.book{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.12rem}
+.apread.book h3{font:700 .8rem "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;margin:4px 0 14px}
+.apread.book p{font-size:1.12rem;margin:0 0 8px}
+.apread.book p.sfx{font-style:italic;letter-spacing:.1em;opacity:.7}
+.apnext{border-top:1px dashed rgba(0,0,0,.2);margin-top:16px;padding-top:12px}
+.panel.k-apbook,.panel.k-apbio{max-height:80vh;overflow-y:auto}
+@media (min-width:700px){.panel.k-apbook,.panel.k-apbio{max-height:86vh}}
