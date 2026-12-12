@@ -698,7 +698,7 @@ function drawGauge(t){const c=gaugeCtx,s=256;c.fillStyle='#efe6cf';c.beginPath()
 function floorStuff(){
   // blank canvases leaning on the right wall near the front, backs out
   const back=std({map:canvasBack(),roughness:.9}),edge=std({color:'#efe9dd',roughness:.9});
-  [[1.0,1.3,2.4],[.8,1.0,2.75],[1.2,1.5,2.05]].forEach(([w,h,z],i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.035),[edge,edge,edge,edge,edge,back]);
+  [[1.0,1.3,3.35],[.8,1.0,3.55],[1.1,1.4,3.2]].forEach(([w,h,z],i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.035),[edge,edge,edge,edge,edge,back]);
     m.position.set(ROOM.x1-.18-i*.05,h/2*.98,z);m.rotation.y=-Math.PI/2;m.rotation.x=0;m.rotateX(-.13);m.castShadow=m.receiveShadow=true;scene.add(m);});
 }
 
@@ -954,7 +954,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 
 /* ---------------------------------------------------------- ui */
 const ui={panel:$('#panel'),pt:$('#pt'),pm:$('#pm'),hint:$('#hint'),scene:$('#scene')};
-const ORDER=['u1','u3','u2','u4','signup'];
+const ORDER=['u1','u3','u2','u4','u5','signup'];
 const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||k==='mic'||k==='prints'||(k&&k.startsWith&&k.startsWith('vin'));
 const DOOR_OUT=new THREE.Vector3(-4.4,1.65,-6.5),DOOR_IN=new THREE.Vector3(-7.3,1.63,-6.5);
 
@@ -1612,6 +1612,8 @@ async function boot(){
     ()=>hang('u2','art/08.jpg',1.66,2.24,[3.45,1.85,ROOM.z0+.005],0,'plywood',{title:'Grandma Taught Me Which Words Get You Killed',meta:''}),
     ()=>{const pn=std({color:'#f3f1ed',roughness:.95});box(.08,3.7,3.1,pn,[ROOM.x1-.04,1.85,-2.85]);
       hang('u4','art/10.jpg',1.68,2.24,[ROOM.x1-.085,1.85,-2.4],-Math.PI/2,'plywood',{title:'I Fed It Once and Now It Lives Here',meta:''});},
+    ()=>{const pn=std({color:'#f3f1ed',roughness:.95});box(.08,3.7,3.1,pn,[ROOM.x1-.04,1.85,.75]);
+      hang('u5','art/11.jpg',2.24,2.24,[ROOM.x1-.085,1.85,1.2],-Math.PI/2,'plywood',{title:'Medusa We Love U',meta:''});},
     ()=>hang('u3','art/09.jpg',1.68,2.24,[.35,1.85,ROOM.z0+.005],0,'plywood',{title:'I Ain\u2019t as Dumb as You Thought',meta:''}),
     listeningRoom,printRack,floorStuff,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
   for(const f of steps){try{f();}catch(e){console.error('build step failed',e);}}

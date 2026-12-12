@@ -60,6 +60,9 @@ var SITE = {
     u4: { title: "I Fed It Once and Now It Lives Here", img: "art/10.jpg", voice: "", year: "2026", medium: "Acrylic, oil paint, oil pastel, charcoal, and fire on plywood", size: "36\" × 48\"",
           desc: "Something’s always whispering. It don’t yell, it don’t have to. It sits on your shoulder with that yellow eye and tells you what you already wanted to hear. He’s the one screaming. The voice stays calm.",
           original: "$1,500", prints: "from $45" },
+    u5: { title: "Medusa We Love U", img: "art/11.jpg", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on a found poster and plywood", size: "48\" × 48\"",
+          desc: "Everybody looked and nobody turned to stone. She was the one who froze. They put her face on every wall and called it love, and the snake finally showed up when it was too late to bite.",
+          original: "on request", prints: "from $45" },
     u2: { title: "Grandma Taught Me Which Words Get You Killed", img: "art/08.jpg", voice: "", year: "2026", medium: "Mixed media, flag, and fire on plywood", size: "36\" × 48\"",
           desc: "This piece speaks on America taping Black America’s mouth shut with its own flag. The two eyes it gave you are blind; only the third eye sees. A poem runs down the side for everything the mouth can’t say.",
           original: "$1,200", prints: "from $45" }
