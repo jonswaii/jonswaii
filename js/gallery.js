@@ -156,21 +156,28 @@ function seg(texture,L,H,u0,u1,v0,v1){const g=new THREE.PlaneGeometry(u1-u0,v1-v
   const m=new THREE.Mesh(g,std({map:texture,roughness:.93}));m.receiveShadow=true;return m;}
 
 const ROOM={x0:-6,x1:6,z0:-10,z1:4,h:5};
+function cleanWall(wu){const w=wu*90,h=5*90,c=cnv(w,h),x=c.getContext('2d');x.fillStyle='#f6f5f2';x.fillRect(0,0,w,h);
+  for(let i=0;i<w*h/1400;i++){const v=R(236,252)|0;x.fillStyle=`rgba(${v},${v},${v-2},${R(.05,.18)})`;x.fillRect(R(0,w),R(0,h),R(1,2),R(1,2));}
+  return tex(c);}
+function cleanFloor(){const w=2048,h=2048,c=cnv(w,h),x=c.getContext('2d');x.fillStyle='#cfccc6';x.fillRect(0,0,w,h);
+  for(let i=0;i<30;i++){const px=R(0,w),py=R(0,h),r=R(120,420);const gr=x.createRadialGradient(px,py,0,px,py,r);const v=R(-1,1)>0?255:90;
+    gr.addColorStop(0,`rgba(${v},${v},${v},${R(.02,.045)})`);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(px-r,py-r,2*r,2*r);}
+  for(let i=0;i<4000;i++){const v=R(170,215)|0;x.fillStyle=`rgba(${v},${v},${v-4},${R(.08,.22)})`;x.fillRect(R(0,w),R(0,h),R(1,2),R(1,2));}
+  x.strokeStyle='rgba(90,85,80,.16)';x.lineWidth=2;for(let i=1;i<4;i++){x.beginPath();x.moveTo(i*w/4,0);x.lineTo(i*w/4,h);x.stroke();x.beginPath();x.moveTo(0,i*h/4);x.lineTo(w,i*h/4);x.stroke();}
+  return tex(c,{rep:true});}
 function buildRoom(){
-  const tb=wallBack(),tl=wallLeft(),tr=wallRight(),tf=wallFront();
+  const tb=cleanWall(12),tl=cleanWall(14),tr=cleanWall(14),tf=cleanWall(12);
   let m=seg(tb,12,5,0,12,0,5);m.position.set(0,2.5,ROOM.z0);scene.add(m);
   m=seg(tf,12,5,0,12,0,5);m.position.set(0,2.5,ROOM.z1);m.rotation.y=Math.PI;scene.add(m);
   // left wall: u=0 at front (z=4) → u=14 at back. Plane faces +x after rotation.y=+90°, its local +x runs toward -z.
   const lw=(u0,u1,v0,v1)=>{const s_=seg(tl,14,5,u0,u1,v0,v1);s_.position.set(ROOM.x0,(v0+v1)/2,4-(u0+u1)/2);s_.rotation.y=Math.PI/2;scene.add(s_);};
-  lw(0,9.3,0,5);lw(11.7,14,0,5);lw(9.3,11.7,3.2,5);
-  { const rv=std({color:'#e9e5de',roughness:.9});box(.3,3.2,.04,rv,[ROOM.x0-.15,1.6,-5.3]);box(.3,3.2,.04,rv,[ROOM.x0-.15,1.6,-7.7]);box(.3,.04,2.4,rv,[ROOM.x0-.15,3.2,-6.5]); }
+  lw(0,14,0,5);
   // right wall: faces -x, local +x runs toward +z. u=0 at back. Doorway u 1.3..3.7, height 3.2
   const rw=(u0,u1,v0,v1)=>{const s=seg(tr,14,5,u0,u1,v0,v1);s.position.set(ROOM.x1,(v0+v1)/2,ROOM.z0+(u0+u1)/2);s.rotation.y=-Math.PI/2;scene.add(s);};
   rw(0,14,0,5);
   // floor + paint decals
-  const ft=floorTex();ft.repeat.set(3,3.5);
+  const ft=cleanFloor();ft.repeat.set(3,3.5);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(12,14),std({map:ft,roughness:.32,metalness:0}));floor.rotation.x=-Math.PI/2;floor.position.set(0,0,-3);floor.receiveShadow=true;scene.add(floor);
-  const dec=new THREE.Mesh(new THREE.PlaneGeometry(4,4),std({map:floorPaint(),transparent:true,roughness:.4,depthWrite:false}));dec.rotation.x=-Math.PI/2;dec.position.set(-4.2,.002,.6);scene.add(dec);
   // ceiling, beams, skylights
   const ceil=new THREE.Mesh(new THREE.PlaneGeometry(12,14),std({color:'#eeebe6',roughness:.95}));ceil.rotation.x=Math.PI/2;ceil.position.set(0,5,-3);scene.add(ceil);
   const beam=std({color:'#dedad3',roughness:.9});
@@ -179,12 +186,8 @@ function buildRoom(){
   for(const [x,z] of [[-2.5,-6.8],[2.5,-6.8],[-2.5,-3.3],[2.5,-3.3]]){const s=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.6),sky);s.rotation.x=Math.PI/2;s.position.set(x,4.99,z);scene.add(s);}
   // skirting
   const sk=std({color:'#f6f4f0',roughness:.6});
-  box(12,.12,.03,sk,[0,.06,ROOM.z0+.015]);box(.03,.12,9.3,sk,[ROOM.x0+.015,.06,-.65]);box(.03,.12,2.3,sk,[ROOM.x0+.015,.06,-8.85]);
-  box(.03,.12,1.3,sk,[ROOM.x1-.015,.06,ROOM.z0+.65]);box(.03,.12,10.3,sk,[ROOM.x1-.015,.06,ROOM.z0+8.85]);
-  // columns with a lintel: splits the front of the room from the back
-  const conc=[0,1].map(i=>std({map:columnTex(i),roughness:.9}));
-  [[-3.4,0],[3.4,1]].forEach(([x,i])=>{box(.6,5,.6,conc[i],[x,2.5,-4.6]);});
-  box(7.4,.5,.6,std({color:'#ece9e3',roughness:.9}),[0,4.55,-4.6]);
+  box(12,.12,.03,sk,[0,.06,ROOM.z0+.015]);box(.03,.12,14,sk,[ROOM.x0+.015,.06,-3]);
+  box(.03,.12,14,sk,[ROOM.x1-.015,.06,-3]);
 }
 
 /* ------------------------------------------------ paintings & objects */
@@ -970,7 +973,7 @@ function fadeJump(target){const f=$('#fade');f.classList.add('on');setTimeout(()
 function route(was,target){ // walk through the door when crossing rooms
   if(INTH(was)&&!INTH(cur))thStop();
   if(SNAP){SNAP=false;anim=null;setZone(zoneFor(cur));camPos.copy(target.pos);camLook.copy(target.look);camera.position.copy(camPos);camera.lookAt(camLook);return;}
-  if(INAU(was)!==INAU(cur)||INTH(was)!==INTH(cur)||INLB(was)!==INLB(cur)||INAP(was)!==INAP(cur))return fadeJump(target);
+  if(INAU(was)!==INAU(cur)||INTH(was)!==INTH(cur)||INLB(was)!==INLB(cur)||INAP(was)!==INAP(cur)||INROOM(was)!==INROOM(cur))return fadeJump(target);
   const a=INROOM(was),b=INROOM(cur);
   if(a===b)return tweenTo(target);
   if(b)return tweenPath([{pos:DOOR_OUT,look:new THREE.Vector3(LR.x0,1.6,-6.5)},{pos:DOOR_IN,look:new THREE.Vector3(LR.x0,1.55,-6.5)},target],950);
@@ -1199,16 +1202,13 @@ function guestbook(){
 }
 function signupBoard(){
   const g=new THREE.Group();g.position.set(3.45,0,ROOM.z1-.02);g.rotation.y=Math.PI;scene.add(g);
-  const c=cnv(560,800),x=c.getContext('2d');x.fillStyle='#151311';x.fillRect(0,0,560,800);
-  for(let i=0;i<2500;i++){x.fillStyle=`rgba(255,255,255,${R(.02,.06)})`;x.fillRect(R(0,560),R(0,800),2,2);}
-  x.fillStyle='#f3ead8';x.font='70px "Archivo Black"';x.fillText('THE',40,110);x.fillText('NOBODY',40,185);x.fillText('LIST',40,260);
-  for(let i=0;i<6;i++)drip(x,R(50,480),262,'#f3ead8',R(20,70),R(3,6));
-  x.fillStyle=PAL.orange;x.fillRect(40,300,480,4);
+  const c=cnv(560,800),x=c.getContext('2d');x.fillStyle='#f6f5f2';x.fillRect(0,0,560,800);
+  x.fillStyle='#151311';x.font='70px "Archivo Black"';x.fillText('THE',40,110);x.fillText('NOBODY',40,185);x.fillText('LIST',40,260);
+  x.fillStyle='#151311';x.fillRect(40,300,60,3);
   const perks=[['Free art, hidden around RVA.','You get the drop location first.'],['First listen of Crush Depth.','Before it\u2019s anywhere.'],['Listening party invites.','Everybody hears it at once.']];
-  perks.forEach(([a_,b_],i)=>{x.fillStyle='#f3ead8';x.font='bold 30px "Inter",sans-serif';x.fillText(a_,40,365+i*110);x.fillStyle='#a8a29a';x.font='26px "Inter",sans-serif';x.fillText(b_,40,402+i*110);});
-  scrawl(x,'get on it \u2192',40,740,52,-.05,PAL.orange,'Permanent Marker');
-  const m=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.64,.03),[0,1,2,3].map(()=>std({color:'#111'})).concat([std({map:tex(c),roughness:.6}),std({color:'#111'})]));m.position.set(0,1.62,.015);m.rotation.z=-.015;m.castShadow=true;g.add(m);
-  for(const [px,py] of [[-.5,.75],[.5,.75],[-.5,-.75],[.5,-.75]])cyl(.012,.012,.02,std({color:'#c9cbcf',metalness:1,roughness:.3}),[px,1.62+py,.04],g,10).rotation.x=Math.PI/2;
+  perks.forEach(([a_,b_],i)=>{x.fillStyle='#151311';x.font='bold 28px "Inter",sans-serif';x.fillText(a_,40,365+i*110);x.fillStyle='#6e6a64';x.font='24px "Inter",sans-serif';x.fillText(b_,40,400+i*110);});
+  x.fillStyle='#151311';x.font='500 24px "IBM Plex Mono",monospace';x.fillText('TAP TO JOIN  \u2192',40,740);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(1.15,1.64),std({map:tex(c),roughness:.95}));m.position.set(0,1.62,.006);g.add(m);
   const sp=new THREE.SpotLight('#fff1da',16,6,.5,.8,1.4);sp.position.set(3.45,4.2,2.4);sp.target.position.set(3.45,1.6,ROOM.z1);scene.add(sp,sp.target);
   addItem('signup',g,{w:1.4,h:1.8,kind:'signup',center:new THREE.Vector3(3.45,1.62,ROOM.z1),normal:new THREE.Vector3(0,0,-1),title:'The Nobody List',meta:'When I hide free art around Richmond, you get the location first. Plus the first listen of Crush Depth and listening party invites.'});
 }
@@ -1314,7 +1314,7 @@ const GHOSTS={pool:[],others:{},ch:null,
     m.lookAt(camera.position.x,.8,camera.position.z);});}};
 
 /* ---------------------------------------------------- hidden faces */
-const FACES={spots:[[-9.4,.012,-4.05,0,1,0],[-5.985,.32,-2.6,1,0,0],[3.4,3.6,-4.295,0,0,1],[-1.8,4.64,-1.5,0,-1,0],[4.632,.45,1.55,-1,0,0],[-10.8,.13,-7.05,1,0,0],[5.86,.36,-8.45,-1,0,0]],
+const FACES={spots:[[-9.4,.012,-4.05,0,1,0],[-4.485,.45,37.2,1,0,0],[3.6,.32,34.515,0,0,1],[-2.1,2.9,45.485,0,0,-1],[-2.0,.15,-42.47,0,0,1],[-10.8,.13,-7.05,1,0,0],[3.485,.4,-38.2,-1,0,0]],
   meshes:[],got:new Set(),pop:[],
   build(){try{(JSON.parse(localStorage.getItem('swaii-faces')||'[]')).forEach(i=>this.got.add(i));}catch(e){}
     this.spots.forEach(([x,y,z,nx,ny,nz],i)=>{const c=cnv(256,256),cx=c.getContext('2d');face(cx,128,132,220,{col:'#151311',fill:[PAL.orange,PAL.gold,PAL.pink,PAL.purple][i%4],fillA:.85,third:i%2===1});
@@ -1794,15 +1794,12 @@ async function boot(){
   const steps=[()=>{buildRoom();lights();},
     ()=>hang('u1','art/07.jpg',1.6,2.24,[-2.75,1.85,ROOM.z0+.005],0,'plywood',{title:'The Belt or the Whip, I\u2019m Numb Either Way',meta:''}),
     ()=>hang('u2','art/08.jpg',1.66,2.24,[3.45,1.85,ROOM.z0+.005],0,'plywood',{title:'Grandma Taught Me Which Words Get You Killed',meta:''}),
-    ()=>{const pn=std({color:'#f3f1ed',roughness:.95});box(.08,3.7,3.1,pn,[ROOM.x1-.04,1.85,-2.85]);
-      hang('u4','art/10.jpg',1.68,2.24,[ROOM.x1-.085,1.85,-2.4],-Math.PI/2,'plywood',{title:'I Fed It Once and Now It Lives Here',meta:''});},
-    ()=>{const pn=std({color:'#f3f1ed',roughness:.95});box(.08,3.7,3.1,pn,[ROOM.x1-.04,1.85,.75]);
-      hang('u5','art/11.jpg',2.24,2.24,[ROOM.x1-.085,1.85,1.2],-Math.PI/2,'plywood',{title:'Medusa We Love U',meta:''});},
+    ()=>{hang('u4','art/10.jpg',1.68,2.24,[ROOM.x1-.005,1.85,-2.4],-Math.PI/2,'plywood',{title:'I Fed It Once and Now It Lives Here',meta:''});},
+    ()=>{hang('u5','art/11.jpg',2.24,2.24,[ROOM.x1-.005,1.85,1.2],-Math.PI/2,'plywood',{title:'Medusa We Love U',meta:''});},
     ()=>hang('u3','art/09.jpg',1.68,2.24,[.35,1.85,ROOM.z0+.005],0,'plywood',{title:'I Ain\u2019t as Dumb as You Thought',meta:''}),
-    listeningRoom,printRack,floorStuff,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
+    listeningRoom,printRack,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
   for(const f of steps){try{f();}catch(e){console.error('build step failed',e);}}
   // the doorway into the listening room is itself a way in
-  try{const hit=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3.2),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(ROOM.x0+.03,1.6,-6.5);hit.rotation.y=Math.PI/2;hit.userData.key='listen';scene.add(hit);pickables.push(hit);}catch(e){}
   try{scene.updateMatrixWorld(true);setZone('gal');}catch(e){console.error('zones',e);}
   try{resize();}catch(e){}
   camPos.copy(OV.pos).add(new THREE.Vector3(0,0,1.2));camLook.copy(overviewLook());
