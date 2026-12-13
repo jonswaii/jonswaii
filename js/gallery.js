@@ -1845,10 +1845,10 @@ async function boot(){
   try{await Promise.race([Promise.all(['Permanent Marker','Reenie Beanie','Archivo Black','IBM Plex Mono'].map(f=>document.fonts.load(`40px "${f}"`))),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
   // build piece by piece: if one part breaks on some phone, the rest still opens
   const steps=[()=>{buildRoom();lights();},
-    ()=>hang('u1','art/07.jpg',1.6,2.24,[-2.75,1.85,ROOM.z0+.005],0,'plywood',{title:'The Belt or the Whip, I\u2019m Numb Either Way',meta:''}),
-    ()=>hang('u2','art/08.jpg',1.66,2.24,[3.45,1.85,ROOM.z0+.005],0,'plywood',{title:'Grandma Taught Me Which Words Get You Killed',meta:''}),
+    ()=>hang('u1','art/07.jpg',1.68,2.24,[-2.75,1.85,ROOM.z0+.005],0,'plywood',{title:'The Belt or the Whip, I\u2019m Numb Either Way',meta:''}),
+    ()=>hang('u2','art/08.jpg',1.68,2.24,[3.45,1.85,ROOM.z0+.005],0,'plywood',{title:'Grandma Taught Me Which Words Get You Killed',meta:''}),
     ()=>{hang('u4','art/10.jpg',1.68,2.24,[ROOM.x1-.005,1.85,-2.4],-Math.PI/2,'plywood',{title:'I Fed It Once and Now It Lives Here',meta:''});},
-    ()=>{hang('u5','art/11.jpg',2.24,2.24,[ROOM.x1-.005,1.85,1.2],-Math.PI/2,'plywood',{title:'Medusa We Love U',meta:''});},
+    ()=>{hang('u5','art/11.jpg',1.68,2.24,[ROOM.x1-.005,1.85,1.2],-Math.PI/2,'plywood',{title:'Medusa We Love U',meta:''});},
     ()=>hang('u3','art/09.jpg',1.68,2.24,[.35,1.85,ROOM.z0+.005],0,'plywood',{title:'I Ain\u2019t as Dumb as You Thought',meta:''}),
     listeningRoom,printRack,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
   for(const f of steps){try{f();}catch(e){console.error('build step failed',e);}}
