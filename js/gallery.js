@@ -1817,7 +1817,7 @@ APS.vm=null;APS.vmPlay=function(){if(!APS.vm){APS.vm=new Audio('music/voicemail.
 function apAct(kind,it){
   if(kind==='apneon'){APS.neon.set(!APS.neonOn);apToast(APS.neonOn?'There it is.':'Lights low.');return true;}
   if(kind==='aplamp'){APS.lampSet(!APS.lampOn);return true;}
-  if(kind==='apface'){apToast('Not for sale. Yet.');return true;}
+  if(kind==='apface'){apToast('It’s downstairs.');setTimeout(()=>ELV.open(['2','u4']),600);return true;}
   if(kind==='apsynth'){const c=SND.ctx;if(c&&SND.out){const t=c.currentTime;[0,3,7,10,12,15].forEach((s,i)=>{const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='sawtooth';o.frequency.value=110*Math.pow(2,(s+(Math.random()<.5?0:12))/12);f.type='lowpass';f.frequency.value=1400;
       g.gain.setValueAtTime(0,t+i*.11);g.gain.linearRampToValueAtTime(.08,t+i*.11+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.11+.5);o.connect(f).connect(g).connect(SND.out);o.start(t+i*.11);o.stop(t+i*.11+.55);});}
     apToast('Ooh.');return true;}
