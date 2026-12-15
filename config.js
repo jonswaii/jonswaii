@@ -54,6 +54,19 @@ var SITE = {
   // Paintings: story, size and prices show on each piece's card in the gallery. Leave "" to hide.
   // prints: printed to order by Fourthwall, shipped straight to the buyer
   shop: { base: "https://jonswaii-shop.fourthwall.com/products/", sizes: [["8×10", 8, 10, 20], ["11×14", 11, 14, 30], ["12×16", 12, 16, 35]] },
+  // Remarkable Nobody (floor 5): made to order by Fourthwall, shipped to the buyer
+  store: {
+    note: "Printed to order on heavyweight blanks. Not a 1 of 1. The hand-made pieces live in the case.",
+    items: [
+      { key: "rnh", type: "hoodie", name: "Everybody\u2019s Happy in the Abyss Hoodie", price: "$50", slug: "everybodys-happy-in-the-abyss-hoodie", art: "art/12.jpg",
+        blurb: "Big on the back, small on the chest. Heavyweight cotton blend, 8.5 oz.", sizes: "S\u20133XL",
+        colors: { Black: ["https://cdn.fourthwall.com/customizations/sh_6fabcc86-efbc-4b36-a011-a4bb8d3b9834/0da523c0-48f3-409d-92ea-106cba7a0b18.webp", "https://cdn.fourthwall.com/customizations/sh_6fabcc86-efbc-4b36-a011-a4bb8d3b9834/d3a732c0-52e9-4c82-a9a1-e47ef518a7ba.webp"], Bone: ["https://cdn.fourthwall.com/customizations/sh_6fabcc86-efbc-4b36-a011-a4bb8d3b9834/37128cd2-d7a9-42ba-97d2-9d748fd6c9a8.webp", "https://cdn.fourthwall.com/customizations/sh_6fabcc86-efbc-4b36-a011-a4bb8d3b9834/cfcd3526-2a45-4f66-88c1-aa708af82060.webp"] } },
+      { key: "rnt", type: "tee", name: "I Ain\u2019t as Dumb as You Thought Tee", price: "$26", slug: "i-aint-as-dumb-as-you-thought-tee", art: "art/09.jpg",
+        blurb: "Front and centre on a garment-dyed heavyweight tee. 100% cotton, relaxed fit.", sizes: "S\u20134XL",
+        colors: { Black: ["https://cdn.fourthwall.com/customizations/sh_6fabcc86-efbc-4b36-a011-a4bb8d3b9834/83bf5843-d6cb-41cf-9634-71841801f397.webp", "https://cdn.fourthwall.com/customizations/sh_6fabcc86-efbc-4b36-a011-a4bb8d3b9834/d1b13948-617d-4d2e-8df8-4ee839bfbae1.webp"], Ivory: ["https://cdn.fourthwall.com/customizations/sh_6fabcc86-efbc-4b36-a011-a4bb8d3b9834/79487e96-76f3-49e9-8294-9139813685dd.webp", "https://cdn.fourthwall.com/customizations/sh_6fabcc86-efbc-4b36-a011-a4bb8d3b9834/62ba89ad-7d26-41bd-b072-1116baec0265.webp"] } }
+    ],
+    oneofone: "Hand-painted guitars, Nobody Clogs and more. One of each, made by me, shipped from my place when it sells. The first ones land here soon."
+  },
   art: {
     u1: { title: "The Belt or the Whip, I’m Numb Either Way", img: "art/07.jpg", voice: "", year: "2026", medium: "Oil, spray paint, oil pastel, and fire on plywood", size: "36\" × 48\"",
           desc: "“This hurts me more than it hurts you” swings the hand that learned it from a whip. Told you tears were weakness till you stopped making any. “The belt or the whip, I’m numb either way” shrugs the kid who made it through. Believe me, what you get used to still leaves a mark.",
