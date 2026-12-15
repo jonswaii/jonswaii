@@ -6,7 +6,7 @@ const $=s=>el.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function build(){el=document.createElement('div');el.className='pshop rnshop';el.hidden=true;
   el.innerHTML=`<div class="ps-sheet rn-sheet" role="dialog" aria-modal="true" aria-labelledby="rn-h">
-    <header class="ps-top"><div><span class="rn-eye">REMARKABLE NOBODY</span><b id="rn-h"></b></div><button type="button" class="ps-x" aria-label="Close">×</button></header>
+    <header class="ps-top"><div><span class="rn-eye">THE REMARKABLE NOBODY</span><b id="rn-h"></b></div><button type="button" class="ps-x" aria-label="Close">×</button></header>
     <section class="rn-prod">
       <div class="rn-stage"><img class="rn-img" alt=""><button type="button" class="rn-flip">Turn it around ↻</button></div>
       <div class="ps-chips rn-cols"></div>
@@ -15,6 +15,8 @@ function build(){el=document.createElement('div');el.className='pshop rnshop';el
       <a class="ps-buy rn-buy" target="_blank" rel="noopener"></a>
       <p class="rn-note"></p>
     </section>
+    <section class="rn-look" hidden><div class="rn-lstrip"></div><p class="rn-tag"></p><button type="button" class="ps-buy rn-lshop">Shop the floor</button></section>
+    <section class="rn-all" hidden><div class="rn-tabs"></div><div class="rn-grid"></div></section>
     <section class="rn-one" hidden>
       <div class="rn-onebox"><b>1 OF 1</b><span>Hand-made by Jon</span></div>
       <p class="rn-blurb rn-onetext"></p>
@@ -33,7 +35,7 @@ function img(){const it=item(cur);if(!it)return;const pics=it.colors[color]||[];
   setTimeout(()=>{im.src=pics[view]||pics[0]||it.art;im.alt=`${it.name}, ${color}`;},120);im.onload=()=>im.classList.remove('swap');
   $('.rn-flip').hidden=pics.length<2;$('.rn-flip').textContent=view?'Back to the front ↻':(it.type==='hoodie'?'See the back ↻':'Up close ↻');}
 function open(k,c){if(!el)build();const it=item(k);if(!it)return false;cur=k;view=0;color=(c&&it.colors[c])?c:Object.keys(it.colors)[0];
-  $('.rn-prod').hidden=false;$('.rn-one').hidden=true;$('#rn-h').textContent=it.name;
+  $('.rn-prod').hidden=false;$('.rn-one').hidden=true;$('.rn-all').hidden=true;$('.rn-look').hidden=true;$('#rn-h').textContent=it.name;
   const cols=$('.rn-cols');cols.innerHTML='';Object.keys(it.colors).forEach(cn=>{const b=document.createElement('button');b.type='button';b.textContent=cn;b.className=cn===color?'on':'';
     b.onclick=()=>{color=cn;cols.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));img();};cols.appendChild(b);});
   $('.rn-blurb').textContent=it.blurb||'';$('.rn-meta').textContent=`${it.price} · sizes ${it.sizes||''}`;
@@ -42,9 +44,20 @@ function open(k,c){if(!el)build();const it=item(k);if(!it)return false;cur=k;vie
   // preload the other angles so flipping is instant
   Object.values(it.colors).flat().forEach(u=>{const i=new Image();i.src=u;});
   img();show();try{window.__track&&window.__track('store',k);}catch(e){}return true;}
-function one(){if(!el)build();$('.rn-prod').hidden=true;$('.rn-one').hidden=false;$('#rn-h').textContent='The 1 of 1 case';$('.rn-onetext').textContent=ST.oneofone||'';show();
+function one(){if(!el)build();$('.rn-prod').hidden=true;$('.rn-all').hidden=true;$('.rn-look').hidden=true;$('.rn-one').hidden=false;$('#rn-h').textContent='The 1 of 1 case';$('.rn-onetext').textContent=ST.oneofone||'';show();
   try{window.__track&&window.__track('store','case');}catch(e){}}
+function all(tab){if(!el)build();$('.rn-prod').hidden=true;$('.rn-one').hidden=true;$('.rn-look').hidden=true;$('.rn-all').hidden=false;$('#rn-h').textContent='Everything on the floor';
+  const tabs=[['all','All'],['hoodie','Hoodies'],['tee','Tees'],['print','Prints']];tab=tab||'all';const tb=$('.rn-tabs');tb.innerHTML='';
+  tabs.forEach(([id,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.className=id===tab?'on':'';b.onclick=()=>all(id);tb.appendChild(b);});
+  const gr=$('.rn-grid');gr.innerHTML='';const card=(img,name,sub,fn)=>{const b=document.createElement('button');b.type='button';b.className='rn-card';b.innerHTML=`<span class="ph"><img loading="lazy" alt="" src="${esc(img)}"></span><b>${esc(name)}</b><i>${esc(sub)}</i>`;b.onclick=fn;gr.appendChild(b);};
+  (ST.items||[]).filter(i=>tab==='all'||tab===i.type).forEach(it=>{const c=Object.keys(it.colors)[0];card((it.colors[c]||[])[it.type==='hoodie'?1:0]||it.art,it.name,`${it.price} · ${Object.keys(it.colors).join(' / ')}`,()=>open(it.key,c));});
+  if(tab==='all'||tab==='print'){const A=S.art||{},lo=Math.min(...((S.shop||{}).sizes||[[0,0,0,20]]).map(z=>z[3]));['u6','u1','u3','u2','u4','u5'].forEach(k=>{const a=A[k];if(!a||!a.print)return;card(a.img,a.title+' (Print)','from $'+lo,()=>{close();window.PSHOP&&PSHOP.open(k);});});}
+  show();el.querySelector('.ps-sheet').scrollTop=0;}
+function look(i){if(!el)build();['.rn-prod','.rn-one','.rn-all'].forEach(q=>$(q).hidden=true);$('.rn-look').hidden=false;$('#rn-h').textContent='Lookbook';
+  const st=$('.rn-lstrip');if(!st.childElementCount)(ST.look||[]).forEach(src=>{const f=document.createElement('figure');f.innerHTML=`<img alt="The Remarkable Nobody lookbook" src="${esc(src)}">`;st.appendChild(f);});
+  $('.rn-tag').textContent=ST.tagline||'';$('.rn-lshop').onclick=()=>all();show();requestAnimationFrame(()=>{const f=st.children[i||0];if(f)st.scrollLeft=f.offsetLeft-(st.clientWidth-f.offsetWidth)/2;});
+  try{window.__track&&window.__track('store','look');}catch(e){}}
 function show(){el.hidden=false;document.documentElement.classList.add('ps-open');}
 function close(){if(!el)return;el.hidden=true;document.documentElement.classList.remove('ps-open');}
-window.RNSHOP={open,one,close};
+window.RNSHOP={open,one,all,look,close};
 })();

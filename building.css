@@ -403,3 +403,35 @@ html.ps-open{overflow:hidden}
 .rn-onebox b{display:block;font:900 44px/1 "Archivo Black",Inter,sans-serif;letter-spacing:.02em}
 .rn-onebox span{display:block;font:12px "IBM Plex Mono",monospace;letter-spacing:.14em;color:#cfcac2;margin-top:8px;text-transform:uppercase}
 .rn-ask{width:100%;border:0;cursor:pointer;background:#c4321e}
+.rnstops{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:2px -4px 10px;padding:0 4px}
+.rnstops::-webkit-scrollbar{display:none}
+.rnstops button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.7);font:600 14px Inter,system-ui,sans-serif;color:#151311;cursor:pointer}
+.rnstops button.on{background:#151311;color:#fff;border-color:#151311}
+.rnflip{display:flex;align-items:stretch;gap:8px;margin-bottom:10px}
+.rnflip[hidden]{display:none}
+.rnf-b{flex:none;width:52px;border-radius:14px;border:0;background:#151311;color:#fff;font-size:30px;line-height:1;cursor:pointer}
+.rnf-m{flex:1;min-height:64px;border-radius:14px;border:1px solid rgba(0,0,0,.12);background:#fff;text-align:left;padding:8px 12px;cursor:pointer;position:relative}
+.rnf-m b{display:block;font:700 15px/1.25 Inter,system-ui,sans-serif;color:#151311;padding-right:40px}
+.rnf-m span{display:block;font:13px Inter,system-ui,sans-serif;color:#6e6a64;margin-top:2px}
+.rnf-m i{position:absolute;right:12px;top:10px;font:normal 12px "IBM Plex Mono",monospace;color:#9a958d}
+.rnf-m::after{content:"View →";position:absolute;right:12px;bottom:9px;font:600 13px Inter,system-ui,sans-serif;color:#c4321e}
+.rn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rn-card{border:0;background:#fff;border-radius:14px;padding:0 0 10px;text-align:left;cursor:pointer;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.rn-card .ph{display:block;aspect-ratio:3/4;background:#e7e4de}
+.rn-card img{display:block;width:100%;height:100%;object-fit:cover}
+.rn-card b{display:block;font:600 13px/1.3 Inter,system-ui,sans-serif;color:#151311;margin:8px 10px 0}
+.rn-card i{display:block;font:normal 12px Inter,system-ui,sans-serif;color:#6e6a64;margin:2px 10px 0}
+.rn-tabs{display:flex;gap:6px;margin:0 0 10px}
+.rn-tabs button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #ddd8cf;background:#fff;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;color:#151311}
+.rn-tabs button.on{background:#151311;color:#fff;border-color:#151311}
+.rnf-m{min-width:0;overflow:hidden}
+.rnf-m b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x[data-x="rn"]{min-width:0;max-width:100%;overflow:hidden}
+.rnstops,.rnflip{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+.rnf-m{flex:1 1 0}
+.rn-lstrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.rn-lstrip::-webkit-scrollbar{display:none}
+.rn-lstrip figure{flex:none;width:84%;margin:0;scroll-snap-align:center;border-radius:14px;overflow:hidden;background:#111}
+.rn-lstrip img{display:block;width:100%;height:62vh;object-fit:cover}
+.rn-tag{font:italic 17px/1.4 Georgia,"Times New Roman",serif;text-align:center;color:#151311;margin:14px 0 12px;letter-spacing:.04em}
+button.ps-buy{width:100%;border:0;cursor:pointer}
