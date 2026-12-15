@@ -65,6 +65,9 @@ var SITE = {
     u5: { title: "Medusa We Love U", img: "art/11.jpg", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on a found poster and plywood", size: "48\" × 48\"",
           desc: "Everybody looked and nobody turned to stone. She was the one who froze. They put her face on every wall and called it love, and the snake finally showed up when it was too late to bite.",
           original: "on request", prints: "from $45" },
+    u6: { title: "Untitled", img: "art/12.jpg", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on plywood", size: "36\" × 48\"",
+          desc: "Half a face holding on at the edge. The rest got left to the wood, the smoke and the drips. Smiling with the gold out, eyes wide open, all by itself.",
+          original: "on request", prints: "from $45" },
     u2: { title: "Grandma Taught Me Which Words Get You Killed", img: "art/08.jpg", voice: "", year: "2026", medium: "Mixed media, flag, and fire on plywood", size: "36\" × 48\"",
           desc: "This piece speaks on America taping Black America’s mouth shut with its own flag. The two eyes it gave you are blind; only the third eye sees. A poem runs down the side for everything the mouth can’t say.",
           original: "$1,200", prints: "from $45" }
