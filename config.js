@@ -59,7 +59,7 @@ var SITE = {
           desc: "A face that took the hit and stopped flinching. The black eye is still there and the gold still shines. The pain never left; it just stopped registering. This piece speaks on what we get used to so we can survive.",
           original: "$950", prints: "from $20", print: "the-belt-or-the-whip-im-numb-either-way-art-print" },
     u3: { title: "I Ain’t as Dumb as You Thought", img: "art/09.jpg", voice: "", year: "2026", medium: "Oil, spray paint, oil pastel, and fire on plywood", size: "36\" × 48\"",
-          desc: "“Dumb nigga” chants the cracks who miseducated you. Told you the only difference between you and a monkey is that you are hairless. “I ain’t as dumb as you thought” mumbles the miseducated nigga. Believe me, life with a sword means you better stay protected.",
+          desc: "“Dumb nigga” chants the cracka who miseducated you. Told you the only difference between you and a monkey is that you are hairless. “I ain’t as dumb as you thought” mumbles the miseducated nigga. Believe me, life with a sword means you better stay protected.",
           original: "$1,500", prints: "from $20", print: "i-aint-as-dumb-as-you-thought-art-print" },
     u4: { title: "I Fed It Once and Now It Lives Here", img: "art/10.jpg", voice: "", year: "2026", medium: "Acrylic, oil paint, oil pastel, charcoal, and fire on plywood", size: "36\" × 48\"",
           desc: "Something’s always whispering. It don’t yell, it don’t have to. It sits on your shoulder with that yellow eye and tells you what you already wanted to hear. He’s the one screaming. The voice stays calm.",
