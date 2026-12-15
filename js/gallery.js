@@ -1552,7 +1552,7 @@ function rnShape(type){const s=new THREE.Shape();
     s.quadraticCurveTo(.15,.5,.06,.57);s.quadraticCurveTo(0,.6,-.06,.57);s.quadraticCurveTo(-.15,.5,-.1,.36);}
   return s;}
 const RNGEO={};const RNTEX={};
-function rnArt(src){if(!RNTEX[src]){const t=loader.load(src);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;RNTEX[src]=std({map:t,roughness:.85});}return RNTEX[src];}
+function rnArt(src){if(!RNTEX[src]){const t=loader.load(src);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const ink=/\.png$/.test(src);RNTEX[src]=std({map:t,roughness:.9,transparent:ink,alphaTest:ink?.04:0,depthWrite:!ink});}return RNTEX[src];}
 const RNCOL={Black:'#151515',Bone:'#e6dfd0',Ivory:'#ece6d8'};
 function rnGarmentMesh(type,color,artSrc,hanger=true){const g=new THREE.Group();
   if(!RNGEO[type]){const geo=new THREE.ExtrudeGeometry(rnShape(type),{depth:.05,bevelEnabled:true,bevelThickness:.022,bevelSize:.012,bevelSegments:3,curveSegments:10});geo.translate(0,0,-.025);RNGEO[type]=geo;}
@@ -1625,12 +1625,12 @@ function storeRoom(){const {x:cx,z:cz,w,d,h}=RN,x0=RNX0,x1=RNX1;
   rnRack('tees',x1,-1,'tee',cz-2.6,cz+.6);
   // mannequins at the front, faceless
   const H=rnItems('hoodie'),T=rnItems('tee');
-  if(H[0])rnMannequin(-.95,RNZ1-3.5,'hoodie',H[0],'Black',Math.PI+.3);
-  if(T[1])rnMannequin(.95,RNZ1-3.5,'tee',T[1],'Black',-.25);
+  const c0=i=>Object.keys(i.colors)[0];if(H[0])rnMannequin(-.95,RNZ1-3.5,'hoodie',H[0],c0(H[0]),Math.PI+.3);
+  if(T[0])rnMannequin(.95,RNZ1-3.5,'tee',T[0],c0(T[0]),-.25);
   rnSpot(-.95,h-.06,RNZ1-2.6,-.95,1.3,RNZ1-3.5,26,true,.3);rnSpot(.95,h-.06,RNZ1-2.6,.95,1.3,RNZ1-3.5,26,true,.3);
   // centre table of folded tees
   const tz=cz+.2;box(1.9,.06,.9,oak,[cx,.75,tz]);[[-.88,-.38],[.88,-.38],[-.88,.38],[.88,.38]].forEach(([a,b])=>box(.05,.72,.05,steel,[cx+a,.36,tz+b]));
-  T.slice(0,6).forEach((it,i)=>rnStack(cx-.66+(i%3)*.66,tz-.2+Math.floor(i/3)*.4,it,i%2?'Ivory':'Black'));
+  T.slice(0,6).forEach((it,i)=>{const cs=Object.keys(it.colors);rnStack(cx-.66+(i%3)*.66,tz-.2+Math.floor(i/3)*.4,it,cs[i%cs.length]);});
   rnSpot(cx,h-.06,tz+.4,cx,.8,tz,20,false,.45);
   // print wall, back left
   const pw=['u6','u1','u3','u2','u4','u5'];pw.forEach((k,i)=>{const a=(SITE.art||{})[k];if(!a||!a.print)return;const col=i%3,row=Math.floor(i/3);
@@ -1687,7 +1687,7 @@ function rnTick(t){if(!BUILT.rn)return;if(!INRN(cur)){if(RNS.t0!==null){RNS.t0=n
   RNS.wear.forEach(w=>{if(w.spin)w.g.rotation.y=w.base+Math.sin(t/2600+w.ph)*.5;});
   Object.values(RNS.racks).forEach(R=>{const fz=RNSTN[R.id].pos.z;R.items.forEach((it,i)=>{const act=i===R.idx;const tgt=act?1:0;it.k+=(tgt-it.k)*lk;if(Math.abs(tgt-it.k)<.002)it.k=tgt;
       const p=it.base,gap=R.idx<0?0:(i<R.idx?-.18:i>R.idx?.18:0);it.gz=(it.gz||0)+(gap-(it.gz||0))*lk;const e_=it.k*it.k*(3-2*it.k);
-      it.g.position.set(p.x+R.dir*1.05*e_,p.y+.06*e_,(p.z+it.gz)*(1-e_)+fz*e_);it.g.rotation.y=R.dir*Math.PI/2*e_+(act?Math.sin(t/900)*.08*e_:0);});});
+      it.g.position.set(p.x+R.dir*1.05*e_,p.y+.06*e_,(p.z+it.gz)*(1-e_)+fz*e_);it.g.rotation.y=(R.dir*Math.PI/2+(R.type==='hoodie'?Math.PI:0))*e_+(act?Math.sin(t/900)*.08*e_:0);});});
   const pulse=.35+.25*Math.sin(t/400);RNS.rings.forEach(r=>{const show_=r.id!==RNS.at;r.r.material.opacity=show_?pulse:0;r.dot.material.opacity=show_?pulse*.8:0;});
   if(RNS.knot)RNS.knot.rotation.y=t/1200;}
 
