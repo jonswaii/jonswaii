@@ -1875,7 +1875,7 @@ async function boot(){
     ()=>hang('u2','art/08.jpg',1.68,2.24,[3.45,1.85,ROOM.z0+.005],0,'plywood',{title:'Grandma Taught Me Which Words Get You Killed',meta:''}),
     ()=>{hang('u4','art/10.jpg',1.68,2.24,[ROOM.x1-.005,1.85,-2.4],-Math.PI/2,'plywood',{title:'I Fed It Once and Now It Lives Here',meta:''});},
     ()=>{hang('u5','art/11.jpg',1.68,2.24,[ROOM.x1-.005,1.85,1.2],-Math.PI/2,'plywood',{title:'Medusa We Love U',meta:''});},
-    ()=>{hang('u6','art/12.jpg',1.68,2.24,[ROOM.x0+.005,1.85,-1.0],Math.PI/2,'plywood',{title:'Untitled',meta:''});},
+    ()=>{hang('u6','art/12.jpg',1.68,2.24,[ROOM.x0+.005,1.85,-1.0],Math.PI/2,'plywood',{title:'Everybody\u2019s Happy in the Abyss',meta:''});},
     ()=>hang('u3','art/09.jpg',1.68,2.24,[.35,1.85,ROOM.z0+.005],0,'plywood',{title:'I Ain\u2019t as Dumb as You Thought',meta:''}),
     ()=>printCrate('pbgal',[ROOM.x0+.42,0,-2.75],Math.PI/2),listeningRoom,printRack,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
   for(const f of steps){try{f();}catch(e){console.error('build step failed',e);}}
