@@ -204,9 +204,9 @@ a{color:inherit}
 .nlist[hidden],.gblist:empty{display:none}
 .notecols{flex-wrap:wrap}
 .notecols button{border-radius:50%}
-#suname,#suig,#uncontact,#inqname,#inqcontact,#inqmsg{all:unset;box-sizing:border-box;width:100%;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);font-size:16px;color:#1d1d1f;margin-bottom:8px;display:block}
+#suname,#suig,#suemail,#uncontact,#inqname,#inqcontact,#inqmsg{all:unset;box-sizing:border-box;width:100%;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);font-size:16px;color:#1d1d1f;margin-bottom:8px;display:block}
 #inqmsg{min-height:70px;white-space:pre-wrap}
-#suname:focus,#suig:focus,#uncontact:focus,#inqname:focus,#inqcontact:focus,#inqmsg:focus{box-shadow:inset 0 0 0 2px #0071e3}
+#suname:focus,#suig:focus,#suemail:focus,#uncontact:focus,#inqname:focus,#inqcontact:focus,#inqmsg:focus{box-shadow:inset 0 0 0 2px #0071e3}
 .tip.lbl{margin:2px 0 6px;font-weight:600;color:#3a3a3c}
 .ints{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .ints button{all:unset;cursor:pointer;padding:7px 12px;border-radius:999px;font-size:.8rem;font-weight:500;background:rgba(0,0,0,.06)}

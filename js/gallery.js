@@ -1310,12 +1310,14 @@ const GB={notes:[],open(){const on=NET.ready;$('#gbform').hidden=!on;$('#gboff')
     $('#gbname').value='';$('#gbmsg').value='';st.textContent='You\u2019re on the wall. Forever.';$('#gbnext').hidden=false;}};
 const SU={open(){const on=NET.ready;$('#suform').hidden=!on;$('#suoff').hidden=on;$('#sust').textContent='';
     try{const n=localStorage.getItem('swaii-name');if(n&&!$('#suname').value)$('#suname').value=n;}catch(e){}},
-  async go(src='list'){const v=$('#sucontact').value.trim(),st=$('#sust'),name=$('#suname').value.trim().slice(0,40),ig=$('#suig').value.trim().replace(/^@/,'').slice(0,40);
-    const ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)||/^[+\d][\d\s().-]{8,}$/.test(v);
-    if(!ok){st.textContent='That doesn’t look like a number or an email.';return;}st.textContent='Writing you down…';
+  async go(src='list'){const ph=$('#sucontact').value.trim(),em=(($('#suemail')||{}).value||'').trim(),st=$('#sust'),name=$('#suname').value.trim().slice(0,40),ig=$('#suig').value.trim().replace(/^@/,'').slice(0,40);
+    const phOk=/^[+\d][\d\s().-]{8,}$/.test(ph),emOk=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);
+    if(!ph&&!em){st.textContent='Drop a number or an email.';return;}
+    if(ph&&!phOk){st.textContent='That number looks off.';return;}if(em&&!emOk){st.textContent='That email looks off.';return;}
+    const v=[phOk?ph:'',emOk?em:''].filter(Boolean).join(' · ');st.textContent='Writing you down…';
     const interests=[...document.querySelectorAll('[data-int][aria-pressed="true"]')].map(b=>b.dataset.int);
     const {error}=await NET.sb.from('signups').insert({contact:v,name:name||null,instagram:ig||null,interests:interests.length?interests:null,source:src,visitor_id:NET.me});
-    st.textContent=error?'Couldn’t save it. Try again.':'You’re on the list. Watch your phone.';if(!error){$('#sucontact').value='';TRACK.add('signup',src,{interests});try{localStorage.setItem('swaii-listed','1');}catch(e){}}}};
+    st.textContent=error?'Couldn’t save it. Try again.':'You’re on the list.'+(phOk?' Watch your phone.':' Watch your inbox.');if(!error){$('#sucontact').value='';if($('#suemail'))$('#suemail').value='';TRACK.add('signup',src,{interests});try{localStorage.setItem('swaii-listed','1');}catch(e){}}}};
 document.querySelectorAll('[data-int]').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true'));
 
 /* ---------------------------------------------------- who's here: other visitors as shadows */
