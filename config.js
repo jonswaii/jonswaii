@@ -52,25 +52,27 @@ var SITE = {
   doorSong: { title: "The Remarkable Nobody", file: "music/the-remarkable-nobody.mp3", volume: 0.6 },
 
   // Paintings: story, size and prices show on each piece's card in the gallery. Leave "" to hide.
+  // prints: printed to order by Fourthwall, shipped straight to the buyer
+  shop: { base: "https://jonswaii-shop.fourthwall.com/products/", sizes: [["8×10", 8, 10, 20], ["11×14", 11, 14, 30], ["12×16", 12, 16, 35]] },
   art: {
     u1: { title: "The Belt or the Whip, I’m Numb Either Way", img: "art/07.jpg", voice: "", year: "2026", medium: "Oil, spray paint, oil pastel, and fire on plywood", size: "36\" × 48\"",
           desc: "A face that took the hit and stopped flinching. The black eye is still there and the gold still shines. The pain never left; it just stopped registering. This piece speaks on what we get used to so we can survive.",
-          original: "$950", prints: "from $45" },
+          original: "$950", prints: "from $20", print: "the-belt-or-the-whip-im-numb-either-way-art-print" },
     u3: { title: "I Ain’t as Dumb as You Thought", img: "art/09.jpg", voice: "", year: "2026", medium: "Oil, spray paint, oil pastel, and fire on plywood", size: "36\" × 48\"",
           desc: "“Dumb nigga” chants the cracks who miseducated you. Told you the only difference between you and a monkey is that you are hairless. “I ain’t as dumb as you thought” mumbles the miseducated nigga. Believe me, life with a sword means you better stay protected.",
-          original: "$1,500", prints: "from $45" },
+          original: "$1,500", prints: "from $20", print: "i-aint-as-dumb-as-you-thought-art-print" },
     u4: { title: "I Fed It Once and Now It Lives Here", img: "art/10.jpg", voice: "", year: "2026", medium: "Acrylic, oil paint, oil pastel, charcoal, and fire on plywood", size: "36\" × 48\"",
           desc: "Something’s always whispering. It don’t yell, it don’t have to. It sits on your shoulder with that yellow eye and tells you what you already wanted to hear. He’s the one screaming. The voice stays calm.",
-          original: "$1,500", prints: "from $45" },
+          original: "$1,500", prints: "from $20", print: "i-fed-it-once-and-now-it-lives-here-art-print" },
     u5: { title: "Medusa We Love U", img: "art/11.jpg", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on a found poster and plywood", size: "48\" × 48\"",
           desc: "Everybody looked and nobody turned to stone. She was the one who froze. They put her face on every wall and called it love, and the snake finally showed up when it was too late to bite.",
-          original: "on request", prints: "from $45" },
+          original: "on request", prints: "from $20", print: "medusa-we-love-u-art-print" },
     u6: { title: "Untitled", img: "art/12.jpg", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on plywood", size: "36\" × 48\"",
           desc: "Half a face holding on at the edge. The rest got left to the wood, the smoke and the drips. Smiling with the gold out, eyes wide open, all by itself.",
-          original: "on request", prints: "from $45" },
+          original: "on request", prints: "" },
     u2: { title: "Grandma Taught Me Which Words Get You Killed", img: "art/08.jpg", voice: "", year: "2026", medium: "Mixed media, flag, and fire on plywood", size: "36\" × 48\"",
           desc: "This piece speaks on America taping Black America’s mouth shut with its own flag. The two eyes it gave you are blind; only the third eye sees. A poem runs down the side for everything the mouth can’t say.",
-          original: "$1,200", prints: "from $45" }
+          original: "$1,200", prints: "from $20", print: "grandma-taught-me-which-words-get-you-killed-art-print" }
   },
 
   // Crush Depth vault: plays from the room through the mouth

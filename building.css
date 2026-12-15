@@ -347,3 +347,43 @@ a{color:inherit}
 .apnext{border-top:1px dashed rgba(0,0,0,.2);margin-top:16px;padding-top:12px}
 .panel.k-apbook,.panel.k-apbio{max-height:80vh;overflow-y:auto}
 @media (min-width:700px){.panel.k-apbook,.panel.k-apbio{max-height:86vh}}
+
+/* ---------- print shop: crate + see it on your wall */
+html.ps-open{overflow:hidden}
+.pshop{position:fixed;inset:0;z-index:90;background:rgba(10,9,8,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;animation:psIn .25s ease}
+.pshop[hidden]{display:none}
+@keyframes psIn{from{opacity:0}to{opacity:1}}
+.ps-sheet{width:100%;max-width:520px;max-height:94vh;overflow-y:auto;background:#f7f5f1;color:#151311;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.35);animation:psUp .32s cubic-bezier(.2,.8,.2,1)}
+@media (min-width:700px){.pshop{align-items:center}.ps-sheet{border-radius:20px}}
+@keyframes psUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.ps-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.ps-top b{display:block;font:700 20px/1.2 Inter,system-ui,sans-serif}
+.ps-top span{display:block;font:14px/1.4 Inter,system-ui,sans-serif;color:#6e6a64;margin-top:2px}
+.ps-x{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#e9e5de;font-size:22px;line-height:1;color:#151311;cursor:pointer}
+.ps-strip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px calc(50% - 90px) 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ps-strip::-webkit-scrollbar{display:none}
+.ps-print{flex:none;width:180px;scroll-snap-align:center;border:0;background:none;padding:0;text-align:center;cursor:pointer;transition:opacity .2s;transform-origin:50% 80%;color:#151311}
+.ps-paper{display:block;background:#fff;padding:9px;border-radius:2px;box-shadow:0 10px 24px rgba(0,0,0,.22),0 1px 0 rgba(0,0,0,.08);position:relative}
+.ps-paper::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.35) 0 18%,rgba(255,255,255,0) 30% 70%,rgba(255,255,255,.18) 85%);pointer-events:none}
+.ps-paper img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.ps-print b{display:block;font:600 14px/1.3 Inter,system-ui,sans-serif;margin-top:12px;min-height:36px}
+.ps-print i{display:block;font:normal 13px Inter,system-ui,sans-serif;color:#6e6a64}
+.ps-print.mid .ps-paper{box-shadow:0 16px 34px rgba(0,0,0,.3)}
+.ps-crate{height:58px;margin:-52px -16px 0;position:relative;z-index:20;background:repeating-linear-gradient(90deg,#8a6a4c 0 2px,#a07c58 2px 120px),#9a7653;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 10px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.ps-crate span{font:600 12px "IBM Plex Mono",monospace;letter-spacing:.12em;color:#f6efe2;background:rgba(0,0,0,.28);padding:3px 8px;border-radius:3px}
+.ps-tip{font:14px/1.4 Inter,system-ui,sans-serif;color:#6e6a64;text-align:center;margin:12px 0 2px}
+.ps-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.ps-chips button{flex:1 1 auto;min-height:44px;border-radius:12px;border:1px solid #ddd8cf;background:#fff;font:600 14px Inter,system-ui,sans-serif;color:#151311;cursor:pointer;padding:6px 10px}
+.ps-chips button small{display:block;font-weight:400;font-size:12px;color:#6e6a64}
+.ps-chips button.on{background:#151311;color:#fff;border-color:#151311}
+.ps-chips button.on small{color:#cfcac2}
+.ps-stage{border-radius:14px;overflow:hidden;background:#ddd}
+.ps-cv{display:block;width:100%}
+.ps-note{font:13px/1.4 Inter,system-ui,sans-serif;color:#6e6a64;margin:4px 0 12px}
+.ps-buy{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:#c4321e;color:#fff;font:700 16px Inter,system-ui,sans-serif;text-decoration:none}
+.ps-buy:active{transform:scale(.98)}
+.ps-back{display:block;margin:12px auto 0;border:0;background:none;font:600 14px Inter,system-ui,sans-serif;color:#151311;min-height:44px;cursor:pointer}
+.pbtn.ps-cta{background:#c4321e;color:#fff;border-color:#c4321e;margin-bottom:8px}
+.ps-cap{text-align:center;margin-top:14px;min-height:44px}
+.ps-cap b{display:block;font:700 16px/1.3 Inter,system-ui,sans-serif}
+.ps-cap i{display:block;font:normal 13px/1.4 Inter,system-ui,sans-serif;color:#6e6a64;margin-top:2px}

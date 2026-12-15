@@ -362,6 +362,7 @@ function auctionRoom(){
   const W=AU.w,D=AU.d,H=AU.h;
   box(W,.02,D,floorM,[0,0,0],g);box(W,.02,D,ceil,[0,H,0],g);
   box(.1,H,D,wallM,[-W/2,H/2,0],g);box(.1,H,D,wallM,[W/2,H/2,0],g);box(W,H,.1,wallM,[0,H/2,-D/2],g);box(W,H,.1,wallM,[0,H/2,D/2],g);
+  printCrate('pbau',[AU.x-W/2+.5,0,AU.z+D/2-1.1],Math.PI/2,true);
   // the lot: a deep red wall section with the piece (or a placard when nothing's up)
   box(3.4,3.6,.06,std({color:'#3a0d0b',roughness:.95}),[0,1.95,-D/2+.08],g);
   auLotMat=std({color:'#ffffff',roughness:.7});
@@ -563,6 +564,7 @@ function theaterRoom(){
   const W=TH.w,D=TH.d,H=TH.h,X=TH.x,Z=TH.z;const g=new THREE.Group();g.position.set(X,0,Z);scene.add(g);
   const wallM=std({color:'#1c0a0b',roughness:.95}),floorM=std({color:'#2a0f12',roughness:.95}),ceil=std({color:'#0b0606',roughness:1});
   box(W,.02,D,floorM,[0,0,0],g);box(W,.02,D,ceil,[0,H,0],g);box(.1,H,D,wallM,[-W/2,H/2,0],g);box(.1,H,D,wallM,[W/2,H/2,0],g);box(W,H,.1,wallM,[0,H/2,-D/2],g);box(W,H,.1,wallM,[0,H/2,D/2],g);
+  printCrate('pbth',[X+W/2-.6,0,Z+D/2-1.4],-Math.PI/2,true);
   // the screen, framed by red curtains
   const sc=cnv(1280,720);THV.screenCtx=sc.getContext('2d');THV.screenTex=tex(sc);
   box(7.6,4.4,.08,std({color:'#050505'}),[0,3.0,-D/2+.06],g);
@@ -876,6 +878,25 @@ function studio(g){
     box(.58,.78,.03,fr,[x,1.95,LR.z1-.03],g);const p=new THREE.Mesh(new THREE.PlaneGeometry(.5,.68),std({map:t,roughness:.7}));p.position.set(x,1.95,LR.z1-.05);p.rotation.y=Math.PI;g.add(p);});
   const al2=new THREE.SpotLight('#fff1d8',9,4,.7,.8,1.4);al2.position.set(-9,3.7,LR.z1-1.2);al2.target.position.set(-9,1.95,LR.z1);g.add(al2,al2.target);
 }
+
+/* ---------------------------------------------------- print crates: one in every room, all open the print shop */
+function printCrate(key,pos,rotY,dark){
+  const g=new THREE.Group();g.position.set(...pos);g.rotation.y=rotY;scene.add(g);
+  const wdm=std({map:wood(),roughness:.6,color:dark?'#8a6f55':'#ffffff'});
+  const W=.74,D=.46,H=.42;
+  for(let i=0;i<3;i++){box(W,.1,.02,wdm,[0,.07+i*.14,D/2],g);box(W,.1,.02,wdm,[0,.07+i*.14,-D/2],g);box(.02,.1,D,wdm,[-W/2,.07+i*.14,0],g);box(.02,.1,D,wdm,[W/2,.07+i*.14,0],g);}
+  box(W,.02,D,wdm,[0,.02,0],g);
+  const arts=['u1','u3','u2','u4','u5'].map(k=>(SITE.art||{})[k]).filter(a=>a&&a.print);
+  const sleeve=std({color:'#f6f3ee',roughness:.35});
+  arts.forEach((a,i)=>{const t=loader.load(a.img);t.colorSpace=THREE.SRGBColorSpace;const fm=std({map:t,roughness:.6});
+    const pr=new THREE.Mesh(new THREE.BoxGeometry(.4,.53,.006),[sleeve,sleeve,sleeve,sleeve,fm,sleeve]);
+    pr.position.set((i%2?.04:-.04),.3+(i===arts.length-1?.04:0),D/2-.07-i*.075);pr.rotation.x=-.28+i*.03;pr.castShadow=true;g.add(pr);});
+  const sc=cnv(512,200),sx=sc.getContext('2d');sx.fillStyle='#f6f3ee';sx.fillRect(0,0,512,200);sx.fillStyle='#151311';sx.font='64px "Archivo Black"';sx.fillText('PRINTS',36,92);
+  const lo=Math.min(...((SITE.shop||{}).sizes||[[0,0,0,20]]).map(z=>z[3]));sx.fillStyle='#c4321e';sx.font='40px "Permanent Marker"';sx.fillText('from $'+lo+' · tap',38,160);
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(.42,.164),std({map:tex(sc),roughness:.8}));sg.position.set(0,.2,D/2+.013);sg.rotation.z=-.03;g.add(sg);
+  const sp=new THREE.SpotLight('#fff3df',dark?7:5,3,.6,.8,1.4);sp.position.copy(g.localToWorld(new THREE.Vector3(0,2.2,1.1)));sp.target.position.copy(g.localToWorld(new THREE.Vector3(0,.3,0)));scene.add(sp,sp.target);
+  addItem(key,g,{kind:'shopbin',w:W,h:.8,title:'Prints',meta:''});return g;}
+
 /* ---------------------------------------------------- the print rack */
 function printRack(){
   const RX=-8.15,RZ=-9.2;const g=new THREE.Group();g.position.set(RX,0,RZ);scene.add(g);
@@ -888,10 +909,10 @@ function printRack(){
     const pr=new THREE.Mesh(new THREE.BoxGeometry(.33,.45,.008),[sleeve,sleeve,sleeve,sleeve,face_,sleeve]);
     pr.position.set(i<3?-.35+i*.35:-.3+((i-3)%3)*.3,.88,.15-i*.055);pr.rotation.x=-.32;if(i>=3)pr.position.z-=.05;pr.castShadow=true;g.add(pr);}
   const sc=cnv(512,256),sx=sc.getContext('2d');sx.fillStyle='#f6f3ee';sx.fillRect(0,0,512,256);sx.fillStyle=PAL.black;sx.font='72px "Archivo Black"';sx.fillText('PRINTS',40,110);
-  sx.fillStyle=PAL.red;sx.font='44px "Permanent Marker"';sx.fillText('from $45',44,190);
+  sx.fillStyle=PAL.red;sx.font='44px "Permanent Marker"';sx.fillText('from $20',44,190);
   const sg=new THREE.Mesh(new THREE.BoxGeometry(.5,.25,.01),std({map:tex(sc),roughness:.7}));sg.position.set(0,1.62,-.18);sg.rotation.x=-.1;g.add(sg);cyl(.008,.008,.55,std({color:'#333',metalness:.8}),[0,1.25,-.2],g,8);
   const sp=new THREE.SpotLight('#fff3df',10,4,.5,.8,1.4);sp.position.set(RX,3.6,RZ+1.3);sp.target.position.set(RX,.9,RZ);scene.add(sp,sp.target);
-  addItem('prints',g,{w:1.3,h:1.0,kind:'prints',center:new THREE.Vector3(RX,1.05,RZ),normal:new THREE.Vector3(0,0,1),title:'Prints',meta:'Prints of the work, from $45.',pose:{pos:new THREE.Vector3(RX-.3,1.55,RZ+2.2),look:new THREE.Vector3(RX,.95,RZ)}});
+  addItem('prints',g,{w:1.3,h:1.0,kind:'prints',center:new THREE.Vector3(RX,1.05,RZ),normal:new THREE.Vector3(0,0,1),title:'Prints',meta:'Prints of the work, from $20.',pose:{pos:new THREE.Vector3(RX-.3,1.55,RZ+2.2),look:new THREE.Vector3(RX,.95,RZ)}});
 }
 
 /* ---------------------------------------------------- the mouth is sealed for now */
@@ -998,6 +1019,7 @@ function show(k){ensureRoom(k);if(!ITEMS[k])return;const was=cur;cur=k;TRACK.onc
     const L=LIGHTS[k];$('#plight').hidden=!L;if(L){$('#plight').textContent=L.on?'Light off':'Light on';$('#plight').onclick=()=>L.set(!L.on);}
     const bits=[];if(a.original)bits.push('Original '+a.original);if(a.prints)bits.push('Prints '+a.prints);
     pr.textContent=bits.join(' · ');pr.hidden=!bits.length;
+    {const pb=$('#pprint');if(pb){const ok=window.PSHOP&&PSHOP.has(k);pb.hidden=!ok;pb.onclick=()=>PSHOP.open(k);}}
     $('#pinq').textContent=a.original&&/sold/i.test(a.original)?'Ask about prints':'I want this piece';$('#pinq').onclick=()=>INQ.open(it.title,/sold/i.test(a.original||'')?'print':'original');}
   if(it.kind==='prints')fillPrints();
   if(it.kind==='art')voiceBtn(k);
@@ -1056,6 +1078,7 @@ addEventListener('pointerup',e=>{if(painting){painting=false;lastUV=null;NET.sen
 function pick(e){mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);
   const hit=ray.intersectObjects(pickables,true)[0];pick.hit=hit;return hit?hit.object.userData.key:null;}
 function onPick(k){if(!k)return;const it=ITEMS[k]||{};
+  if((it.kind==='shopbin'||it.kind==='prints')&&window.PSHOP){PSHOP.open();return;}
   if(it.kind==='lbelev'||it.kind==='lbdir'){ELV.open();return;}
   if(it.kind&&it.kind.startsWith('ap')&&apAct(it.kind,it))return;
   if(it.kind==='lbart'){ELV.open(['2',it.target]);return;}
@@ -1220,6 +1243,7 @@ const NET={sb:null,ready:false,me:(()=>{try{let v=localStorage.getItem('swaii-id
       document.body.classList.add('online');document.body.classList.remove('offline');GHOSTS.join();AUC.load();AUC.sub();AUX.load();}catch(e){console.error('network',e);document.body.classList.add('offline');}},
   sendStroke(pts,col,size,drp){if(!this.ready||!pts||!pts.length)return;this.sb.from('wall_strokes').insert({pts,color:col,size,drips:drp,by_id:this.me}).then(r=>{if(r.error)console.error(r.error);});}};
 // what people do in the building, anonymously (visitor id is a random string on their device)
+window.__track=(a,b)=>{try{TRACK.add(a,b);}catch(e){}};
 const TRACK={q:[],t0:Date.now(),seen:new Set(),
   add(kind,target,meta){this.q.push({visitor_id:NET.me,kind,target:target?String(target).slice(0,80):null,meta:meta||null});if(this.q.length>25)this.flush();},
   once(kind,target,meta){const k=kind+'|'+target;if(this.seen.has(k))return;this.seen.add(k);this.add(kind,target,meta);},
@@ -1469,6 +1493,7 @@ function lobbyRoom(){const {x:cx,z:cz,w,d,h}=LB,x0=cx-w/2,x1=cx+w/2;
   addItem('lbdir',dg,{kind:'lbdir',w:1.2,h:1.5,title:'Directory',meta:''});
   // the paintings, morphed and pasted up
   lbPoster('lbu1','art/07.jpg',1.2,[cx-2.2,1.75,LBZ0+.03],0);
+  printCrate('pblb',[cx-2.2,0,LBZ0+.4],0,true);
   lbPoster('lbu3','art/09.jpg',1.5,[x0+.02,1.85,cz-1.8],Math.PI/2);
   lbPoster('lbu2','art/08.jpg',1.5,[x0+.02,1.85,cz+1.6],Math.PI/2);
   lbPoster('lbu4','art/10.jpg',1.5,[x1-.02,1.85,cz+1.2],-Math.PI/2);
@@ -1797,6 +1822,7 @@ function apartmentRoom(){const {x:cx,z:cz,w,d,h}=AP;
   box(.02,.15,.02,mt,[0,.47,0],hd);
   const bag=new THREE.Mesh(new THREE.BoxGeometry(.95,1.0,.3),std({color:'#ffffff',transparent:true,opacity:.18,roughness:.1,metalness:.1}));bag.position.set(.1,1.17,0);gr.add(bag);
   addItem('aprack',gr,{kind:'aprack',title:'',meta:''});
+  printCrate('pbap',[AX1-.45,0,AZ1-.5],-Math.PI/2,true);
   // mic stand with a note
   const ms=new THREE.Group();ms.position.set(-2.2,0,AZ0+2.3);scene.add(ms);const blk=std({color:'#111',metalness:.5,roughness:.4});
   box(.03,1.45,.03,blk,[0,.72,0],ms);box(.35,.02,.35,blk,[0,.01,0],ms);const boom=box(.02,.02,.45,blk,[0,1.45,.18],ms);
@@ -1851,7 +1877,7 @@ async function boot(){
     ()=>{hang('u5','art/11.jpg',1.68,2.24,[ROOM.x1-.005,1.85,1.2],-Math.PI/2,'plywood',{title:'Medusa We Love U',meta:''});},
     ()=>{hang('u6','art/12.jpg',1.68,2.24,[ROOM.x0+.005,1.85,-1.0],Math.PI/2,'plywood',{title:'Untitled',meta:''});},
     ()=>hang('u3','art/09.jpg',1.68,2.24,[.35,1.85,ROOM.z0+.005],0,'plywood',{title:'I Ain\u2019t as Dumb as You Thought',meta:''}),
-    listeningRoom,printRack,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
+    ()=>printCrate('pbgal',[ROOM.x0+.42,0,-2.75],Math.PI/2),listeningRoom,printRack,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
   for(const f of steps){try{f();}catch(e){console.error('build step failed',e);}}
   // the doorway into the listening room is itself a way in
   try{scene.updateMatrixWorld(true);setZone('gal');}catch(e){console.error('zones',e);}
