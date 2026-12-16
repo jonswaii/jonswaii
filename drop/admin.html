@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e0c0a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400&family=Reenie+Beanie&family=Archivo+Black&display=swap" rel="stylesheet">
+<title>Drop log · Jon Swaii</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="drop.css?v=1">
+</head><body>
+<div class="grain" aria-hidden="true"></div>
+<!--LOG-->
+<main id="log" class="log"><div class="wrap">
+  <section id="gate" class="card"><h2>Drop log</h2><p class="mute small">Private. Same passcode as your control room.</p>
+    <label for="pass">Passcode</label><input id="pass" type="password" autocomplete="current-password">
+    <button class="cta" id="go" type="button">Open</button><p class="msg" id="gmsg"></p></section>
+  <div id="app" hidden>
+    <div class="top"><div><h1>Where the boards went</h1><p class="mute">Every tap, every owner. Hit record and screen-grab it.</p></div>
+      <button class="cta" id="record" type="button" style="animation:none;margin:0">Record the burn</button></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="mapbox"><svg id="map" role="img" aria-label="Map of every board's path out from Richmond"></svg>
+      <div class="mapbar"><span id="maptxt"></span><span class="mute">Rings are miles from downtown RVA. Spacing gets tighter the farther out.</span></div></div>
+    <div id="tagbox" class="card" hidden></div>
+    <div class="boards" id="list"></div>
+    <form class="card" id="addform"><h2>Add a board before you hide it</h2>
+      <div class="grid2">
+        <div><label for="nid">Board number</label><input id="nid" inputmode="numeric" maxlength="3"></div>
+        <div><label for="ndate">Drop day</label><input id="ndate" type="date"></div>
+        <div><label for="ntitle">Title (shows on the finder's page)</label><input id="ntitle" maxlength="80"></div>
+        <div><label for="nspot">Where you hid it (only you see this)</label><input id="nspot" maxlength="200"></div>
+      </div>
+      <button class="cta" type="submit">Save board</button><p class="msg" id="amsg"></p></form>
+  </div>
+</div></main>
+<!--/LOG-->
+<script src="../config.js"></script>
+<script src="drop.js?v=1"></script>
+</body></html>

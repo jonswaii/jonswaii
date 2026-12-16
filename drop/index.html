@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e0c0a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400&family=Reenie+Beanie&family=Archivo+Black&display=swap" rel="stylesheet">
+<title>You found a Jon Swaii drop</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="drop.css?v=1">
+</head><body>
+<canvas id="embers" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div>
+<!--CLAIM-->
+<main id="claim">
+<div id="found">
+<header class="hero"><div>
+  <div class="no">board №</div>
+  <div class="num" id="bnum">···</div>
+  <h1>You found a<br>Jon Swaii drop.</h1>
+  <p class="hand">Nobody told you it was here. Now it's yours.</p>
+  <p class="mute small" id="btitle"></p>
+  <div class="stats" id="stats"></div>
+  <a class="cta" href="#take">Claim it</a>
+</div></header>
+<section class="claim" id="take"><div class="wrap"><div class="sheet">
+  <form id="form" novalidate>
+    <h2>Put your name on it.</h2>
+    <p class="hand">Every board keeps a record of who held it.</p>
+    <label for="fname">Your name</label><input type="text" id="fname" maxlength="40" autocomplete="name" required>
+    <label for="fig">Instagram</label><div class="at"><span>@</span><input type="text" id="fig" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+    <label class="check"><input type="checkbox" id="fpub"><span>Show my @ on this board's history so the next owner sees it came from me.</span></label>
+    <button class="cta" id="fgo" type="submit">It's mine</button>
+    <div class="msg" id="fmsg" role="status"></div>
+  </form>
+  <div id="done" class="done" hidden>
+    <div class="hand">you're owner</div><div class="big" id="ownern">#1</div>
+    <h2 id="donesub"></h2>
+    <p class="hand">Don't let it sit in a closet.</p>
+    <div class="row" style="justify-content:center"><a class="ghost" href="https://jonswaii.com">See the rest of the work</a><a class="ghost" href="https://instagram.com/jonswaii">@jonswaii</a></div>
+  </div>
+  <div class="row"><button class="ghost" id="pin" type="button">Pin exactly where you found it</button><span class="small" id="pinmsg">Optional. Your phone will ask first.</span></div>
+</div></div></section>
+<section class="chain"><div class="wrap">
+  <h2>Where this board's been</h2>
+  <ul class="links" id="links"></ul>
+</div></section>
+<footer class="keep"><div class="wrap">
+  <h3>What this page keeps</h3>
+  <p>Opening it logs the time and your rough city. The city comes from your internet connection, looked up by ipapi.co.</p>
+  <p>If you claim it: the name and @ you type. Your @ only shows on this page if you tick the box. Your name never does.</p>
+  <p>Your exact spot only if you press Pin and your phone says yes. No ads, no tracking you around the internet.</p>
+  <p>Want your claim gone? DM @jonswaii and it's deleted.</p>
+</div></footer>
+</div>
+<div class="lost" id="lost" hidden><div><h1>This drop isn't out yet.</h1><p class="hand">Or somebody typed the link wrong.</p><a class="ghost" href="https://jonswaii.com">jonswaii.com</a></div></div>
+</main>
+<!--/CLAIM-->
+<script src="../config.js"></script>
+<script src="drop.js?v=1"></script>
+</body></html>
