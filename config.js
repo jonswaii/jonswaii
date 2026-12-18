@@ -82,7 +82,7 @@ var SITE = {
           desc: "“Keep your mouth shut out there” warns the grandma who buried too many sons. Told you the flag they handed you was a gag, not a blanket. “Grandma taught me which words get you killed” swallows the boy with a poem still in him. Believe me, the third eye sees what the mouth can’t say.",
           original: "$1,200", prints: "from $20", print: "grandma-taught-me-which-words-get-you-killed-art-print" },
 
-    u7: { title: "Work Fucking Harder", img: "art/13.svg", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on plywood", size: "36\" × 48\"",
+    u7: { title: "Work Fucking Harder", img: "art/13.svg?v=art15", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on plywood", size: "36\" × 48\"",
           desc: "Pieces of my body traded for hopes and dreams. I can't sleep anymore if I'm being honest. Too much on my mind if I'm being honest. Truthfully no one cares. Work fucking harder.",
           original: "$1,500" }
   },
