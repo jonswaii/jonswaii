@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0e0c0a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400&family=Reenie+Beanie&family=Archivo+Black&display=swap" rel="stylesheet">
+<title>Art drops · Jon Swaii</title>
+<meta name="description" content="Free burnt plywood art hidden around Richmond by Jon Swaii. Find one, claim it, and watch where every board goes.">
+<meta property="og:title" content="Jon Swaii art drops"><meta property="og:description" content="Free art hidden around Richmond. Find one, it's yours.">
+<link rel="stylesheet" href="../drop/drop.css?v=2">
+</head><body>
+<canvas id="embers" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div>
+<!--MAP-->
+<main id="pubmap" class="log pub"><div class="wrap">
+  <header class="pubhead">
+    <div class="no">jon swaii · art drops</div>
+    <h1>Free art.<br>Hidden in Richmond.</h1>
+    <p class="hand">Find one and it's yours. Pass it on and it keeps moving.</p>
+  </header>
+  <div class="kpis" id="pkpis"></div>
+  <div class="mapbox"><svg id="pmap" role="img" aria-label="Map of where every board traveled from Richmond"></svg>
+    <div class="mapbar"><span id="ptxt"></span><button class="ghost" id="pplay" type="button">Watch them spread</button></div></div>
+  <p class="small mute ringnote">Rings are miles from downtown RVA. They get tighter the farther out.</p>
+  <h2 class="pubh2">The boards</h2>
+  <div class="boards" id="plist"></div>
+  <section class="card how">
+    <h2>How it works</h2>
+    <p>I hide a burnt plywood piece somewhere in Richmond with a tag tied on.</p>
+    <p>Find it, tap the tag with your phone or scan the code, and put your name on it.</p>
+    <p>Keep it or pass it on. Every new owner adds a stop to its trail on this map.</p>
+    <a class="cta" href="https://instagram.com/jonswaii" target="_blank" rel="noopener">Follow @jonswaii for the clues</a>
+  </section>
+</div>
+<footer class="keep"><div class="wrap">
+  <h3>What this map shows</h3>
+  <p>Only the city each tap came from, never where a board was hidden or who has it now.</p>
+  <p>An owner's @ shows only if they chose that when they claimed it. Names never show.</p>
+  <p><a href="https://jonswaii.com">jonswaii.com</a></p>
+</div></footer>
+</main>
+<!--/MAP-->
+<script src="../config.js"></script>
+<script src="../drop/drop.js?v=2"></script>
+</body></html>

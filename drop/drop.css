@@ -132,3 +132,22 @@ h1,h2,.num{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;letter-
 @media print{body *{visibility:hidden}.printing,.printing *{visibility:visible}.printing{position:absolute;left:0;top:0}.tag{box-shadow:none}}
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}#embers{display:none}}
+
+/* public drop map */
+.pub{position:relative;z-index:1}
+.pubhead{text-align:center;padding:48px 0 8px}
+.pubhead .no{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--dim)}
+.pubhead h1{font-size:clamp(2.2rem,9vw,4rem);line-height:1;margin-top:14px}
+.pubhead .hand{margin-top:12px}
+.pub .mapbar{justify-content:space-between}
+.ringnote{margin:8px 2px 0}
+.pubh2{font-size:1.5rem;margin-top:34px}
+.pubrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px}
+.pubbd .c{font-size:.95rem;color:var(--ash);font-weight:600;text-align:right}
+.pubbd .c.out{color:var(--ember)}
+.pub a{color:var(--ash)}
+.how p{margin:8px 0}
+.how .cta{margin-top:14px}
+.pub .keep{margin-top:40px}
+@media (max-width:560px){.pubrow{grid-template-columns:auto minmax(0,1fr)}.pubbd .c{grid-column:1/-1;text-align:left}.pub .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.metest{position:fixed;z-index:30;left:50%;bottom:14px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:var(--ash);color:#120a05;font-size:.85rem;font-weight:600}

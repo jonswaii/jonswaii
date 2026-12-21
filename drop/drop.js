@@ -8,6 +8,7 @@ const SITE_URL = 'https://jonswaii.com/drop/?b=';
 const RVA = [37.5407, -77.4360];
 const params = new URLSearchParams(location.search);
 const DEMO = window.DROP_DEMO === true || params.has('demo') || !(window.SITE && window.SITE.supabase && window.SITE.supabase.url);
+const mine = { get(){ try { return localStorage.getItem('swaii-me') === '1'; } catch(e){ return false; } }, set(){ try { localStorage.setItem('swaii-me', '1'); } catch(e){} } };
 const store = { get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} } };
 
 /* ---------- data: live (Supabase) or demo (sample boards, nothing saved) ---------- */
@@ -48,6 +49,9 @@ async function api(){
       claim: async (id, tap, name, ig, pub) => { const b = find(id); b.claims.push({at:new Date().toISOString(), name, ig:ig || null, public:pub, city:'Richmond'}); return b.claims.length; },
       check: async () => true,
       all: async () => boards,
+      pub: async () => boards.filter(b => new Date(b.dropped_at) <= new Date()).map(b => ({id:b.id, title:b.title, dropped_at:b.dropped_at,
+        taps:b.taps.map(t => ({at:t.at, city:t.city, lat:Math.round(t.lat*10)/10, lon:Math.round(t.lon*10)/10})),
+        owners:b.claims.map((c,i) => ({n:i+1, at:c.at, ig:c.public ? c.ig : null, city:c.city}))})),
       save: async (p, id, title, spot, at) => { const b = find(id); if (b) Object.assign(b, {title, spot, dropped_at:at}); else boards.push({id, title, spot, dropped_at:at, taps:[], claims:[]}); return true; }
     };
     return DB;
@@ -62,6 +66,7 @@ async function api(){
     claim: (id, tap, name, ig, pub) => rpc('drop_claim', {p_board:id, p_tap:tap, p_name:name, p_ig:ig, p_public:pub}),
     check: p => rpc('admin_check', {p_pass:p}),
     all: p => rpc('admin_drops', {p_pass:p}),
+    pub: () => rpc('drops_public', {}),
     save: (p, id, title, spot, at) => rpc('admin_drop_save', {p_pass:p, p_id:id, p_title:title, p_spot:spot, p_dropped_at:at})
   };
   return DB;
@@ -109,7 +114,9 @@ async function initClaim(){
   if (!v){ $('#lost').hidden = false; $('#found').hidden = true; return; }
   const key = 'drop-' + v.id;
   let tap = store.get(key + '-tap');
-  if (!tap){
+  const me = mine.get();
+  if (me){ const n = document.createElement('div'); n.className = 'metest'; n.textContent = "Your phone. Test tap, not logged."; document.body.appendChild(n); }
+  if (!tap && !me){
     const g = await roughGeo();
     try { tap = await db.tap(v.id, g); if (tap) store.set(key + '-tap', tap); v = await db.view(id) || v; } catch(e){}
   }
@@ -205,7 +212,7 @@ async function initLog(){
     $('#gmsg').textContent = 'Checking…';
     let ok = false; try { ok = await db.check(p); } catch(e){}
     if (!ok){ $('#gmsg').textContent = 'Wrong passcode.'; return; }
-    pass = p; store.set('swaii-admin', p); $('#gate').hidden = true; $('#app').hidden = false; load();
+    pass = p; store.set('swaii-admin', p); if (!db.demo) mine.set(); $('#gate').hidden = true; $('#app').hidden = false; load();
   };
   $('#go').addEventListener('click', unlock);
   $('#pass').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
@@ -292,7 +299,46 @@ async function initLog(){
   }
 }
 
+/* ---------- public drop map ---------- */
+async function initMap(){
+  const root = $('#pubmap'); if (!root) return;
+  const db = await api();
+  let boards = [];
+  try { boards = await db.pub() || []; } catch(e){ boards = []; }
+  const svg = $('#pmap');
+  const trail = b => { const out = []; (b.taps || []).forEach(t => { if (t.city && out[out.length - 1] !== t.city) out.push(t.city); }); return out; };
+  const draw = () => {
+    const owners = boards.reduce((a, b) => a + (b.owners || []).length, 0), found = boards.filter(b => (b.owners || []).length).length;
+    const far = boards.flatMap(b => b.taps || []).filter(t => t.lat != null).reduce((m, t) => Math.max(m, miles(RVA, [t.lat, t.lon])), 0);
+    $('#pkpis').innerHTML = [[boards.length, 'boards out'], [found, 'found'], [owners, 'owners so far'], [Math.round(far) + ' mi', 'farthest one got']]
+      .map(([n, l]) => `<div><b>${esc(n)}</b><span>${l}</span></div>`).join('');
+    drawMap(svg, boards);
+    $('#ptxt').textContent = boards.length ? 'Every dot is a tap. White dot is where it was first found.' : 'First drop is coming.';
+    $('#plist').innerHTML = boards.map(b => {
+      const os = b.owners || [], o = os[os.length - 1], tr = trail(b);
+      const who = o ? `Owner #${o.n}${o.ig ? ` · <a href="https://instagram.com/${encodeURIComponent(o.ig)}" target="_blank" rel="noopener">@${esc(o.ig)}</a>` : ' · keeping it quiet'}` : 'Still out there';
+      return `<div class="bd pubbd"><div class="pubrow"><span class="n">${esc(b.id)}</span>
+        <span class="t"><b>${esc(b.title || 'Untitled')}</b><span>Dropped ${esc(day(b.dropped_at))}${tr.length ? ' · ' + esc(tr.join(' → ')) : ''}</span></span>
+        <span class="c${o ? '' : ' out'}">${who}</span></div></div>`;
+    }).join('') || '<p class="mute">No boards out yet. Follow <a href="https://instagram.com/jonswaii" target="_blank" rel="noopener">@jonswaii</a> for the first clue.</p>';
+  };
+  draw();
+  $('#pplay').addEventListener('click', () => {
+    const all = boards.flatMap(b => (b.taps || []).filter(t => t.lat != null).map(t => new Date(t.at))).sort((a, z) => a - z);
+    if (!all.length) return;
+    const btn = $('#pplay'); btn.disabled = true; svg.scrollIntoView({behavior:'smooth', block:'center'});
+    let i = 0;
+    const step = () => {
+      drawMap(svg, boards, all[i]);
+      $('#ptxt').textContent = all[i].toLocaleDateString('en-US', {month:'long', day:'numeric'});
+      if (++i < all.length) setTimeout(step, 650); else setTimeout(() => { btn.disabled = false; draw(); }, 2200);
+    };
+    step();
+  });
+}
+
 embers();
 initClaim();
 initLog();
+initMap();
 }
