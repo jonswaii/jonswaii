@@ -84,7 +84,10 @@ var SITE = {
 
     u7: { title: "Work Fucking Harder", img: "art/13.svg?v=art15", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on plywood", size: "36\" × 48\"",
           desc: "Pieces of my body traded for hopes and dreams. I can't sleep anymore if I'm being honest. Too much on my mind if I'm being honest. Truthfully no one cares. Work fucking harder.",
-          original: "$1,500" }
+          original: "$1,500" },
+
+    u8: { title: "Untitled", img: "art/14.jpg?v=art16", voice: "", year: "2026", medium: "Oil pastel and fire on plywood",
+          desc: "", original: "on request" }
   },
 
   // Crush Depth vault: plays from the room through the mouth
