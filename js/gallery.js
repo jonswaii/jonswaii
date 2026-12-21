@@ -236,8 +236,8 @@ const LIGHTS={};
 function labelTex(title,a){const W=440*2,H=480*2,c=cnv(W,H),x=c.getContext('2d');x.fillStyle='#f6f4f0';x.fillRect(0,0,W,H);
   const L=64;let y=120;x.fillStyle='#1d1d1f';x.textBaseline='alphabetic';
   x.fillStyle='#111';x.font='700 60px Inter, sans-serif';x.fillText('Jon Swaii',L,y);y+=76;
-  x.font='italic 500 50px Inter, sans-serif';const t=title+(a.year?', ':'');x.fillText(t,L,y);
-  if(a.year){x.font='500 50px Inter, sans-serif';x.fillText(a.year,L+x.measureText(t).width+0,y);}y+=64;
+  // long titles wrap instead of running off the label
+  x.font='italic 500 50px Inter, sans-serif';y=wrap(x,title+(a.year?', '+a.year:''),L,y,W-L*2,62);
   x.fillStyle='#2a2a2c';x.font='500 40px Inter, sans-serif';
   y=wrap(x,a.medium||'',L,y,W-L*2,50);y=wrap(x,a.size||'',L,y,W-L*2,50);
   if(a.desc){y+=30;x.fillStyle='#d2d0cb';x.fillRect(L,y,90,4);y+=70;x.fillStyle='#1d1d1f';x.font='500 36px Inter, sans-serif';wrap(x,a.desc,L,y,W-L*2,49);}
@@ -890,7 +890,7 @@ function printCrate(key,pos,rotY,dark,scl=1){
   const sleeve=std({color:'#f6f3ee',roughness:.35});
   arts.forEach((a,i)=>{const t=loader.load(a.img);t.colorSpace=THREE.SRGBColorSpace;const fm=std({map:t,roughness:.6});
     const pr=new THREE.Mesh(new THREE.BoxGeometry(.4,.53,.006),[sleeve,sleeve,sleeve,sleeve,fm,sleeve]);
-    pr.position.set((i%2?.04:-.04),.3+(i===arts.length-1?.04:0),D/2-.07-i*.075);pr.rotation.x=-.28+i*.03;pr.castShadow=true;g.add(pr);});
+    pr.position.set((i%2?.04:-.04),.3+(i===arts.length-1?.04:0),D/2-.07-i*((D-.14)/Math.max(1,arts.length-1)));pr.rotation.x=-.28+i*.03;pr.castShadow=true;g.add(pr);});
   const sc=cnv(512,200),sx=sc.getContext('2d');sx.fillStyle='#f6f3ee';sx.fillRect(0,0,512,200);sx.fillStyle='#151311';sx.font='64px "Archivo Black"';sx.fillText('PRINTS',36,92);
   const lo=Math.min(...((SITE.shop||{}).sizes||[[0,0,0,20]]).map(z=>z[3]));sx.fillStyle='#c4321e';sx.font='40px "Permanent Marker"';sx.fillText('from $'+lo+' · tap',38,160);
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(.42,.164),std({map:tex(sc),roughness:.8}));sg.position.set(0,.2,D/2+.013);sg.rotation.z=-.03;g.add(sg);
