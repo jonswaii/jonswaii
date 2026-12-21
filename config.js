@@ -87,7 +87,7 @@ var SITE = {
           original: "$1,500" },
 
     u8: { title: "Untitled", img: "art/14.jpg?v=art16", voice: "", year: "2026", medium: "Oil pastel and fire on plywood",
-          desc: "", original: "on request" }
+          desc: "", original: "on request", prints: "$20 (8×10)", print: "untitled-art-print", printSizes: ["8×10"] }
   },
 
   // Crush Depth vault: plays from the room through the mouth

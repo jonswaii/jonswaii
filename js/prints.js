@@ -2,7 +2,7 @@
    Printed to order by Fourthwall and shipped straight to the buyer. */
 (function(){
 const S=window.SITE||{};const SHOP=S.shop||{base:'',sizes:[]};
-const KEYS=['u1','u3','u2','u4','u5','u6'];
+const KEYS=['u1','u3','u2','u4','u5','u6','u8'];
 const list=()=>KEYS.map(k=>Object.assign({key:k},(S.art||{})[k]||{})).filter(a=>a.print&&a.img);
 const ROOMS=[
   {id:'desk',name:'Over a desk',span:54,wall:'#ebe5da',floor:'#8a6a4c',cy:45},
@@ -48,6 +48,7 @@ function flow(){const strip=$('.ps-strip');const c=strip.scrollLeft+strip.client
 function showBin(){$('.ps-bin').hidden=false;$('.ps-wall').hidden=true;$('#ps-h').textContent='Prints';$('#ps-sub').textContent='Printed to order. Shipped to your door.';
   requestAnimationFrame(()=>{const s=$('.ps-strip');const p=cur&&s.querySelector(`[data-k="${cur}"]`);if(p)s.scrollLeft=p.offsetLeft-(s.clientWidth-p.offsetWidth)/2;flow();});}
 function showWall(k){cur=k;const a=(S.art||{})[k]||{};$('.ps-bin').hidden=true;$('.ps-wall').hidden=false;$('#ps-h').textContent=a.title||'Print';$('#ps-sub').textContent='See it on your wall.';
+  const ok=SHOP.sizes.map(s=>!a.printSizes||a.printSizes.includes(s[0]));$('.ps-sizes').querySelectorAll('button').forEach((b,i)=>b.hidden=!ok[i]);if(!ok[size])size=ok.indexOf(true);
   mark('.ps-rooms',ROOMS.indexOf(room));mark('.ps-sizes',size);mark('.ps-frame',framed?1:0);buy();
   const go=()=>draw();if(imgCache[k]&&imgCache[k].complete)go();else{const im=new Image();im.onload=go;im.src=a.img;imgCache[k]=im;go();}
   try{window.__track&&window.__track('print',k);}catch(e){}}

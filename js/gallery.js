@@ -886,7 +886,7 @@ function printCrate(key,pos,rotY,dark,scl=1){
   const W=.74,D=.46,H=.42;
   for(let i=0;i<3;i++){box(W,.1,.02,wdm,[0,.07+i*.14,D/2],g);box(W,.1,.02,wdm,[0,.07+i*.14,-D/2],g);box(.02,.1,D,wdm,[-W/2,.07+i*.14,0],g);box(.02,.1,D,wdm,[W/2,.07+i*.14,0],g);}
   box(W,.02,D,wdm,[0,.02,0],g);
-  const arts=['u6','u1','u3','u2','u4','u5'].map(k=>(SITE.art||{})[k]).filter(a=>a&&a.print);
+  const arts=['u6','u1','u3','u2','u4','u5','u8'].map(k=>(SITE.art||{})[k]).filter(a=>a&&a.print);
   const sleeve=std({color:'#f6f3ee',roughness:.35});
   arts.forEach((a,i)=>{const t=loader.load(a.img);t.colorSpace=THREE.SRGBColorSpace;const fm=std({map:t,roughness:.6});
     const pr=new THREE.Mesh(new THREE.BoxGeometry(.4,.53,.006),[sleeve,sleeve,sleeve,sleeve,fm,sleeve]);
