@@ -23,16 +23,18 @@ function demoData(){
       taps:[t('rva',20,1),t('rva',20),t('cary',14),t('dc',9),t('dc',8),t('bk',2)],
       claims:[{at:d(20),name:'Dre',ig:'dre.paints',public:true,city:'Richmond'},{at:d(9),name:'Nia',ig:'nia.k',public:false,city:'Washington'},{at:d(2),name:'Marcus',ig:'mvrcus_',public:true,city:'Brooklyn'}]},
     {id:'002', title:'Small teeth', spot:'Taped under the rail at the floodwall', dropped_at:d(16),
-      taps:[t('ch',15,1),t('ch',15),t('pete',6)], claims:[{at:d(15),name:'Kay',ig:null,public:false,city:'Richmond'}]},
+      taps:[t('ch',15,1),t('ch',15),t('pete',6)], claims:[{at:d(15),name:'Kay',ig:null,public:false,city:'Richmond',hunted:false}]},
     {id:'003', title:'The Whisper', spot:'Leaned on the mural wall off Broad', dropped_at:d(12),
       taps:[t('scott',11,1),t('cville',7),t('cville',7),t('nor',3)],
       claims:[{at:d(11),name:'Jaylen',ig:'jaylen.rva',public:true,city:'Richmond'},{at:d(7),name:'Sam',ig:'sam_draws',public:true,city:'Charlottesville'}]},
     {id:'004', title:'Burn study no. 4', spot:'Inside the free library box on Grace', dropped_at:d(5),
       taps:[t('cary',4,1),t('dur',1)], claims:[{at:d(4),name:'Toni',ig:'toni.wav',public:true,city:'Richmond'}]},
     {id:'005', title:'Lightning tree', spot:'Under the split oak in Byrd Park', dropped_at:d(3), taps:[], claims:[],
-      kind:'board', spot_lat:37.5402, spot_lon:-77.4747, hint:'It leans on something that got hit by lightning and lived. Look low.', hint_photo:null, hunt_r0:805, hunt_shrink:.2, hunt_rmin:75, hunt_seed:'demo-005'},
+      kind:'board', spot_lat:37.5402, spot_lon:-77.4747, hint:'It leans on something that got hit by lightning and lived. Look low.', hint_photo:null,
+      clues:[{day:0,type:'riddle',text:'Riddle goes here. You write it in the drop log.'},{day:2,type:'audio',text:'Sound riddle goes here: a beat snippet with the clue in one bar.',audio:'https://www.instagram.com/jonswaii/'},{day:4,type:'photo',text:'Close crop near the spot goes here.'},{day:6,type:'street',text:'Cross street goes here.'}], hunt_r0:805, hunt_shrink:.2, hunt_rmin:75, hunt_seed:'demo-005'},
     {id:'006', title:'Big face, little alley', spot:'Pasted in the alley behind the laundromat', dropped_at:d(1), taps:[], claims:[],
-      kind:'poster', spot_lat:37.5679, spot_lon:-77.4744, hint:'Six feet tall and staring at a dumpster. Bring a friend for the photo.', hint_photo:null, hunt_r0:805, hunt_shrink:.2, hunt_rmin:75, hunt_seed:'demo-006'},
+      kind:'poster', spot_lat:37.5679, spot_lon:-77.4744, hint:'Six feet tall and staring at a dumpster. Bring a friend for the photo.', hint_photo:null,
+      clues:[{day:0,type:'riddle',text:'Riddle goes here. You write it in the drop log.'},{day:2,type:'photo',text:'Close crop near the spot goes here.'}], hunt_r0:805, hunt_shrink:.2, hunt_rmin:75, hunt_seed:'demo-006'},
     {id:'007', title:'', spot:'Not hidden yet', dropped_at:d(-2), taps:[], claims:[]}
   ];
 }
@@ -44,22 +46,23 @@ async function api(){
     const find = id => boards.find(b => b.id === id);
     const view = b => b && ({id:b.id, title:b.title, dropped_at:b.dropped_at, taps:b.taps.length,
       cities:new Set(b.taps.map(t => t.city)).size,
-      owners:b.claims.map((c,i) => ({n:i+1, at:c.at, ig:c.public ? c.ig : null, city:c.city}))});
+      owners:b.claims.map((c,i) => ({n:i+1, at:c.at, ig:c.public ? c.ig : null, city:c.city, hunted:c.hunted ?? null}))});
     DB = {
       demo:true,
       view: async id => view(find(id)),
       tap: async (id, g) => { const b = find(id); if (!b) return null; b.taps.push({at:new Date().toISOString(), city:g.city, lat:g.lat, lon:g.lon, precise:false}); return 'demo-' + b.taps.length; },
       pin: async () => true,
-      claim: async (id, tap, name, ig, pub) => { const b = find(id); b.claims.push({at:new Date().toISOString(), name, ig:ig || null, public:pub, city:'Richmond'}); return b.claims.length; },
+      claim: async (id, tap, name, ig, pub, hunting) => { const b = find(id); b.claims.push({at:new Date().toISOString(), name, ig:ig || null, public:pub, city:'Richmond', hunted:hunting}); return b.claims.length; },
       check: async () => true,
       all: async () => boards.map(b => ({kind:'board', hunt_r0:805, hunt_shrink:.2, hunt_rmin:75, ...b, zone:huntZone(b)})),
+      clues: async (p, id, list) => { const b = find(id); if (!b) return false; b.clues = list; return true; },
       hunt: async (p, id, kind, lat, lon, hint, photo, r0, shrink, rmin) => { const b = find(id); if (!b) return false;
         if (b.spot_lat !== lat || b.spot_lon !== lon) b.hunt_seed = 'demo-' + id + '-' + Date.now();
         Object.assign(b, {kind, spot_lat:lat, spot_lon:lon, hint:hint || null, hint_photo:photo || null, hunt_r0:r0, hunt_shrink:shrink, hunt_rmin:rmin}); return true; },
       pub: async () => boards.filter(b => new Date(b.dropped_at) <= new Date()).map(b => ({id:b.id, title:b.title, kind:b.kind || 'board', dropped_at:b.dropped_at,
-        hunt: b.claims.length || !(b.hint || b.hint_photo || b.spot_lat != null) ? null : {hint:b.hint || null, photo:b.hint_photo || null, zone:huntZone(b)},
+        hunt: b.claims.length || !(b.hint || b.hint_photo || b.spot_lat != null || (b.clues || []).length) ? null : {hint:b.hint || null, photo:b.hint_photo || null, zone:huntZone(b), ...huntClues(b)},
         taps:b.taps.map(t => ({at:t.at, city:t.city, lat:Math.round(t.lat*10)/10, lon:Math.round(t.lon*10)/10})),
-        owners:b.claims.map((c,i) => ({n:i+1, at:c.at, ig:c.public ? c.ig : null, city:c.city}))})),
+        owners:b.claims.map((c,i) => ({n:i+1, at:c.at, ig:c.public ? c.ig : null, city:c.city, hunted:c.hunted ?? null}))})),
       save: async (p, id, title, spot, at) => { const b = find(id); if (b) Object.assign(b, {title, spot, dropped_at:at}); else boards.push({id, title, spot, dropped_at:at, taps:[], claims:[]}); return true; }
     };
     return DB;
@@ -71,11 +74,12 @@ async function api(){
     view: id => rpc('drop_view', {p_board:id}),
     tap: (id, g) => rpc('drop_tap', {p_board:id, p_city:g.city, p_region:g.region, p_country:g.country, p_lat:g.lat, p_lon:g.lon}),
     pin: (tap, lat, lon) => rpc('drop_pin', {p_tap:tap, p_lat:lat, p_lon:lon}),
-    claim: (id, tap, name, ig, pub) => rpc('drop_claim', {p_board:id, p_tap:tap, p_name:name, p_ig:ig, p_public:pub}),
+    claim: (id, tap, name, ig, pub, hunting) => rpc('drop_claim_v2', {p_board:id, p_tap:tap, p_name:name, p_ig:ig, p_public:pub, p_hunting:hunting}),
     check: p => rpc('admin_check', {p_pass:p}),
     all: p => rpc('admin_drops', {p_pass:p}),
     pub: () => rpc('drops_public', {}),
     save: (p, id, title, spot, at) => rpc('admin_drop_save', {p_pass:p, p_id:id, p_title:title, p_spot:spot, p_dropped_at:at}),
+    clues: (p, id, list) => rpc('admin_drop_clues', {p_pass:p, p_id:id, p_clues:list}),
     hunt: (p, id, kind, lat, lon, hint, photo, r0, shrink, rmin) => rpc('admin_drop_hunt', {p_pass:p, p_id:id, p_kind:kind, p_lat:lat, p_lon:lon, p_hint:hint, p_photo:photo, p_r0:r0, p_shrink:shrink, p_rmin:rmin})
   };
   return DB;
@@ -134,6 +138,9 @@ async function initClaim(){
     document.title = 'Drop ' + v.id + ' · Jon Swaii';
     $('#btitle').textContent = v.title ? '“' + v.title + '”' : '';
     const owners = v.owners || [];
+    const first = !owners.length && !store.get('drop-' + v.id + '-n');
+    if ($('#cold')){ $('#cold').hidden = !first; if (first){ $('#bh1').innerHTML = 'You cracked a<br>Cold Case.'; $('#bsub').textContent = 'Nobody had found this one yet. Now it’s yours.'; } }
+    if ($('#fhow')) $('#fhow').hidden = !!owners.length && !first;
     $('#stats').innerHTML = `<span>Dropped <b>${esc(day(v.dropped_at))}</b></span><span>Tapped <b>${v.taps}</b> ${v.taps === 1 ? 'time' : 'times'}</span><span><b>${owners.length}</b> ${owners.length === 1 ? 'owner' : 'owners'}${v.cities > 1 ? ` in <b>${v.cities}</b> cities` : ''}</span>`;
     $('#links').innerHTML = `<li class="found"><b>Dropped</b> <span class="mute">· ${esc(day(v.dropped_at))} · somewhere in Richmond</span></li>` +
       owners.map(o => `<li><b>Owner ${o.n}</b> · ${o.ig ? '@' + esc(o.ig) : '<span class="mute">kept it quiet</span>'} <span class="mute">${o.city ? '· ' + esc(o.city) : ''} · ${esc(day(o.at))}</span></li>`).join('') +
@@ -155,7 +162,8 @@ async function initClaim(){
     if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)){ m.textContent = "That @ doesn't look right."; m.className = 'msg err'; return; }
     const btn = $('#fgo'); btn.disabled = true; m.textContent = 'Burning your name in…';
     try {
-      const n = await db.claim(v.id, (tap && !String(tap).startsWith('demo')) ? tap : null, name, ig || null, $('#fpub').checked);
+      const hw = document.querySelector('input[name="fhow"]:checked'), hunting = hw ? hw.value === '1' : null;
+      const n = await db.claim(v.id, (tap && !String(tap).startsWith('demo')) ? tap : null, name, ig || null, $('#fpub').checked, hunting);
       store.set(key + '-n', n); v = await db.view(id) || v; paint(); showDone(n); m.textContent = '';
     } catch(err){ btn.disabled = false; m.textContent = "Didn't save. Try again in a sec."; m.className = 'msg err'; }
   });
@@ -235,6 +243,19 @@ function huntZone(b){
   return {lat:+(b.spot_lat + cy/111320).toFixed(5), lon:+(b.spot_lon + cx/(111320*Math.cos(b.spot_lat*Math.PI/180))).toFixed(5), r:Math.round(r), day:days,
     next_at: next < r && days < 120 ? new Date(new Date(b.dropped_at).getTime() + (days + 1)*864e5).toISOString() : null};
 }
+function huntClues(b){ const days = Math.max(0, Math.floor((Date.now() - new Date(b.dropped_at)) / 864e5)), cl = (b.clues || []).slice().sort((a, z) => a.day - z.day);
+  const open = cl.filter(c => c.day <= days), lock = cl.filter(c => c.day > days);
+  return {clues:open, locked:lock.map(c => ({day:c.day, type:c.type})), next_clue_at: lock.length ? new Date(new Date(b.dropped_at).getTime() + lock[0].day*864e5).toISOString() : null}; }
+const CLUE_TYPES = {riddle:'Riddle', photo:'Photo', audio:'Sound riddle', street:'Cross street'};
+function ladderHTML(h, dropped){
+  const open = h.clues || [], lock = Array.isArray(h.locked) ? h.locked : [];
+  if (!open.length && !lock.length) return '';
+  const li = c => { let x = `<li><b>Day ${esc(c.day)} · ${esc(CLUE_TYPES[c.type] || 'Clue')}</b>${esc(c.text || '')}`;
+    if (c.photo && /^data:image\/(jpeg|png|webp);base64,/.test(c.photo)) x += `<img alt="Photo clue" src="${esc(c.photo)}">`;
+    if (c.audio && /^https:\/\//.test(c.audio)) x += /\.(mp3|m4a|wav|ogg)(\?|$)/i.test(c.audio) ? `<audio controls preload="none" src="${esc(c.audio)}"></audio>` : `<a class="ghost" href="${esc(c.audio)}" target="_blank" rel="noopener">Hear the riddle</a>`;
+    return x + '</li>'; };
+  const lk = c => `<li class="lock"><b>Day ${esc(c.day)} · ${esc(CLUE_TYPES[c.type] || 'Clue')}</b>Locked. Opens ${esc(new Date(new Date(dropped).getTime() + c.day*864e5).toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'}))}.</li>`;
+  return `<ul class="ladder">${open.map(li).join('')}${lock.map(lk).join('')}</ul>`; }
 const mi = m => m / 1609.34;
 function zoneSize(m){ const d = mi(m*2); return d >= .2 ? (d < 1 ? d.toFixed(1).replace(/^0/, '') : d.toFixed(1).replace(/\.0$/, '')) + ' mi across' : Math.round(m*2*3.281/10)*10 + ' ft across'; }
 function nextShrink(t){ if (!t) return 'As small as it gets.';
@@ -313,7 +334,7 @@ async function initLog(){
   function huntForm(b){
     const z = b.zone, ph = photos[b.id] ? photos[b.id].data : b.hint_photo, found = b.claims.length > 0;
     const num = (v, f, d) => Math.round(v * f * Math.pow(10, d)) / Math.pow(10, d);
-    return `<form class="huntf" data-h="${esc(b.id)}"><h3>Hunt mode${found ? ' <span class="pill">found, the hunt is over</span>' : ''}</h3>
+    return `<form class="huntf" data-h="${esc(b.id)}"><h3>Cold Case file${found ? ' <span class="pill">closed: somebody found it</span>' : ''}</h3>
       <div class="grid2">
         <div><label>Type</label><select name="kind"><option value="board"${b.kind !== 'poster' ? ' selected' : ''}>Board</option><option value="poster"${b.kind === 'poster' ? ' selected' : ''}>Poster</option></select></div>
         <div><label>Exact spot (only you see this)</label><div class="spotrow"><input name="spot" placeholder="Paste from Google Maps: 37.5487, -77.4520" value="${b.spot_lat != null ? b.spot_lat + ', ' + b.spot_lon : ''}"><button type="button" class="ghost" data-here>I'm at the spot</button></div></div>
@@ -324,6 +345,13 @@ async function initLog(){
       <label>Hint (shows on the map)</label><textarea name="hint" maxlength="280" rows="2" placeholder="It leans on something that got hit by lightning and lived.">${esc(b.hint || '')}</textarea>
       <label>Hint photo (optional. Crop tight so it doesn't give the spot away)</label><input type="file" accept="image/*" data-photo>
       <div class="phedit"${ph ? '' : ' hidden'}><img alt="Hint photo" src="${ph && /^data:image\//.test(ph) ? esc(ph) : ''}"><div class="phctl"><label>Zoom in</label><input type="range" min="1" max="4" step=".05" value="${photos[b.id] ? photos[b.id].zoom : 1}" data-zoom${photos[b.id] ? '' : ' disabled'}><button type="button" class="ghost" data-nophoto>Remove photo</button></div></div>
+      <label>The clue ladder (up to 4. Each one opens on its day. Day 0 is drop day)</label>
+      <div class="clueed">${[0,1,2,3].map(i => { const c = (b.clues || [])[i] || {}, ty = c.type || ['riddle','photo','audio','street'][i], cp = photos[b.id + ':c' + i] ? photos[b.id + ':c' + i].data : c.photo;
+        return `<div class="cl" data-ci="${i}"><input name="cd${i}" type="number" inputmode="numeric" min="0" max="120" placeholder="Day" value="${c.day ?? [0,2,4,6][i]}" aria-label="Day clue ${i + 1} opens">
+          <select name="ct${i}" aria-label="Clue ${i + 1} type">${Object.entries(CLUE_TYPES).map(([k, n]) => `<option value="${k}"${k === ty ? ' selected' : ''}>${n}</option>`).join('')}</select>
+          <textarea name="cx${i}" rows="1" maxlength="280" placeholder="${['A riddle','What the photo shows (optional)','What to listen for','Two streets it sits between'][i]}">${esc(c.text || '')}</textarea>
+          <div class="wide"><input name="ca${i}" type="url" placeholder="Sound clip link: an mp3, or your IG post (optional)" value="${esc(c.audio || '')}"></div>
+          <div class="wide"><input type="file" accept="image/*" data-cphoto="${i}" aria-label="Photo for clue ${i + 1}">${cp && /^data:image\//.test(cp) ? `<img class="cthumb" alt="" src="${esc(cp)}"><button type="button" class="ghost" data-cnophoto="${i}">Remove photo</button>` : ''}</div></div>`; }).join('')}</div>
       ${z ? `<div class="tmap admin" data-zone="${esc(b.id)}"></div>` : ''}
       <p class="small mute">${z ? `Today the public sees a zone ${esc(zoneSize(z.r))}, day ${z.day} of the hunt. ${esc(nextShrink(z.next_at))} Red dot is your spot. Only you see it.` : 'Set the spot to start the search zone. The hint shows either way.'}</p>
       <button class="cta" type="submit">Save hunt</button><p class="msg"></p></form>`;
@@ -334,9 +362,14 @@ async function initLog(){
     const side = Math.min(im.naturalWidth, im.naturalHeight) / st.zoom, sx = (im.naturalWidth - side)/2, sy = (im.naturalHeight - side)/2;
     c.getContext('2d').drawImage(im, sx, sy, side, side, 0, 0, S, S);
     let q = .75, d = c.toDataURL('image/jpeg', q); while (d.length > 280000 && q > .3){ q -= .1; d = c.toDataURL('image/jpeg', q); }
-    st.data = d; const f = document.querySelector(`.huntf[data-h="${id}"] .phedit img`); if (f) f.src = d;
+    st.data = d; if (id.includes(':')) return; const f = document.querySelector(`.huntf[data-h="${id}"] .phedit img`); if (f) f.src = d;
   }
   $('#list').addEventListener('change', e => {
+    const cf = e.target.closest('[data-cphoto]');
+    if (cf){ const form = cf.closest('.huntf'), id = form.dataset.h, i = cf.dataset.cphoto, file = cf.files && cf.files[0]; if (!file) return;
+      const im = new Image(); im.onload = () => { const key = id + ':c' + i; photos[key] = {img:im, zoom:1, data:null}; cropPhoto(key);
+        let t = cf.parentElement.querySelector('.cthumb'); if (!t){ t = document.createElement('img'); t.className = 'cthumb'; t.alt = ''; cf.after(t); } t.src = photos[key].data; };
+      im.src = URL.createObjectURL(file); return; }
     const f = e.target.closest('[data-photo]'); if (!f) return; const form = f.closest('.huntf'), id = form.dataset.h, file = f.files && f.files[0]; if (!file) return;
     const im = new Image(); im.onload = () => { photos[id] = {img:im, zoom:1, data:null}; form.querySelector('.phedit').hidden = false; const z = form.querySelector('[data-zoom]'); z.disabled = false; z.value = 1; cropPhoto(id); };
     im.src = URL.createObjectURL(file);
@@ -352,7 +385,14 @@ async function initLog(){
     const r0 = Math.max(.1, Math.min(20, +g('r0') || 1)) * 1609.34 / 2, sh = Math.max(0, Math.min(90, +g('sh') || 0)) / 100, rmin = Math.max(150, +g('rmin') || 500) / 3.281 / 2;
     const photo = photos[id] ? photos[id].data : (b.hint_photo || null);
     m.textContent = 'Saving…';
-    try { const ok = await db.hunt(pass, id, form.elements.kind.value, lat, lon, g('hint'), photo, r0, sh, Math.min(rmin, r0)); if (!ok) throw 0; delete photos[id]; open = id; await load(); }
+    const clues = [];
+    for (let i = 0; i < 4; i++){ const old = (b.clues || [])[i] || {}, key = id + ':c' + i, txt = g('cx' + i), au = g('ca' + i), ph = photos[key] ? photos[key].data : (old.photo || null);
+      if (!txt && !au && !ph) continue;
+      if (au && !/^https:\/\//.test(au)){ m.textContent = 'Sound links have to start with https://'; return; }
+      clues.push({day:Math.max(0, Math.min(120, parseInt(g('cd' + i), 10) || 0)), type:form.elements['ct' + i].value, text:txt.slice(0, 280), audio:au || null, photo:ph}); }
+    try { const ok = await db.hunt(pass, id, form.elements.kind.value, lat, lon, g('hint'), photo, r0, sh, Math.min(rmin, r0)); if (!ok) throw 0;
+      const ok2 = await db.clues(pass, id, clues); if (!ok2) throw 0;
+      Object.keys(photos).forEach(k => { if (k === id || k.startsWith(id + ':')) delete photos[k]; }); open = id; await load(); }
     catch(er){ m.textContent = "Didn't save."; }
   });
   $('#list').addEventListener('click', async e => {
@@ -363,6 +403,9 @@ async function initLog(){
       navigator.geolocation.getCurrentPosition(p => { form.elements.spot.value = p.coords.latitude.toFixed(5) + ', ' + p.coords.longitude.toFixed(5); m.textContent = 'Got it, within about ' + Math.round(p.coords.accuracy*3.281) + ' ft. Hit save.'; },
         () => { m.textContent = "Couldn't get your location. Paste the pin from Google Maps instead."; }, {enableHighAccuracy:true, timeout:15000});
       return; }
+    const cnop = e.target.closest('[data-cnophoto]');
+    if (cnop){ const form = cnop.closest('.huntf'), id = form.dataset.h, i = cnop.dataset.cnophoto; photos[id + ':c' + i] = {img:null, zoom:1, data:null};
+      const t = cnop.parentElement.querySelector('.cthumb'); if (t) t.remove(); cnop.remove(); return; }
     if (nop){ const form = nop.closest('.huntf'), id = form.dataset.h, b = boards.find(x => x.id === id); photos[id] = {img:null, zoom:1, data:null}; b.hint_photo = null;
       form.querySelector('.phedit').hidden = true; form.querySelector('[data-photo]').value = ''; return; }
   });
@@ -450,6 +493,7 @@ async function initMap(){
       return `<article class="hunt" id="h-${esc(b.id)}"><div class="hhead"><span class="n">${esc(b.id)}</span>
         <span class="t"><b>${kind} ${esc(b.id)}${b.title ? ' · ' + esc(b.title) : ''}</b><span>Out since ${esc(day(b.dropped_at))}</span></span><span class="hlive">Still hidden</span></div>
         ${h.hint ? `<p class="hand hhint">“${esc(h.hint)}”</p>` : ''}
+        ${ladderHTML(h, b.dropped_at)}
         ${h.photo && /^data:image\/(jpeg|png|webp);base64,/.test(h.photo) ? `<img class="hphoto" src="${esc(h.photo)}" alt="Hint photo for ${kind.toLowerCase()} ${esc(b.id)}">` : ''}
         ${z ? `<div class="tmap" data-b="${esc(b.id)}"></div><div class="hbar"><span><b>Search zone: ${esc(zoneSize(z.r))}</b> · ${esc(nextShrink(z.next_at))}</span>
           <a class="ghost" href="${esc(mapsLink(z))}" target="_blank" rel="noopener">Open the zone in Maps</a></div>` : '<p class="small mute">Somewhere in Richmond. The search zone shows up soon.</p>'}

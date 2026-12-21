@@ -4,7 +4,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400&family=Reenie+Beanie&family=Archivo+Black&display=swap" rel="stylesheet">
 <title>You found a Jon Swaii drop</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="drop.css?v=3">
+<link rel="stylesheet" href="drop.css?v=4">
 </head><body>
 <canvas id="embers" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div>
 <!--CLAIM-->
@@ -13,8 +13,11 @@
 <header class="hero"><div>
   <div class="no">board №</div>
   <div class="num" id="bnum">···</div>
-  <h1>You found a<br>Jon Swaii drop.</h1>
-  <p class="hand">Nobody told you it was here. Now it's yours.</p>
+  <h1 id="bh1">You found a<br>Jon Swaii drop.</h1>
+  <p class="hand" id="bsub">Nobody told you it was here. Now it's yours.</p>
+  <div class="cold" id="cold" hidden><p class="stamp">CASE CRACKED</p>
+    <p>This was a Cold Case. Jon Swaii hides free art around Richmond and drops clues on <a href="https://instagram.com/jonswaii">@jonswaii</a> and in the case files at <a href="https://jonswaii.com/drops/">jonswaii.com/drops</a>.</p>
+    <p>Hunting or just walking by, you found it first. Claim it and the case closes with your name on it.</p></div>
   <p class="mute small" id="btitle"></p>
   <div class="stats" id="stats"></div>
   <a class="cta" href="#take">Claim it</a>
@@ -25,6 +28,9 @@
     <p class="hand">Every board keeps a record of who held it.</p>
     <label for="fname">Your name</label><input type="text" id="fname" maxlength="40" autocomplete="name" required>
     <label for="fig">Instagram</label><div class="at"><span>@</span><input type="text" id="fig" maxlength="31" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+    <fieldset class="how" id="fhow"><legend>How'd you find it?</legend>
+      <label class="check"><input type="radio" name="fhow" value="1"><span>I was hunting for it</span></label>
+      <label class="check"><input type="radio" name="fhow" value="0"><span>I just walked up on it</span></label></fieldset>
     <label class="check"><input type="checkbox" id="fpub"><span>Show my @ on this board's history so the next owner sees it came from me.</span></label>
     <button class="cta" id="fgo" type="submit">It's mine</button>
     <div class="msg" id="fmsg" role="status"></div>
@@ -53,5 +59,5 @@
 </main>
 <!--/CLAIM-->
 <script src="../config.js"></script>
-<script src="drop.js?v=3"></script>
+<script src="drop.js?v=4"></script>
 </body></html>

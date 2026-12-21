@@ -183,3 +183,22 @@ h1,h2,.num{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;letter-
 .phedit img{width:140px;height:140px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .phctl{flex:1;min-width:160px}.phctl .ghost{margin-top:8px}
 .huntf .cta{animation:none;margin-top:12px}
+
+/* Cold Case: first find + clue ladder */
+.cold{max-width:520px;margin:22px auto 0;text-align:left;border:1px dashed rgba(255,90,31,.6);border-radius:12px;padding:14px 16px;background:rgba(14,12,10,.6);font-size:.95rem}
+.cold p{margin:6px 0}.cold a{color:var(--ember)}
+.cold .stamp{display:inline-block;font:400 1.4rem "Archivo Black",sans-serif;color:var(--ember);border:3px solid var(--ember);padding:0 10px;transform:rotate(-4deg);margin:0 0 6px}
+.how{border:0;padding:0;margin:14px 0 0}.how legend{font-size:.8rem;font-weight:600;color:#4a3d31;padding:0;margin-bottom:2px}
+.how .check{margin-top:8px}.how input{accent-color:#1b1612}
+.ladder{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.ladder li{border-left:3px solid var(--ember);padding:2px 0 2px 10px;font-size:.92rem}
+.ladder li b{font:12px "IBM Plex Mono",monospace;color:var(--ember);display:block}
+.ladder li.lock{border-color:var(--line);color:var(--dim)}.ladder li.lock b{color:var(--dim)}
+.ladder img{display:block;width:min(100%,240px);aspect-ratio:1/1;object-fit:cover;border-radius:8px;margin-top:6px}
+.ladder audio{display:block;width:100%;margin-top:6px}
+.ladder .ghost{margin-top:6px}
+.clueed{display:grid;gap:8px;margin-top:6px}
+.clueed .cl{display:grid;grid-template-columns:70px 140px minmax(0,1fr);gap:8px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:8px}
+.clueed .cl .wide{grid-column:1/-1}
+@media(max-width:600px){.clueed .cl{grid-template-columns:70px minmax(0,1fr)}.clueed .cl textarea{grid-column:1/-1}}
+.clueed .cthumb{width:64px;height:64px;object-fit:cover;border-radius:6px;margin:6px 8px 0 0;vertical-align:middle}
