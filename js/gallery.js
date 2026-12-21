@@ -1538,7 +1538,7 @@ const LBD={items:null,ctx:null,tex:null,glow:null,tk:null,tkCtx:null,tkX:0,tkT:0
     const RIC=[37.5,-77.4,'Richmond'],P={dc:[38.9,-77,'Washington'],bk:[40.7,-73.9,'Brooklyn'],pe:[37.2,-77.4,'Petersburg'],cv:[38,-78.5,'Charlottesville'],nf:[36.9,-76.3,'Norfolk'],du:[36,-78.9,'Durham']};
     const tr=(...ks)=>ks.map((k,i)=>{const q=k==='r'?RIC:P[k];return T(q[0],q[1],q[2],20-i*4);});
     return [{id:'001',taps:tr('r','dc','bk'),owners:[{n:1,ig:'dre.paints'},{n:2},{n:3,ig:'mvrcus_'}]},{id:'002',taps:tr('r','pe'),owners:[{n:1}]},
-      {id:'003',taps:tr('r','cv','nf'),owners:[{n:1},{n:2,ig:'sam_draws'}]},{id:'004',taps:tr('r','du'),owners:[{n:1,ig:'toni.wav'}]},{id:'005',taps:[],owners:[]}];},
+      {id:'003',taps:tr('r','cv','nf'),owners:[{n:1},{n:2,ig:'sam_draws'}]},{id:'004',taps:tr('r','du'),owners:[{n:1,ig:'toni.wav'}]},{id:'005',taps:[],owners:[],hunt:{hint:'Look low.'}},{id:'006',kind:'poster',taps:[],owners:[],hunt:{hint:'Six feet tall.'}}];},
   async load(){if(window.DROP_DEMO){this.items=this.sample();return this.paint();}
     for(let i=0;i<24&&!NET.ready;i++)await new Promise(r=>setTimeout(r,500));
     let v=[];if(NET.ready){try{const r=await NET.sb.rpc('drops_public');if(!r.error&&Array.isArray(r.data))v=r.data;}catch(e){}}
@@ -1548,7 +1548,7 @@ const LBD={items:null,ctx:null,tex:null,glow:null,tk:null,tkCtx:null,tkX:0,tkT:0
   stats(){const it=this.items||[],boards=it.filter(b=>b.kind!=='poster'),posters=it.filter(b=>b.kind==='poster');
     const found=it.filter(b=>(b.owners||[]).length).length,owners=it.reduce((a,b)=>a+(b.owners||[]).length,0);
     const far=it.flatMap(b=>b.taps||[]).filter(t=>t.lat!=null).reduce((m,t)=>Math.max(m,this.miles(this.RVA,[t.lat,t.lon])),0);
-    return {boards:boards.length,posters:posters.length,found,owners,far:Math.round(far)};},
+    return {boards:boards.length,posters:posters.length,found,owners,hidden:it.filter(b=>b.hunt).length,far:Math.round(far)};},
   paint(){const x=this.ctx;if(!x)return;const W=1400,H=980,r=mulberry(77);
     // charred plywood
     x.fillStyle='#16100b';x.fillRect(0,0,W,H);
@@ -1560,7 +1560,7 @@ const LBD={items:null,ctx:null,tex:null,glow:null,tk:null,tkCtx:null,tkX:0,tkT:0
     x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=A;x.font='96px "Archivo Black",Inter,sans-serif';x.fillText('ART',64,150);x.fillText('DROPS',64,246);
     x.fillStyle='#ff9a6a';x.font='64px "Reenie Beanie",cursive';x.fillText('where the boards went',66,318);
     const row=(n,l,y)=>{x.fillStyle=E;x.shadowColor=E;x.shadowBlur=24;x.font='104px "Archivo Black",Inter,sans-serif';x.fillText(String(n),64,y);x.shadowBlur=0;x.fillStyle=A;x.font='28px "IBM Plex Mono",monospace';x.fillText(l,70,y+40);};
-    row(st.boards,st.posters?`boards out · ${st.posters} posters up`:'boards out',476);row(st.found,'found',636);row(st.far+' mi','farthest one got',796);
+    row(st.boards,st.posters?`boards out · ${st.posters} posters up`:'boards out',476);row(st.found,st.hidden?`found · ${st.hidden} still hidden`:'found',636);row(st.far+' mi','farthest one got',796);
     x.fillStyle=A;x.font='26px "IBM Plex Mono",monospace';x.fillText('FIND ONE. IT’S YOURS.',66,904);x.fillStyle='#b9b2a4';x.fillText('TAP FOR THE FULL MAP →',66,940);
     // ring map
     const C=[1000,500],R0=420,MAX=600,rad=d=>R0*Math.log1p(d)/Math.log1p(MAX);
@@ -1579,7 +1579,7 @@ const LBD={items:null,ctx:null,tex:null,glow:null,tk:null,tkCtx:null,tkX:0,tkT:0
     x.shadowBlur=0;x.fillStyle='rgba(236,230,218,.6)';x.font='22px "IBM Plex Mono",monospace';cities.forEach((p,n)=>x.fillText(n,p[0]+16,p[1]+30));
     if(!(this.items||[]).length){x.textAlign='center';x.fillStyle='#ff9a6a';x.font='72px "Reenie Beanie",cursive';x.fillText(this.items?'first drop soon':'…',C[0],C[1]+R0*.6);x.textAlign='left';}
     if(this.tex)this.tex.needsUpdate=true;
-    const n=st.boards;this.tkMsg=['ART DROPS ARE OUT',n?`${n} HIDDEN AROUND RICHMOND`:'FIRST ONE HITS RICHMOND SOON',st.found?`${st.found} FOUND`:'NOBODY HAS FOUND ONE YET',st.far>8?`FARTHEST ONE MADE IT ${st.far} MILES`:'',
+    const n=st.boards;this.tkMsg=['ART DROPS ARE OUT',n?`${n} HIDDEN AROUND RICHMOND`:'FIRST ONE HITS RICHMOND SOON',st.found?`${st.found} FOUND`:'NOBODY HAS FOUND ONE YET',st.hidden?`${st.hidden} STILL HIDDEN · HINTS ON THE MAP`:'',st.far>8?`FARTHEST ONE MADE IT ${st.far} MILES`:'',
       ...((SITE.lobbyTicker&&SITE.lobbyTicker.length)?SITE.lobbyTicker:['FLOOR 2 · THE GALLERY','FLOOR 5 · REMARKABLE NOBODY IS OPEN','PH · AUCTION ROOM'])].filter(Boolean).join('   ·   ')+'   ·   ';
     this.panel();},
   panel(){const el=$('#lbdst');if(!el)return;if(!this.items){el.textContent='';return;}const s=this.stats();

@@ -5,7 +5,7 @@
 <title>Art drops · Jon Swaii</title>
 <meta name="description" content="Free burnt plywood art hidden around Richmond by Jon Swaii. Find one, claim it, and watch where every board goes.">
 <meta property="og:title" content="Jon Swaii art drops"><meta property="og:description" content="Free art hidden around Richmond. Find one, it's yours.">
-<link rel="stylesheet" href="../drop/drop.css?v=2">
+<link rel="stylesheet" href="../drop/drop.css?v=3">
 </head><body>
 <canvas id="embers" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div>
 <!--MAP-->
@@ -16,6 +16,10 @@
     <p class="hand">Find one and it's yours. Pass it on and it keeps moving.</p>
   </header>
   <div class="kpis" id="pkpis"></div>
+  <section id="hunts" hidden><h2 class="pubh2">Still out there</h2>
+    <p class="small mute">Each one has a hint and a search zone. The zone gets smaller every day until somebody finds it. The spot is somewhere inside the circle, not in the middle.</p>
+    <div class="hunts" id="hlist"></div></section>
+  <h2 class="pubh2">Where the found ones went</h2>
   <div class="mapbox"><svg id="pmap" role="img" aria-label="Map of where every board traveled from Richmond"></svg>
     <div class="mapbar"><span id="ptxt"></span><button class="ghost" id="pplay" type="button">Watch them spread</button></div></div>
   <p class="small mute ringnote">Rings are miles from downtown RVA. They get tighter the farther out.</p>
@@ -23,7 +27,8 @@
   <div class="boards" id="plist"></div>
   <section class="card how">
     <h2>How it works</h2>
-    <p>I hide a burnt plywood piece somewhere in Richmond with a tag tied on.</p>
+    <p>I hide a burnt plywood piece somewhere in Richmond with a tag tied on. Sometimes it's a giant poster instead.</p>
+    <p>Until somebody finds it, it shows up here with a hint and a search zone that shrinks every day.</p>
     <p>Find it, tap the tag with your phone or scan the code, and put your name on it.</p>
     <p>Keep it or pass it on. Every new owner adds a stop to its trail on this map.</p>
     <a class="cta" href="https://instagram.com/jonswaii" target="_blank" rel="noopener">Follow @jonswaii for the clues</a>
@@ -31,12 +36,12 @@
 </div>
 <footer class="keep"><div class="wrap">
   <h3>What this map shows</h3>
-  <p>Only the city each tap came from, never where a board was hidden or who has it now.</p>
+  <p>Only the city each tap came from, never exactly where a board was hidden or who has it now. A hidden board shows a search zone, never its spot.</p>
   <p>An owner's @ shows only if they chose that when they claimed it. Names never show.</p>
   <p><a href="https://jonswaii.com">jonswaii.com</a></p>
 </div></footer>
 </main>
 <!--/MAP-->
 <script src="../config.js"></script>
-<script src="../drop/drop.js?v=2"></script>
+<script src="../drop/drop.js?v=3"></script>
 </body></html>
