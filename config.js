@@ -86,8 +86,8 @@ var SITE = {
           desc: "Pieces of my body traded for hopes and dreams. I can't sleep anymore if I'm being honest. Too much on my mind if I'm being honest. Truthfully no one cares. Work fucking harder.",
           original: "$1,500" },
 
-    u8: { title: "Untitled", img: "art/14.jpg?v=art16", voice: "", year: "2026", medium: "Oil pastel and fire on plywood",
-          desc: "", original: "on request", prints: "$20 (8×10)", print: "untitled-art-print", printSizes: ["8×10"] }
+    u8: { title: "One Eyed Joe and the Burnt Cork", img: "art/14.jpg?v=art16", voice: "", year: "2026", medium: "Oil pastel and fire on plywood",
+          desc: "", original: "on request", prints: "$20 (8×10)", print: "one-eyed-joe-and-the-burnt-cork-art-print", printSizes: ["8×10"] }
   },
 
   // Crush Depth vault: plays from the room through the mouth
