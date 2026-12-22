@@ -139,11 +139,13 @@ function canvasBack(){const w=512,h=680,c=cnv(w,h),x=c.getContext('2d');x.fillSt
 /* ---------------------------------------------------------- scene */
 const canvas=$('#gl');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+// Keep dense phone displays from rendering more pixels than necessary.
+const renderPixelRatio=()=>Math.min(window.devicePixelRatio||1,(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<700)?1.5:1.75);
+renderer.setPixelRatio(renderPixelRatio());
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#e9e6e0');
-const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.35;
+const pmrem=new THREE.PMREMGenerator(renderer);const roomEnvironment=new RoomEnvironment();scene.environment=pmrem.fromScene(roomEnvironment,.04).texture;scene.environmentIntensity=.35;pmrem.dispose();roomEnvironment.dispose?.();
 const camera=new THREE.PerspectiveCamera(60,1,.05,60);
 const pickables=[];
 
@@ -973,7 +975,7 @@ function focusPose(it){
 function tweenTo(pose,ms=1300,queue=[]){const p0=camPos.clone(),l0=camLook.clone(),t0=performance.now();anim={p0,l0,p1:pose.pos.clone(),l1:pose.look.clone(),t0,ms,queue};}
 function tweenPath(poses,ms){tweenTo(poses[0],ms,poses.slice(1));}
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<700?74:58;camera.updateProjectionMatrix();
+function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;const ratio=renderPixelRatio();if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<700?74:58;camera.updateProjectionMatrix();
   if(!anim){const p=cur?focusPose(ITEMS[cur]):{pos:OV.pos,look:overviewLook()};camPos.copy(p.pos);camLook.copy(p.look);}}
 
 /* ---------------------------------------------------------- ui */
@@ -1066,7 +1068,8 @@ $('#pmin').onclick=()=>setSheet(!sheetMin);
   addEventListener('pointerup',e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;if(dy>30)setSheet(true);else if(dy<-30)setSheet(false);else if(Math.abs(dy)<6&&sheetMin)setSheet(false);});}
 $('#proom').onclick=back;$('#pprev').onclick=()=>step(-1);$('#pnext').onclick=()=>step(1);
 $('#tostreet').onclick=()=>{back();ui.scene.classList.remove('in');$('#elbtn').hidden=true;};
-addEventListener('keydown',e=>{if(!ui.scene.classList.contains('in')||document.querySelector('dialog[open]'))return;
+addEventListener('keydown',e=>{if(!ui.scene.classList.contains('in')||document.querySelector('dialog[open]')||ELV.open_)return;
+  if(e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable=true]'))return;
   if(e.key==='Escape'&&cur)back();else if(e.key==='ArrowRight')cur?step(1):show(ORDER[0]);else if(e.key==='ArrowLeft')cur?step(-1):show(ORDER.at(-1));});
 
 // look around + pick
@@ -2375,7 +2378,8 @@ async function boot(){
 }
 let last=0;
 function loop(t){
-  if(!ui.scene.classList.contains('in')){if(loop.once)return;loop.once=true;}
+  if(document.hidden){last=t;return;}
+  if(!ui.scene.classList.contains('in')){if(loop.once){last=t;return;}loop.once=true;}else loop.once=false;
   if(anim){const k=Math.min(1,(t-anim.t0)/anim.ms),e=ease(k);camPos.lerpVectors(anim.p0,anim.p1,e);camLook.lerpVectors(anim.l0,anim.l1,e);if(k>=1){const q=anim.queue||[];anim=null;if(q.length)tweenTo(q[0],1100,q.slice(1));}}
   camera.position.copy(camPos);camera.lookAt(camLook);
   const playing=!au.paused;
