@@ -158,14 +158,15 @@ function seg(texture,L,H,u0,u1,v0,v1){const g=new THREE.PlaneGeometry(u1-u0,v1-v
   const m=new THREE.Mesh(g,std({map:texture,roughness:.93}));m.receiveShadow=true;return m;}
 
 const ROOM={x0:-6,x1:6,z0:-10,z1:4,h:5};
-function cleanWall(wu){const w=wu*90,h=5*90,c=cnv(w,h),x=c.getContext('2d');x.fillStyle='#f6f5f2';x.fillRect(0,0,w,h);
-  for(let i=0;i<w*h/1400;i++){const v=R(236,252)|0;x.fillStyle=`rgba(${v},${v},${v-2},${R(.05,.18)})`;x.fillRect(R(0,w),R(0,h),R(1,2),R(1,2));}
+function cleanWall(wu){const w=wu*105,h=5*105,c=cnv(w,h),x=c.getContext('2d'),r=mulberry(wu*93);
+  const paint=x.createLinearGradient(0,0,0,h);paint.addColorStop(0,'#e8e4dd');paint.addColorStop(.17,'#f2eee7');paint.addColorStop(.78,'#f1ede6');paint.addColorStop(1,'#d9d4cc');x.fillStyle=paint;x.fillRect(0,0,w,h);
+  for(let i=0;i<20;i++){const a=r()*w,b=r()*h,sz=60+r()*160,g=x.createRadialGradient(a,b,0,a,b,sz);g.addColorStop(0,'rgba(133,117,98,.055)');g.addColorStop(1,'rgba(133,117,98,0)');x.fillStyle=g;x.fillRect(a-sz,b-sz,sz*2,sz*2);}
+  for(let i=0;i<w*h/90;i++){x.fillStyle='rgba('+(r()<.5?'57,51,43':'255,255,255')+','+(.015+r()*.04)+')';x.fillRect(r()*w,r()*h,1+r(),1+r());}
   return tex(c);}
-function cleanFloor(){const w=2048,h=2048,c=cnv(w,h),x=c.getContext('2d');x.fillStyle='#cfccc6';x.fillRect(0,0,w,h);
-  for(let i=0;i<30;i++){const px=R(0,w),py=R(0,h),r=R(120,420);const gr=x.createRadialGradient(px,py,0,px,py,r);const v=R(-1,1)>0?255:90;
-    gr.addColorStop(0,`rgba(${v},${v},${v},${R(.02,.045)})`);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(px-r,py-r,2*r,2*r);}
-  for(let i=0;i<4000;i++){const v=R(170,215)|0;x.fillStyle=`rgba(${v},${v},${v-4},${R(.08,.22)})`;x.fillRect(R(0,w),R(0,h),R(1,2),R(1,2));}
-  x.strokeStyle='rgba(90,85,80,.16)';x.lineWidth=2;for(let i=1;i<4;i++){x.beginPath();x.moveTo(i*w/4,0);x.lineTo(i*w/4,h);x.stroke();x.beginPath();x.moveTo(0,i*h/4);x.lineTo(w,i*h/4);x.stroke();}
+function cleanFloor(){const w=1536,h=1536,c=cnv(w,h),x=c.getContext('2d'),r=mulberry(9552);x.fillStyle='#b8b4ad';x.fillRect(0,0,w,h);
+  for(let i=0;i<65;i++){const a=r()*w,b=r()*h,sz=48+r()*340,g=x.createRadialGradient(a,b,0,a,b,sz),v=r()>.53?'255,250,241':'84,78,70';g.addColorStop(0,'rgba('+v+','+(.018+r()*.06)+')');g.addColorStop(1,'rgba('+v+',0)');x.fillStyle=g;x.fillRect(a-sz,b-sz,2*sz,2*sz);}
+  for(let i=0;i<15000;i++){x.fillStyle='rgba('+(r()>.55?'255,250,235':'58,52,46')+','+(.03+r()*.075)+')';x.fillRect(r()*w,r()*h,1+r()*1.7,1+r()*1.7);}
+  for(let i=1;i<4;i++){const p=i*w/4;x.fillStyle='rgba(60,54,47,.15)';x.fillRect(p,0,1.4,h);x.fillRect(0,p,w,1.4);x.fillStyle='rgba(255,255,255,.15)';x.fillRect(p+1.4,0,.8,h);x.fillRect(0,p+1.4,w,.8);}
   return tex(c,{rep:true});}
 function buildRoom(){
   const tb=cleanWall(12),tl=cleanWall(14),tr=cleanWall(14),tf=cleanWall(12);
@@ -178,8 +179,8 @@ function buildRoom(){
   const rw=(u0,u1,v0,v1)=>{const s=seg(tr,14,5,u0,u1,v0,v1);s.position.set(ROOM.x1,(v0+v1)/2,ROOM.z0+(u0+u1)/2);s.rotation.y=-Math.PI/2;scene.add(s);};
   rw(0,14,0,5);
   // floor + paint decals
-  const ft=cleanFloor();ft.repeat.set(3,3.5);
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(12,14),std({map:ft,roughness:.32,metalness:0}));floor.rotation.x=-Math.PI/2;floor.position.set(0,0,-3);floor.receiveShadow=true;scene.add(floor);
+  const ft=cleanFloor();ft.repeat.set(2,2);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(12,14),std({map:ft,roughness:.62,metalness:0}));floor.rotation.x=-Math.PI/2;floor.position.set(0,0,-3);floor.receiveShadow=true;scene.add(floor);
   // ceiling, beams, skylights
   const ceil=new THREE.Mesh(new THREE.PlaneGeometry(12,14),std({color:'#eeebe6',roughness:.95}));ceil.rotation.x=Math.PI/2;ceil.position.set(0,5,-3);scene.add(ceil);
   const beam=std({color:'#dedad3',roughness:.9});
@@ -191,6 +192,63 @@ function buildRoom(){
   box(12,.12,.03,sk,[0,.06,ROOM.z0+.015]);box(.03,.12,14,sk,[ROOM.x0+.015,.06,-3]);
   box(.03,.12,14,sk,[ROOM.x1-.015,.06,-3]);
 }
+
+/* Architectural finish: instanced trim adds depth without a mesh per fixture.
+   Keep original art, interactive objects, layouts and pick targets untouched. */
+const FINISHED=new Set();
+function finishBatch(group,mat,parts){
+  if(!parts.length)return;
+  const m=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat,parts.length),o=new THREE.Object3D();
+  parts.forEach(([x,y,z,w,h,d],i)=>{o.position.set(x,y,z);o.scale.set(w,h,d);o.updateMatrix();m.setMatrixAt(i,o.matrix);});
+  m.instanceMatrix.needsUpdate=true;m.receiveShadow=true;m.computeBoundingSphere();group.add(m);
+}
+function finishRoom(name){
+  if(FINISHED.has(name))return;FINISHED.add(name);
+  const g=new THREE.Group();g.name='interior-finish-'+name;
+  const dark=std({color:'#211e1b',roughness:.68,metalness:.24}),brass=std({color:'#96794d',roughness:.38,metalness:.72}),cream=std({color:'#d6cec0',roughness:.88}),felt=std({color:'#352b27',roughness:1});
+  const white=new THREE.MeshBasicMaterial({color:'#fff1d6'}),amber=new THREE.MeshBasicMaterial({color:'#d6a75d'});
+  const A=[],B=[],C=[],D=[],E=[],F=[];
+  const edge=(arr,w,d,y,h,dep)=>arr.push([0,y,-d/2+.04,w,h,dep],[0,y,d/2-.04,w,h,dep],[-w/2+.04,y,0,dep,h,d],[w/2-.04,y,0,dep,h,d]);
+  const frame=(arr,w,h,y,z,t=.035)=>arr.push([-w/2,y,z,t,h,t],[w/2,y,z,t,h,t],[0,y+h/2,z,w,t,t],[0,y-h/2,z,w,t,t]);
+  const trim=(w,d,h)=>edge(A,w,d,h-.15,.10,.14);
+  switch(name){
+    case 'gal':
+      g.position.set(0,0,-3);g.userData.zone='gal';trim(11.82,13.8,4.78);
+      for(const x of [-4.55,4.55]){A.push([x,4.55,0,.075,.09,11.5]);for(const z of [-4.2,-.8,2.6,5]){A.push([x,4.42,z,.17,.22,.21]);E.push([x,4.30,z,.10,.018,.13]);}}
+      edge(C,11.9,13.9,.073,.12,.045);edge(A,11.92,13.92,.147,.018,.035);break;
+    case 'studio': {
+      const w=LR.x1-LR.x0,d=LR.z1-LR.z0,h=LR.h;g.position.set(LR.x0+w/2,0,LRC);g.userData.zone='gal';trim(w-.08,d-.08,h);
+      // Felt acoustic clouds and warm ceiling strip lighting.
+      for(const x of [-1.55,1.55])for(const z of [-1.75,0,1.75]){A.push([x,h-.10,z,1.48,.10,1.32]);D.push([x,h-.18,z,1.38,.09,1.22]);}
+      for(const x of [-2.68,2.68]){A.push([x,h-.17,0,.09,.08,d-.65]);F.push([x,h-.22,0,.04,.018,d-.7]);}break;
+    }
+    case 'lobby':
+      g.position.set(LB.x,0,LB.z);g.userData.zone='lb';edge(C,LB.w-.08,LB.d-.08,LB.h-.14,.10,.16);edge(A,LB.w-.05,LB.d-.05,.084,.13,.035);
+      frame(B,2.20,2.74,1.37,-LB.d/2+.17,.035);
+      for(const x of [-LB.w/2+.035,LB.w/2-.035])B.push([x,1.16,0,.025,.025,LB.d-.12]);break;
+    case 'theater':
+      g.position.set(TH.x,0,TH.z);g.userData.zone='th';
+      frame(B,7.7,4.56,3,-TH.d/2+.195,.045);
+      for(const x of [-4.75,4.75])for(let j=0;j<7;j++){const z=-4.9+j*1.5;A.push([x,.045,z,.15,.08,.34]);F.push([x,.09,z,.085,.012,.24]);}
+      for(const x of [-TH.w/2+.1,TH.w/2-.1])A.push([x,1.1,0,.07,.11,TH.d-.5]);break;
+    case 'auction':
+      g.position.set(AU.x,0,AU.z);g.userData.zone='au';frame(B,3.48,3.7,1.95,-AU.d/2+.125,.045);trim(AU.w-.2,AU.d-.2,AU.h);
+      for(const x of [-AU.w/2+.11,AU.w/2-.11]){B.push([x,1.05,0,.035,.03,AU.d-.3]);A.push([x,.12,0,.06,.18,AU.d-.3]);}
+      for(const x of [-3.75,3.75]){A.push([x,AU.h-.12,0,.14,.10,AU.d-1.2]);F.push([x,AU.h-.18,0,.045,.015,AU.d-1.4]);}break;
+    case 'store':
+      g.position.set(RN.x,0,RN.z);g.userData.zone='rn';trim(RN.w-.15,RN.d-.2,RN.h);
+      for(const x of [-4.15,4.15]){A.push([x,RN.h-.16,0,.13,.12,RN.d-1.1]);E.push([x,RN.h-.23,0,.052,.018,RN.d-1.35]);}break;
+    case 'apartment':
+      g.position.set(AP.x,0,AP.z);g.userData.zone='ap';edge(C,AP.w-.07,AP.d-.07,.068,.12,.045);edge(C,AP.w-.09,AP.d-.09,AP.h-.085,.095,.08);A.push([-1.2,AP.h-.018,-AP.d/2+1.1,.105,.035,.105]);break;
+    case 'cold':
+      g.position.set(CF.x,0,CF.z);g.userData.zone='cf';trim(CF.w-.12,CF.d-.12,CF.h);edge(A,CF.w-.09,CF.d-.09,.085,.15,.055);frame(B,4.92,2.46,1.85,-CF.d/2+.115,.03);
+      for(const x of [-2.6,2.6])A.push([x,CF.h-.16,0,.18,.16,CF.d-.38]);break;
+    default:return;
+  }
+  finishBatch(g,dark,A);finishBatch(g,brass,B);finishBatch(g,cream,C);finishBatch(g,felt,D);finishBatch(g,white,E);finishBatch(g,amber,F);
+  scene.add(g);
+}
+function finishSafely(name){try{finishRoom(name);}catch(e){console.warn('Interior finish',name,e);}}
 
 /* ------------------------------------------------ paintings & objects */
 const ITEMS={};const NOPICK={};
@@ -882,6 +940,8 @@ function studio(g){
 }
 
 /* ---------------------------------------------------- print crates: one in every room, all open the print shop */
+const PRINT_TEXTURES=new Map();
+function printTexture(src){if(!PRINT_TEXTURES.has(src)){const t=loader.load(src);t.colorSpace=THREE.SRGBColorSpace;PRINT_TEXTURES.set(src,t);}return PRINT_TEXTURES.get(src);}
 function printCrate(key,pos,rotY,dark,scl=1){
   const g=new THREE.Group();g.position.set(...pos);g.rotation.y=rotY;g.scale.setScalar(scl);scene.add(g);g.updateMatrixWorld(true);
   const wdm=std({map:wood(),roughness:.6,color:dark?'#8a6f55':'#ffffff'});
@@ -890,7 +950,7 @@ function printCrate(key,pos,rotY,dark,scl=1){
   box(W,.02,D,wdm,[0,.02,0],g);
   const arts=['u6','u1','u3','u2','u4','u5','u8'].map(k=>(SITE.art||{})[k]).filter(a=>a&&a.print);
   const sleeve=std({color:'#f6f3ee',roughness:.35});
-  arts.forEach((a,i)=>{const t=loader.load(a.img);t.colorSpace=THREE.SRGBColorSpace;const fm=std({map:t,roughness:.6});
+  arts.forEach((a,i)=>{const t=printTexture(a.img);const fm=std({map:t,roughness:.6});
     const pr=new THREE.Mesh(new THREE.BoxGeometry(.4,.53,.006),[sleeve,sleeve,sleeve,sleeve,fm,sleeve]);
     pr.position.set((i%2?.04:-.04),.3+(i===arts.length-1?.04:0),D/2-.07-i*((D-.14)/Math.max(1,arts.length-1)));pr.rotation.x=-.28+i*.03;pr.castShadow=true;g.add(pr);});
   const sc=cnv(512,200),sx=sc.getContext('2d');sx.fillStyle='#f6f3ee';sx.fillRect(0,0,512,200);sx.fillStyle='#151311';sx.font='64px "Archivo Black"';sx.fillText('PRINTS',36,92);
@@ -1005,26 +1065,26 @@ function route(was,target){ // walk through the door when crossing rooms
 // the far rooms only get built the first time someone walks in
 const BUILT={au:false,th:false,lb:false,ap:false,rn:false,cf:false};
 function ensureRoom(k){
-  if(INAU(k)&&!BUILT.au){BUILT.au=true;try{auctionRoom();scene.updateMatrixWorld(true);AUC.apply();drawSold(AUX.sold||[]);drawBook(AUX.book||[]);}catch(e){console.error('auction room',e);}}
-  if(INRN(k)&&!BUILT.rn){BUILT.rn=true;try{storeRoom();scene.updateMatrixWorld(true);}catch(e){console.error('store',e);}}
-  if(INAP(k)&&!BUILT.ap){BUILT.ap=true;try{apartmentRoom();scene.updateMatrixWorld(true);}catch(e){console.error('apt',e);}}
-  if(INCF(k)&&!BUILT.cf){BUILT.cf=true;try{caseRoom();scene.updateMatrixWorld(true);}catch(e){console.error('cold case',e);}}
-  if(INLB(k)&&!BUILT.lb){BUILT.lb=true;try{lobbyRoom();scene.updateMatrixWorld(true);}catch(e){console.error('lobby',e);}}
-  if(INTH(k)&&!BUILT.th){BUILT.th=true;try{theaterRoom();scene.updateMatrixWorld(true);}catch(e){console.error('theater',e);}}
+  if(INAU(k)&&!BUILT.au){BUILT.au=true;try{auctionRoom();finishSafely('auction');scene.updateMatrixWorld(true);AUC.apply();drawSold(AUX.sold||[]);drawBook(AUX.book||[]);}catch(e){console.error('auction room',e);}}
+  if(INRN(k)&&!BUILT.rn){BUILT.rn=true;try{storeRoom();finishSafely('store');scene.updateMatrixWorld(true);}catch(e){console.error('store',e);}}
+  if(INAP(k)&&!BUILT.ap){BUILT.ap=true;try{apartmentRoom();finishSafely('apartment');scene.updateMatrixWorld(true);}catch(e){console.error('apt',e);}}
+  if(INCF(k)&&!BUILT.cf){BUILT.cf=true;try{caseRoom();finishSafely('cold');scene.updateMatrixWorld(true);}catch(e){console.error('cold case',e);}}
+  if(INLB(k)&&!BUILT.lb){BUILT.lb=true;try{lobbyRoom();finishSafely('lobby');scene.updateMatrixWorld(true);}catch(e){console.error('lobby',e);}}
+  if(INTH(k)&&!BUILT.th){BUILT.th=true;try{theaterRoom();finishSafely('theater');scene.updateMatrixWorld(true);}catch(e){console.error('theater',e);}}
   if((INAU(k)&&BUILT.au)||(INTH(k)&&BUILT.th)||(INLB(k)&&BUILT.lb)||(INAP(k)&&BUILT.ap)||(INRN(k)&&BUILT.rn)||(INCF(k)&&BUILT.cf))scene.children.forEach(o=>{if(!o.userData.zone)zoneOf(o);});
 }
-function show(k){ensureRoom(k);if(!ITEMS[k])return;const was=cur;if(k==='rn'&&was!=='rn'&&ITEMS.rn&&!show.keepRn){RNS.at='door';ITEMS.rn.pose={pos:RNSTN.door.pos.clone(),look:RNSTN.door.look.clone()};Object.values(RNS.racks).forEach(R=>R.idx=-1);}cur=k;TRACK.once('view',k);ui.hint.classList.remove('on');const it=ITEMS[k];ui.scene.classList.add('focus');ui.hint.classList.remove('on');
+function show(k){ensureRoom(k);if(!ITEMS[k])return;const was=cur;if(k==='rn'&&was!=='rn'&&ITEMS.rn&&!show.keepRn){RNS.at='door';ITEMS.rn.pose={pos:RNSTN.door.pos.clone(),look:RNSTN.door.look.clone()};Object.values(RNS.racks).forEach(R=>R.idx=-1);}cur=k;wayfinding();TRACK.once('view',k);ui.hint.classList.remove('on');const it=ITEMS[k];ui.scene.classList.add('focus');ui.hint.classList.remove('on');
   route(was,focusPose(it));SND.deep(k==='deep');
   ui.pt.textContent=it.title;ui.pm.textContent=it.meta;
   if(it.kind==='art'){const a=(SITE.art||{})[k]||{};const st=$('#pstory'),pr=$('#pprice'),lb=$('#plabel');
-    ui.pt.textContent='Jon Swaii';ui.pm.innerHTML='';const ti=document.createElement('i');ti.textContent=it.title;ui.pm.append(ti,a.year?', '+a.year:'');
+    ui.pt.textContent=it.title;ui.pm.textContent='Jon Swaii'+(a.year?' · '+a.year:'');
     lb.textContent='';[a.medium,a.size].filter(Boolean).forEach(s=>{const d=document.createElement('div');d.textContent=s;lb.appendChild(d);});lb.hidden=!lb.childElementCount;
     st.textContent=a.desc||'';st.hidden=!a.desc;
     const L=LIGHTS[k];$('#plight').hidden=!L;if(L){$('#plight').textContent=L.on?'Light off':'Light on';$('#plight').onclick=()=>L.set(!L.on);}
     const bits=[];if(a.original)bits.push('Original '+a.original);if(a.prints)bits.push('Prints '+a.prints);
     pr.textContent=bits.join(' · ');pr.hidden=!bits.length;
     {const pb=$('#pprint');if(pb){const ok=window.PSHOP&&PSHOP.has(k);pb.hidden=!ok;pb.onclick=()=>PSHOP.open(k);}}
-    $('#pinq').textContent=a.original&&/sold/i.test(a.original)?'Ask about prints':'I want this piece';$('#pinq').onclick=()=>INQ.open(it.title,/sold/i.test(a.original||'')?'print':'original');}
+    $('#pinq').textContent=a.original&&/sold/i.test(a.original)?'Ask about prints':'I want this piece';$('#pinq').onclick=()=>INQ.open(it.title,/sold/i.test(a.original||'')?'print':'original');const full=$('#pfull');if(full)full.onclick=()=>openArtwork(k);}
   if(it.kind==='prints')fillPrints();
   if(it.kind==='rn')setTimeout(rnUI,0);
   if(it.kind==='art')voiceBtn(k);
@@ -1056,7 +1116,7 @@ function back(){const was=cur;if(was==='lobby'){cur=null;ui.panel.hidden=true;ui
   if(was==='apbio'||was==='apbook'||was==='apcrate'||was==='aptv'||was==='apeasel')return show('apt');
   if(was==='rec'||was==='sp'||was==='mic'||was==='prints')return show('listen');
   if(was==='autt'||was==='ausold'||was==='aucase'||was==='aubook')return show('auction');
-  cur=null;ui.scene.classList.remove('focus');ui.panel.hidden=true;SND.deep(false);
+  cur=null;wayfinding();ui.scene.classList.remove('focus');ui.panel.hidden=true;SND.deep(false);
   route(was,{pos:OV.pos,look:overviewLook()});history.replaceState&&history.replaceState(null,'',location.pathname);}
 function step(n){let i=ORDER.indexOf(cur);if(i<0)i=0;show(ORDER[(i+n+ORDER.length)%ORDER.length]);}
 // the menu is a sheet: drop it to see the room, pull it back up when you want it
@@ -1086,8 +1146,9 @@ addEventListener('pointermove',e=>{
   else if(e.pointerType==='mouse'){const k=pick(e);canvas.style.cursor=k?'pointer':(cur&&cur!=='listen'&&cur!=='auction'?'default':'grab');}
 });
 addEventListener('pointerup',e=>{if(painting){painting=false;lastUV=null;NET.sendStroke(stroke,brushCol,brushSize,dripOn);setTimeout(saveWall,1500);return;}if(drag&&!moved){const k=pick(e);onPick(k);}drag=null;});
-function pick(e){mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mouse,camera);
+function pick(e){const rect=canvas.getBoundingClientRect();mouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);
   const hit=ray.intersectObjects(pickables,true)[0];pick.hit=hit;return hit?hit.object.userData.key:null;}
+function openArtwork(k){const it=ITEMS[k];if(!it||it.kind!=='art')return;const lb=$('#lb'),a=(SITE.art||{})[k]||{};lb.querySelector('img').src=it.src;lb.querySelector('img').alt=it.title;lb.querySelector('.cap').textContent='Jon Swaii · '+it.title+(a.year?', '+a.year:'')+(a.medium?' · '+a.medium:'');lb.showModal();}
 function onPick(k){if(!k)return;const it=ITEMS[k]||{};
   if((it.kind==='shopbin'||it.kind==='prints')&&window.PSHOP){PSHOP.open();return;}
   if(it.kind==='rnwear'&&window.RNSHOP){RNSHOP.open(it.prod,it.color);return;}
@@ -1117,7 +1178,7 @@ function onPick(k){if(!k)return;const it=ITEMS[k]||{};
   if(it.kind==='theater'&&cur==='theater'){THV.playing?thStop():thPlay();return;}
   if(it.kind==='autt'&&cur==='autt'){toggleDeck();return;}
   if(cur!==k){show(k);return;}
-  if(it.kind==='art'){const lb=$('#lb');lb.querySelector('img').src=it.src;lb.querySelector('img').alt=it.title;{const a=(SITE.art||{})[k]||{};lb.querySelector('.cap').textContent='Jon Swaii · '+it.title+(a.year?', '+a.year:'')+(a.medium?' · '+a.medium:'');}lb.showModal();}
+  if(it.kind==='art'){openArtwork(k);}
   else if(it.kind==='rec')toggleDeck();else if(it.kind==='paint'){}else if(it.kind==='deep'){wheelKick=1;SND.creak&&SND.creak();}else if(it.kind==='radio')tune();else if(it.kind==='tv')tvPlay();}
 $('#lbx').onclick=()=>$('#lb').close();$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')e.target.close();});
 
@@ -1446,7 +1507,8 @@ function lbWall(wM,hM,seed){const k=Math.min(220,2048/wM),w=Math.round(wM*k),h=M
   return tex(c);}
 function lbFloor(){const s=2048,c=cnv(s,s),x=c.getContext('2d');const n=16,t=s/n;const r=mulberry(955);
   // polished black and white tile, clean grout
-  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=r()*8|0;x.fillStyle=(i+j)%2?`rgb(${24+v},${23+v},${22+v})`:`rgb(${232-v},${228-v},${218-v})`;x.fillRect(i*t,j*t,t,t);}
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=r()*10|0;x.fillStyle=(i+j)%2?`rgb(${29+v},${28+v},${25+v})`:`rgb(${214-v},${209-v},${196-v})`;x.fillRect(i*t,j*t,t,t);
+    for(let k=0;k<38;k++){const a=i*t+r()*t,b=j*t+r()*t;x.fillStyle=(i+j)%2?'rgba(211,199,178,.045)':'rgba(95,83,69,.04)';x.fillRect(a,b,1+r()*3,1+r()*2);}}
   x.fillStyle='rgba(120,115,105,.55)';for(let i=0;i<=n;i++){x.fillRect(i*t-1,0,2,s);x.fillRect(0,i*t-1,s,2);}
   const t_=tex(c,{rep:true});t_.repeat.set(1.5,1.8);return t_;}
 function steelTex(w,h,seed=3){const c=cnv(w,h),x=c.getContext('2d');const r=mulberry(seed);x.fillStyle='#8d9094';x.fillRect(0,0,w,h);
@@ -1996,6 +2058,12 @@ function rnTick(t){if(!BUILT.rn)return;if(!INRN(cur)){if(RNS.t0!==null){RNS.t0=n
 const FLOORS=['B','L','2','3','4','5','6','PH'];
 const FNAME={B:'Cold Case',L:'Lobby','2':'Gallery','3':'Studio','4':'Movie theater','5':'Remarkable Nobody','6':'Jon’s apartment',PH:'Auction room'};
 function floorOf(k){return INCF(k)?'B':INRN(k)?'5':INAP(k)?'6':INLB(k)?'L':INAU(k)?'PH':INTH(k)?'4':(INROOM(k)?'3':'2');}
+function wayfinding(){
+  const f=floorOf(cur),btn=$('#elbtn'),badge=$('#floor-number'),label=$('#floor-label');
+  if(badge)badge.textContent=f;if(label)label.textContent=FNAME[f];
+  if(btn)btn.setAttribute('aria-label',FNAME[f]+' · floor '+f+'. Open elevator');
+  ui.scene.dataset.floor=f;
+}
 const ELV={el:$('#elev'),busy:false,open_:false,ms:null,mg:null,
   btns(){return [...document.querySelectorAll('#elev .eb')];},
   open(then){if(this.open_){if(then)this.go(then[0],then[1]);return;}this.open_=true;const e=this.el;e.hidden=false;
@@ -2042,7 +2110,7 @@ let SNAP=false;
 function goFloor(f,key){const k=key||(f==='B'?'cases':f==='L'?'lobby':f==='5'?'rn':f==='3'?'listen':f==='4'?'theater':f==='6'?'apt':f==='PH'?'auction':null);
   if(k){SNAP=true;show(k);return;}
   // floor 2 with no piece: stand in the gallery
-  if(INTH(cur))thStop();cur=null;ui.scene.classList.remove('focus');ui.panel.hidden=true;SND.deep(false);anim=null;setZone('gal');yaw=0;pitch=0;
+  if(INTH(cur))thStop();cur=null;wayfinding();ui.scene.classList.remove('focus');ui.panel.hidden=true;SND.deep(false);anim=null;setZone('gal');yaw=0;pitch=0;
   camPos.copy(OV.pos);camLook.copy(overviewLook());camera.position.copy(camPos);camera.lookAt(camLook);history.replaceState&&history.replaceState(null,'',location.pathname);}
 
 
@@ -2357,7 +2425,7 @@ function apUI(k){
 async function boot(){
   try{await Promise.race([Promise.all(['Permanent Marker','Reenie Beanie','Archivo Black','IBM Plex Mono'].map(f=>document.fonts.load(`40px "${f}"`))),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
   // build piece by piece: if one part breaks on some phone, the rest still opens
-  const steps=[()=>{buildRoom();lights();},
+  const steps=[()=>{buildRoom();lights();finishSafely('gal');},
     ()=>hang('u1','art/07.jpg',1.68,2.24,[-2.75,1.85,ROOM.z0+.005],0,'plywood',{title:'The Belt or the Whip, I\u2019m Numb Either Way',meta:''}),
     ()=>hang('u2','art/08.jpg',1.68,2.24,[3.45,1.85,ROOM.z0+.005],0,'plywood',{title:'Grandma Taught Me Which Words Get You Killed',meta:''}),
     ()=>{hang('u4','art/10.jpg',1.68,2.24,[ROOM.x1-.005,1.85,-2.4],-Math.PI/2,'plywood',{title:'I Fed It Once and Now It Lives Here',meta:''});},
@@ -2366,7 +2434,7 @@ async function boot(){
     ()=>hang('u3','art/09.jpg',1.68,2.24,[.35,1.85,ROOM.z0+.005],0,'plywood',{title:'I Ain\u2019t as Dumb as You Thought',meta:''}),
     ()=>hang('u7','art/13.svg?v=art15',1.68,2.24,[ROOM.x0+.005,1.85,-4.8],Math.PI/2,'plywood',{title:'Work Fucking Harder',meta:''}),
     ()=>hang('u8','art/14.jpg?v=art16',1.68,2.24,[ROOM.x1-.005,1.85,-6.6],-Math.PI/2,'plywood',{title:'One Eyed Joe and the Burnt Cork',meta:''}),
-    ()=>printCrate('pbgal',[-.42,0,-2.1],.3,false,1.6),listeningRoom,printRack,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
+    ()=>printCrate('pbgal',[-.42,0,-2.1],.3,false,1.6),()=>{listeningRoom();finishSafely('studio');},printRack,signupBoard,()=>FACES.build(),()=>GHOSTS.build()];
   for(const f of steps){try{f();}catch(e){console.error('build step failed',e);}}
   // the doorway into the listening room is itself a way in
   try{scene.updateMatrixWorld(true);setZone('gal');}catch(e){console.error('zones',e);}
@@ -2421,7 +2489,8 @@ window.enterGallery=function(){SND.start();setTimeout(()=>DM.start(),600);TRACK.
     const ts=$('#tixsave');if(ts)ts.onclick=()=>{const a=document.createElement('a');a.download='jon-swaii-ticket.png';a.href=$('#tixc').toDataURL('image/png');a.click();};}const bf=$('#aubookf');if(bf)bf.addEventListener('submit',e=>AUX.sign(e));const pl=$('#aupill');if(pl)pl.onclick=()=>show('auction');}
 window.__swaii={FACES,PARTY,PHONE,AUC};window.__inq=(p,k)=>INQ.open(p,k);
 window.__rn={go:id=>rnGo(id),flip:d=>rnFlip(d),open:()=>rnOpenCur()};
-window.galleryDeep=function(k){if(k==='lobby')return;if(ITEMS[k]||INCF(k)||INLB(k)||INAU(k)||INTH(k)||INAP(k)||INRN(k))setTimeout(()=>show(k),1500);};
+window.galleryDeep=function(k){if(k==='lobby')return;if(k==='gallery'){setTimeout(()=>{if(ui.scene.classList.contains('in')&&cur==='lobby'&&!ELV.open_)goFloor('2');},1500);return;}if(ITEMS[k]||INCF(k)||INLB(k)||INAU(k)||INTH(k)||INAP(k)||INRN(k))setTimeout(()=>show(k),1500);};
 ELV.bind();BOOTH.bind();
+{const a=$('#gallery-browse'),b=$('#gallery-prints');if(a)a.onclick=()=>show(ORDER.find(k=>ITEMS[k]&&ITEMS[k].kind==='art')||'u1');if(b)b.onclick=()=>{if(!window.PSHOP||!PSHOP.open())show('prints');};}
 {const b=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f;};b('aptvbig',()=>ELV.open(['4']));b('aptvoff',()=>{APS.tv.set(!APS.tvOn);$('#aptvoff').textContent=APS.tvOn?'Turn it off':'Turn it on';});b('apezauc',()=>ELV.open(['PH']));b('apezlist',()=>ELV.open(['2','signup']));b('apgostudio',()=>ELV.open(['3']));b('apgobio',()=>show('apbio'));b('apgobook',()=>show('apbook'));b('apgocrate',()=>show('apcrate'));b('apbio2book',()=>show('apbook'));b('apch2',()=>ELV.open(['2','signup']));}
 boot();
