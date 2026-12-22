@@ -8,6 +8,7 @@ var SITE = {
   latestVideoId: "iv-OUBYvlTk",
   // More videos: paste each video link here (newest first). Titles are optional.
   videos: [
+    { link: "https://youtu.be/WYX4YYpXNoY", title: "Sanctuary Session Documentary · Addachy Media" },
     { link: "https://youtu.be/iv-OUBYvlTk", title: "Latest" }
   ],
 

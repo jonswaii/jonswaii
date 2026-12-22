@@ -113,7 +113,6 @@ async function loadBooth(){const {data,error}=await sb.rpc('admin_booth',{p_pass
   const paths=BD.flatMap(d=>(d.files||[]).map(f=>f.path));let urls={};
   if(paths.length){try{const r=await fetch(SBURL+'/functions/v1/booth-sign',{method:'POST',headers:{'content-type':'application/json','apikey':SITE.supabase.key},body:JSON.stringify({pass,paths})});const j=await r.json();(j.urls||[]).forEach(u=>{if(u.signedUrl)urls[u.path]=u.signedUrl;});}catch(e){}}
   renderBooth(urls);}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderBooth(urls){const el=$('#boothlist');if(!BD.length){el.innerHTML='<p class="muted">No drops yet.</p>';return;}
   el.innerHTML=BD.map(d=>`<div class="drop" data-id="${d.id}"><div><b>${esc(d.name||'No name')}</b> <span class="pill g">${esc(d.ticket)}</span> <span class="pill ${d.status==='new'?'':'g'}">${d.status==='new'?'New':d.status==='used'?'Used':'Cooked'}</span></div>
    <div class="muted">${esc(d.contact)}${d.socials?' · '+esc(d.socials):''} · ${new Date(d.created_at).toLocaleString()}</div>${d.note?`<p>${esc(d.note)}</p>`:''}
