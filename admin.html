@@ -49,6 +49,17 @@ img.thumb{width:64px;height:85px;object-fit:cover;border-radius:6px;float:right;
 <section class="card"><b>Inquiries</b><div id="inqtable"></div></section>
 <h2>The booth</h2>
 <section class="card"><p class="muted">Parts people dropped in the studio. Play them, download them, then mark each one. "Used" plus a song title puts the finished song in their pickup window. "Cooked" tells them it didn't fit.</p><div class="btns"><button class="ghost" id="boothload">Refresh</button></div><div id="boothlist"></div></section>
+<h2>Sanctuary Sessions</h2>
+<section class="card"><b>Open reports</b><div id="sxrep"></div></section>
+<section class="card"><b>Stage applications</b><div id="sxapps"></div></section>
+<section class="card"><b>Welcome beats owed</b><div id="sxbeats"></div></section>
+<section class="card"><b>Stage calendar</b><div id="sxev"></div>
+<label for="se_t">Title</label><input id="se_t"><label for="se_k">Type</label><select id="se_k"><option value="open_mic">Open mic</option><option value="showcase">Showcase</option><option value="performance">Performance</option><option value="session">Session</option></select>
+<div class="row"><div><label for="se_s">Starts</label><input id="se_s" type="datetime-local"></div><div><label for="se_e">Ends</label><input id="se_e" type="datetime-local"></div></div>
+<label for="se_h">Host</label><input id="se_h"><label for="se_d">Description</label><input id="se_d"><label for="se_u">Stream link (optional)</label><input id="se_u" type="url" placeholder="https://">
+<div class="btns"><button id="se_go">Add to calendar</button></div></section>
+<section class="card"><b>Add to the tenant vault</b><label for="sv_k">Type</label><select id="sv_k"><option value="download">Download</option><option value="clue">Art hunt clue</option><option value="opportunity">Production opportunity</option><option value="resource">Resource</option></select>
+<label for="sv_t">Title</label><input id="sv_t"><label for="sv_b">Details</label><input id="sv_b"><label for="sv_u">Link (optional)</label><input id="sv_u" type="url" placeholder="https://"><div class="btns"><button id="sv_go">Add to vault</button></div></section><div class="msg" id="sxmsg"></div>
 </div>
 </main>
 <script src="config.js"></script>
@@ -69,7 +80,7 @@ $('#piece').onchange=()=>{$('#start').value=Math.round(priceOf($('#piece').value
 async function unlock(){const p=$('#pass').value.trim()||pass;if(!p)return;$('#go').disabled=true;$('#gmsg').textContent='Checking…';
   const {data,error}=await sb.rpc('admin_check',{p_pass:p});$('#go').disabled=false;
   if(error||!data){$('#gmsg').textContent='Wrong passcode.';$('#gmsg').className='msg err';sessionStorage.removeItem('swaii-admin');return;}
-  pass=p;sessionStorage.setItem('swaii-admin',p);$('#gate').hidden=true;$('#app').hidden=false;loadAuction();loadPeople();loadBooth();
+  pass=p;sessionStorage.setItem('swaii-admin',p);$('#gate').hidden=true;$('#app').hidden=false;loadAuction();loadPeople();loadBooth();loadSanc();
   sb.channel('admin-auctions').on('postgres_changes',{event:'*',schema:'public',table:'auctions'},()=>loadAuction()).subscribe();}
 $('#go').onclick=unlock;$('#pass').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});if(pass){$('#pass').value=pass;unlock();}
 async function loadAuction(){const {data}=await sb.from('auctions').select('*').order('created_at',{ascending:false}).limit(1);A=data&&data[0];render();
@@ -107,13 +118,26 @@ async function loadPeople(){const {data}=await sb.rpc('admin_people',{p_pass:pas
   $('#inqtable').innerHTML=data.inquiries.length?`<table><tr><th>Who</th><th>Contact</th><th>About</th><th>Message</th></tr>${data.inquiries.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.kind)}${r.piece?': '+esc(r.piece):''}</td><td>${esc(r.message)}</td></tr>`).join('')}</table>`:'<p class="muted">None yet.</p>';}
 $('#copynl').onclick=async()=>{if(!people)return;const t=people.signups.map(r=>r.contact).join('\n');try{await navigator.clipboard.writeText(t);$('#copynl').textContent='Copied '+people.signups.length;}catch(e){prompt('Copy these:',t);}};
 
+/* Sanctuary Sessions */
+const SX=async(a,t,n)=>{const {data,error}=await sb.rpc('sanctuary_admin',{p_pass:pass,p_action:a,p_target:t==null?null:String(t),p_note:n??null});$('#sxmsg').textContent=error?'Sanctuary: that didn’t work.':'';return error?null:data;};
+async function loadSanc(){const [r,a,b,e]=await Promise.all(['reports','apps','beats','events'].map(x=>SX(x)));
+  const none='<p class="muted">None.</p>',B=(l,act,t,n)=>`<button class="ghost" data-sx="${esc(act)}" data-t="${esc(t)}" data-n="${esc(n??'')}">${l}</button>`;
+  const put=(id,rows,f)=>{$(id).innerHTML=rows===null?'<p class="muted">Couldn’t load.</p>':rows.length?rows.map(x=>'<div class="drop">'+f(x)+'</div>').join(''):none;};
+  put('#sxrep',r,x=>`<b>${esc(x.name||'Guest or no profile')}</b> · ${esc(x.target_kind)}<p>${esc(x.reason)}</p>${x.content?'<p class="muted">“'+esc(x.content)+'”</p>':''}<div class="btns">${x.target_kind==='chat'?B('Hide chat','hide_chat',x.target_id):''}${x.target_kind==='post'?B('Hide post','hide_post',x.target_id):''}${x.target_user?B('Ban','ban',x.target_user,'report '+x.id):''}${B('Done','close_report',x.id,'actioned')}${B('Dismiss','close_report',x.id,'dismissed')}</div>`);
+  put('#sxapps',a,x=>`<b>${esc(x.act_name)}</b> · ${esc(x.format)}<p>${esc(x.pitch)}</p>${/^https:/.test(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Their work</a>`:''}<div class="btns">${B('Accept','app_status',x.id,'accepted')}${B('Decline','app_status',x.id,'declined')}</div>`);
+  put('#sxbeats',b,x=>`<p>${esc(x.vibe)}</p><span class="muted">${esc(x.status)}</span><div class="btns">${B('Started','beat_status',x.user_id,'')}<button class="ghost" data-deliver="${esc(x.user_id)}">Deliver</button></div>`);
+  put('#sxev',e,x=>`<b>${esc(x.title)}</b> · ${fmt(x.starts_at)}<div class="btns">${B('Remove','del_event',x.id)}</div>`);
+  document.querySelectorAll('[data-sx]').forEach(q=>q.onclick=async()=>{if(['ban','del_event'].includes(q.dataset.sx)&&!confirm('Sure?'))return;await SX(q.dataset.sx,q.dataset.t,q.dataset.n);loadSanc();});
+  document.querySelectorAll('[data-deliver]').forEach(q=>q.onclick=async()=>{const u=prompt('Link to the finished beat (https://)');if(!u)return;await SX('beat_status',q.dataset.deliver,u);loadSanc();});}
+$('#se_go').onclick=async()=>{if(!$('#se_t').value||!$('#se_s').value||!$('#se_e').value){$('#sxmsg').textContent='Title, start and end are needed.';return;}if(await SX('add_event',null,JSON.stringify({title:$('#se_t').value,kind:$('#se_k').value,starts_at:new Date($('#se_s').value).toISOString(),ends_at:new Date($('#se_e').value).toISOString(),host:$('#se_h').value,description:$('#se_d').value,stream_url:$('#se_u').value})))loadSanc();};
+$('#sv_go').onclick=async()=>{if(!$('#sv_t').value)return;if(await SX('add_vault',null,JSON.stringify({kind:$('#sv_k').value,title:$('#sv_t').value,body:$('#sv_b').value,url:$('#sv_u').value})))$('#sxmsg').textContent='Added.';};
+
 /* the booth */
 const SBURL=SITE.supabase.url;let BD=[];
 async function loadBooth(){const {data,error}=await sb.rpc('admin_booth',{p_pass:pass});if(error){$('#boothlist').textContent='Couldn’t load the booth.';return;}BD=data||[];
   const paths=BD.flatMap(d=>(d.files||[]).map(f=>f.path));let urls={};
   if(paths.length){try{const r=await fetch(SBURL+'/functions/v1/booth-sign',{method:'POST',headers:{'content-type':'application/json','apikey':SITE.supabase.key},body:JSON.stringify({pass,paths})});const j=await r.json();(j.urls||[]).forEach(u=>{if(u.signedUrl)urls[u.path]=u.signedUrl;});}catch(e){}}
   renderBooth(urls);}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderBooth(urls){const el=$('#boothlist');if(!BD.length){el.innerHTML='<p class="muted">No drops yet.</p>';return;}
   el.innerHTML=BD.map(d=>`<div class="drop" data-id="${d.id}"><div><b>${esc(d.name||'No name')}</b> <span class="pill g">${esc(d.ticket)}</span> <span class="pill ${d.status==='new'?'':'g'}">${d.status==='new'?'New':d.status==='used'?'Used':'Cooked'}</span></div>
    <div class="muted">${esc(d.contact)}${d.socials?' · '+esc(d.socials):''} · ${new Date(d.created_at).toLocaleString()}</div>${d.note?`<p>${esc(d.note)}</p>`:''}

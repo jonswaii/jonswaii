@@ -610,3 +610,52 @@ button:focus-visible,a:focus-visible{outline:2px solid #0071e3;outline-offset:3p
 .ps-wall .ps-buy{position:sticky;bottom:0;z-index:3;box-shadow:0 -4px 12px #f7f3ea;}
 .ps-chips button[hidden]{display:none}
 .ps-wall .ps-note{margin:4px 0 8px}
+
+/* ---- Sanctuary Sessions (rooftop community) ---- */
+.sanc-count{font-weight:600;margin:0 0 10px}
+#sanctuary-ui [hidden]{display:none!important}
+#sanctuary-entry label{display:block;font-size:13px;margin:8px 0 4px}
+#sanctuary-entry input,#sanctuary-entry select,.sanc-chat input{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 12px;border:1px solid rgba(120,110,100,.45);border-radius:10px;background:#fff;color:#151311}
+#sanctuary-entry button{margin-top:12px}
+.sanc-near{display:grid;width:100%;text-align:left;gap:1px;padding:10px 12px;margin:0 0 10px;border:1px solid #c9932f;border-radius:10px;background:#fff6e2;color:#151311;font:inherit;cursor:pointer}
+.sanc-near small,.sanc-near span{font-size:12px;color:#5d564d}
+.sanc-chat{display:flex;gap:8px;margin:8px 0}
+.sanc-feed{list-style:none;margin:0 0 8px;padding:0;max-height:120px;overflow:auto;font-size:14px;line-height:1.45}
+.sanc-feed li{overflow-wrap:anywhere;padding:3px 0}
+#sanctuary-hub[data-badge]::after{content:attr(data-badge);margin-left:8px;background:#c34234;color:#fff;border-radius:99px;padding:1px 8px;font-size:12px}
+dialog.sx{border:0;padding:0;margin:auto;width:min(640px,100vw);height:min(760px,94dvh);max-width:100vw;max-height:94dvh;background:#12131b;color:#f4efe4;border-radius:16px;overflow:hidden}
+dialog.sx[open]{display:flex;flex-direction:column}
+dialog.sx::backdrop{background:rgba(5,6,10,.66)}
+.sx [hidden]{display:none!important}
+.sx-top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 10px}
+.sx-top small{display:block;color:#f3c56b;font-size:12px}.sx-top b{font-size:20px}
+.sx-x{width:44px;height:44px;border:0;background:none;color:inherit;font-size:18px;cursor:pointer}
+.sx-tabs{display:flex;gap:4px;overflow-x:auto;padding:0 12px;border-bottom:1px solid #2c2e3b;flex:none}
+.sx-tabs button{flex:none;min-height:44px;padding:0 11px;border:0;border-bottom:2px solid transparent;background:none;color:#b9b6b0;font:inherit;font-size:14px;cursor:pointer}
+.sx-tabs button[aria-selected=true]{color:#fff;border-color:#f3c56b}
+.sx-body{flex:1;min-height:0;overflow-y:auto;padding:16px 18px 32px;line-height:1.5}
+.sx-body h3{margin:0 0 6px;font-size:18px}.sx-h{margin:22px 0 8px;font-size:16px}.sx-body>.sx-h:first-child{margin-top:0}
+.sx-body p{margin:0 0 10px;overflow-wrap:anywhere}.sx-body a:not(.pbtn){color:#8fdad0}
+.sx-note,.sx-kick,.sx-list span,.sx-res span{color:#b9b6b0;font-size:14px}.sx-msg{color:#f3c56b;min-height:1.4em}
+.sx-card{background:#1c1e2a;border-radius:12px;padding:16px;margin-bottom:16px}
+.sx-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sx .pbtn{background:#2a2d3c;color:#f4efe4;border-color:#3d4154}.sx .pbtn.tagit,#sanctuary-ui .pbtn.tagit,#sanctuary-ui .console-launch{background:#f3c56b!important;color:#15131a!important;border-color:#f3c56b!important}
+.sx-list,.sx-posts,.sx-res,.sx-links,.sx-thread{list-style:none;margin:0;padding:0}
+.sx-list li{border-bottom:1px solid #262936;padding:0}.sx-list li>b,.sx-list li>span{display:block}
+.sx-list button{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;width:100%;min-height:52px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.sx-list button b,.sx-list button span{grid-column:2;min-width:0;overflow-wrap:anywhere}.sx-list i{grid-row:1/3;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.sx-list em{font-style:normal;color:#f3c56b;font-size:12px}
+.sx-posts li{padding:14px 0;border-bottom:1px solid #262936}.sx-res li{padding:9px 0;border-bottom:1px solid #262936}.sx-res span{display:block}
+.sx-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.sx-chips button{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid #3d4154;background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer}.sx-chips button[aria-pressed=true]{background:#f4efe4;color:#15131a}
+.sx-form{display:grid;gap:12px;margin:10px 0}.sx-form label{display:grid;gap:5px;font-size:14px}
+.sx-form input:not([type=checkbox]),.sx-form textarea,.sx-form select{width:100%;box-sizing:border-box;min-width:0;font:inherit;font-size:16px;padding:11px 12px;border-radius:9px;border:1px solid #3d4154;background:#0d0e14;color:#f4efe4}
+.sx-form .sx-check{display:flex;align-items:center;gap:8px}
+.sx-cat{border-bottom:1px solid #2c2e3b}.sx-cat summary{display:flex;justify-content:space-between;min-height:48px;align-items:center;cursor:pointer;font-weight:600}
+.sx-thread{max-height:46vh;overflow-y:auto;display:grid;gap:8px;margin-bottom:10px}.sx-thread li{max-width:82%;justify-self:start;background:#262936;border-radius:12px;padding:9px 12px;overflow-wrap:anywhere;white-space:pre-wrap}.sx-thread li.me{justify-self:end;background:#2f5a55}.sx-thread small{display:block;font-size:11px;color:#c9c6c0}
+.sx-back{border:0;background:none;color:#8fdad0;font:inherit;min-height:44px;padding:0;cursor:pointer}
+.sx-perks{padding-left:18px}.sx-perks li{margin:6px 0}
+.sx :focus-visible,#sanctuary-ui :focus-visible{outline:2px solid #f3c56b;outline-offset:2px}
+@media(max-width:640px){dialog.sx{margin:auto 0 0;width:100vw;border-radius:16px 16px 0 0}}
+.sanc-chat .pbtn{flex:none;width:auto;padding:0 14px;font-size:14px}.sanc-chat input{flex:1}
+#sanctuary-ui .tip{color:#c4bdb3;opacity:1}
+.sanc-who,.sanc-rep{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:4px 0}.sanc-who{font-weight:700}.sanc-rep{font-size:12px;text-decoration:underline;opacity:.75;margin-left:6px}
