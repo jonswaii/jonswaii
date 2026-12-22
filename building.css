@@ -604,3 +604,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #0071e3;outline-offset:3p
 @media (prefers-reduced-motion:reduce){.panel,.ps-sheet,.rn-img{animation:none;transition:none}}
 
 .panel button[hidden],.panel a[hidden]{display:none!important}
+
+/* Keep the artwork and purchase controls visible instead of hiding them behind the sheet. */
+.ps-wall .ps-stage{width:min(100%,350px,calc((100dvh - 280px) / 1.2));min-width:min(100%,245px);margin-inline:auto;}
+.ps-wall .ps-buy{position:sticky;bottom:0;z-index:3;box-shadow:0 -4px 12px #f7f3ea;}
+.ps-chips button[hidden]{display:none}
+.ps-wall .ps-note{margin:4px 0 8px}
