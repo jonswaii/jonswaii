@@ -2,7 +2,7 @@
 -- Everything social needs a signed-in, non-anonymous resident account (auth.users).
 -- Walking around and the live count use Realtime presence and need no account.
 
-create or replace function public.sanc_uid() returns uuid language sql stable as $$
+create or replace function public.sanc_uid() returns uuid language sql stable set search_path='' as $$
   select case when coalesce((auth.jwt()->>'is_anonymous')::boolean,false) then null else auth.uid() end $$;
 
 create table if not exists public.sanctuary_bans(
@@ -208,34 +208,34 @@ grant select on public.sanctuary_tenants, public.sanctuary_vault, public.sanctua
 -- moderation for Jon, behind the existing admin pass
 create or replace function public.sanctuary_admin(p_pass text, p_action text, p_target text default null, p_note text default null)
 returns jsonb language plpgsql security definer set search_path=public as $$
-declare out jsonb; begin
+declare res jsonb:='true'; begin
   perform pg_sleep(0.3);
-  if not public._admin_ok(p_pass) then raise exception 'denied'; end if;
+  if not coalesce(public._admin_ok(p_pass),false) then raise exception 'denied'; end if;
   if p_action='reports' then
-    select coalesce(jsonb_agg(to_jsonb(r) || jsonb_build_object('name',p.display_name,'content',case when r.target_id ~ '^[0-9]{1,18}$' and r.target_kind='chat' then (select c.body from public.sanctuary_chat c where c.id=r.target_id::bigint) when r.target_id ~ '^[0-9]{1,18}$' and r.target_kind='post' then (select o.title||': '||o.body from public.sanctuary_posts o where o.id=r.target_id::bigint) end) order by r.created_at desc),'[]') into out
+    select coalesce(jsonb_agg(to_jsonb(r) || jsonb_build_object('name',p.display_name,'content',case when r.target_id ~ '^[0-9]{1,18}$' and r.target_kind='chat' then (select c.body from public.sanctuary_chat c where c.id=r.target_id::bigint) when r.target_id ~ '^[0-9]{1,18}$' and r.target_kind='post' then (select o.title||': '||o.body from public.sanctuary_posts o where o.id=r.target_id::bigint) end) order by r.created_at desc),'[]') into res
     from (select * from public.sanctuary_reports where status='open' order by created_at desc limit 200) r
     left join public.sanctuary_profiles p on p.user_id=r.target_user;
   elsif p_action='apps' then
-    select coalesce(jsonb_agg(to_jsonb(a) order by a.created_at desc),'[]') into out from public.sanctuary_stage_apps a where a.status='pending';
+    select coalesce(jsonb_agg(to_jsonb(a) order by a.created_at desc),'[]') into res from public.sanctuary_stage_apps a where a.status='pending';
   elsif p_action='beats' then
-    select coalesce(jsonb_agg(to_jsonb(b) order by b.created_at),'[]') into out from public.sanctuary_beat_requests b where b.status<>'delivered';
-  elsif p_action='hide_chat' then update public.sanctuary_chat set hidden=true where id=p_target::bigint; out:='true';
-  elsif p_action='hide_post' then update public.sanctuary_posts set hidden=true where id=p_target::bigint; out:='true';
-  elsif p_action='ban' then insert into public.sanctuary_bans(user_id,reason) values(p_target::uuid,p_note) on conflict do nothing; out:='true';
-  elsif p_action='unban' then delete from public.sanctuary_bans where user_id=p_target::uuid; out:='true';
-  elsif p_action='close_report' then update public.sanctuary_reports set status=coalesce(p_note,'dismissed') where id=p_target::bigint; out:='true';
-  elsif p_action='app_status' then update public.sanctuary_stage_apps set status=p_note where id=p_target::bigint; out:='true';
+    select coalesce(jsonb_agg(to_jsonb(b) order by b.created_at),'[]') into res from public.sanctuary_beat_requests b where b.status<>'delivered';
+  elsif p_action='hide_chat' then update public.sanctuary_chat set hidden=true where id=p_target::bigint;
+  elsif p_action='hide_post' then update public.sanctuary_posts set hidden=true where id=p_target::bigint;
+  elsif p_action='ban' then insert into public.sanctuary_bans(user_id,reason) values(p_target::uuid,p_note) on conflict do nothing;
+  elsif p_action='unban' then delete from public.sanctuary_bans where user_id=p_target::uuid;
+  elsif p_action='close_report' then update public.sanctuary_reports set status=coalesce(p_note,'dismissed') where id=p_target::bigint;
+  elsif p_action='app_status' then update public.sanctuary_stage_apps set status=p_note where id=p_target::bigint;
   elsif p_action='add_event' then
     insert into public.sanctuary_events(title,kind,starts_at,ends_at,host,description,stream_url)
-    select x.title,x.kind,x.starts_at,x.ends_at,x.host,x.description,nullif(x.stream_url,'') from jsonb_to_record(p_note::jsonb) as x(title text,kind text,starts_at timestamptz,ends_at timestamptz,host text,description text,stream_url text); out:='true';
-  elsif p_action='events' then select coalesce(jsonb_agg(to_jsonb(e) order by e.starts_at),'[]') into out from public.sanctuary_events e where e.ends_at>now();
-  elsif p_action='del_event' then delete from public.sanctuary_events where id=p_target::bigint; out:='true';
+    select x.title,x.kind,x.starts_at,x.ends_at,x.host,x.description,nullif(x.stream_url,'') from jsonb_to_record(p_note::jsonb) as x(title text,kind text,starts_at timestamptz,ends_at timestamptz,host text,description text,stream_url text);
+  elsif p_action='events' then select coalesce(jsonb_agg(to_jsonb(e) order by e.starts_at),'[]') into res from public.sanctuary_events e where e.ends_at>now();
+  elsif p_action='del_event' then delete from public.sanctuary_events where id=p_target::bigint;
   elsif p_action='add_vault' then
-    insert into public.sanctuary_vault(kind,title,body,url) select x.kind,x.title,x.body,nullif(x.url,'') from jsonb_to_record(p_note::jsonb) as x(kind text,title text,body text,url text); out:='true';
+    insert into public.sanctuary_vault(kind,title,body,url) select x.kind,x.title,x.body,nullif(x.url,'') from jsonb_to_record(p_note::jsonb) as x(kind text,title text,body text,url text);
   elsif p_action='beat_status' then
-    update public.sanctuary_beat_requests set status=case when nullif(p_note,'') is null then 'in_progress' else 'delivered' end, delivered_url=nullif(p_note,'') where user_id=p_target::uuid; out:='true';
+    update public.sanctuary_beat_requests set status=case when nullif(p_note,'') is null then 'in_progress' else 'delivered' end, delivered_url=nullif(p_note,'') where user_id=p_target::uuid;
   else raise exception 'unknown action'; end if;
-  return out; end $$;
+  return res; end $$;
 revoke all on function public.sanctuary_admin(text,text,text,text) from public;
 grant execute on function public.sanctuary_admin(text,text,text,text) to anon, authenticated;
 
