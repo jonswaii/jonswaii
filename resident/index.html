@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Resident pass — 955</title>
+<link rel="stylesheet" href="auth.css?v=1">
+</head>
+<body>
+<main>
+<a class="back" href="/">← Back to the building</a>
+<div class="building">955 <span>·</span> JON SWAII</div>
+<h1>Resident pass.</h1>
+<p class="intro">Keep your collection, favorite records, watchlist and private field notes with you, on any device.</p>
+<div class="card">
+<p id="status" role="status" aria-live="polite">Checking the resident desk…</p>
+<form id="login" hidden>
+<label for="email">Email address</label>
+<input id="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+<button id="send" type="submit">Email me a sign-in link</button>
+</form>
+<form id="code-form" hidden>
+<label for="otp">Or enter the code from your email</label>
+<input id="otp" type="text" autocomplete="one-time-code" inputmode="numeric" maxlength="10" pattern="[0-9]{6,10}" required placeholder="Email code">
+<button type="submit">Verify code</button>
+</form>
+<div id="signed-in" hidden>
+<a class="button" href="/?resident=1#lobby">Enter the building</a>
+<button class="quiet" id="signout" type="button">Sign out of this device</button>
+</div>
+</div>
+<p class="fine">No password required. Your resident pass is private and separate from the Nobody List. Your guest collection stays on this device unless you choose to import it after signing in.</p>
+<a class="guest" href="/?resident=1#lobby">Continue as a guest</a>
+</main>
+<script src="../config.js"></script>
+<script type="module" src="auth.js?v=1"></script>
+</body>
+</html>

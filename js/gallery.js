@@ -1,7 +1,7 @@
 // JON SWAII — the inside of his head. A loft gallery in real 3D.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { installExpansion } from './expansion.js?v=resident2';
+import { installExpansion } from './expansion.js?v=resident3';
 
 const $ = (s) => document.querySelector(s);
 const SITE = window.SITE || {};
@@ -1102,6 +1102,54 @@ function roofRoom(){
  B(1.2,.45,1.0,iron,[5.5,.225,-2.0]);for(let j=0;j<8;j++)B(.7,.035,.025,basic('#817b76'),[5.5,.11+j*.04,-1.49]);B(1.3,.07,1.1,iron,[5.5,.48,-2.0]);
 
  for(const x of [-6.6,6.6]){B(.35,.38,.35,iron,[x,.18,-5.2]);B(.13,.72,.13,iron,[x,.66,-5.2]);B(.31,.26,.31,basic('#ffc780'),[x,1.1,-5.2]);const l=new THREE.PointLight('#ffd19a',6,4,2);l.position.set(x,1.25,-5.2);g.add(l);}
+
+ // A real rooftop silhouette: cedar water tank, a quiet listening table,
+ // planted parapet and low amber strings. Keep the center and the city view clear.
+ const tankWood=std({color:'#635044',roughness:.95}),tankDark=std({color:'#39332e',roughness:.88}),brass=std({color:'#8b7355',roughness:.7,metalness:.33});
+ function cyl(rt,rb,h,m,x,y,z,n=20){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);mesh.position.set(x,y,z);g.add(mesh);return mesh;}
+ const tx=-5.65,tz=-3.2,base=2.5;
+ const supports=[],staves=[];
+ for(const dx of [-.86,.86])for(const dz of [-.86,.86]){
+  supports.push([tx+dx,1.25,tz+dz,.12,2.5,.12],[tx+dx,.045,tz+dz,.30,.09,.30]);
+ }
+ finishBatch(g,iron,supports);
+ B(2.15,.11,2.15,iron,[tx,base,tz]);
+ for(const z of [tz-.86,tz+.86])for(const sign of [-1,1]){const brace=B(.10,2.6,.08,iron,[tx,1.3,z]);brace.rotation.z=sign*.61;}
+ cyl(1.02,1.02,1.95,tankWood,tx,base+1.03,tz,40);
+ for(let i=0;i<40;i++){const a=i*Math.PI/20;const stave=B(.016,1.91,.045,tankDark,[tx+Math.cos(a)*1.023,base+1.03,tz+Math.sin(a)*1.023]);stave.rotation.y=-a;}
+ for(const y of [.2,.68,1.19,1.78])cyl(1.045,1.045,.056,iron,tx,base+y,tz,40);
+ cyl(.05,1.13,.46,iron,tx,base+2.16,tz,40);
+ cyl(.12,.12,.28,iron,tx+.58,base+2.58,tz);
+ cyl(.075,.075,2.6,iron,tx+1.16,1.3,tz-.28,12);
+ const ladder=[];for(const x of [tx-.29,tx+.29])ladder.push([x,1.33,tz+1.11,.055,2.65,.056]);for(let i=0;i<10;i++)ladder.push([tx,.22+i*.255,tz+1.11,.62,.045,.045]);finishBatch(g,iron,ladder);
+
+ // Two simple chairs and a low table facing the skyline, with a radio and a record sleeve.
+ const seat=std({color:'#51493e',roughness:.98}),tableDetail=[];
+ function chair(x,z){
+  for(const dx of [-.34,.34])for(const dz of [-.31,.31])tableDetail.push([x+dx,.24,z+dz,.07,.48,.07]);
+  B(.83,.16,.72,seat,[x,.47,z]);B(.83,.72,.14,seat,[x,.87,z+.37]);
+  for(const dx of [-.43,.43]){tableDetail.push([x+dx,.73,z,.075,.075,.86],[x+dx,.56,z-.26,.075,.33,.075]);}
+ }
+ chair(2.05,-3.60);chair(4.15,-3.60);
+ B(.86,.08,.86,wood,[3.10,.53,-3.60]);for(const dx of [-.32,.32])for(const dz of [-.32,.32])tableDetail.push([3.1+dx,.25,-3.6+dz,.07,.5,.07]);
+ finishBatch(g,iron,tableDetail);
+ B(.48,.27,.24,iron,[3.10,.70,-3.65]);B(.40,.17,.015,basic('#343431'),[3.10,.72,-3.52]);B(.25,.035,.02,brass,[3.05,.77,-3.505]);B(.055,.055,.03,basic('#e8b667'),[3.28,.70,-3.50]);
+ B(.35,.025,.35,brick,[3.21,.58,-3.22]);B(.20,.012,.20,basic('#1c1a1c'),[3.20,.60,-3.23]);
+
+ // Planters add a lived-in, private terrace feel; leaves share a single instanced mesh.
+ const leaves=[],plant=std({color:'#4b634f',roughness:1}),plant2=std({color:'#84906a',roughness:1});
+ for(const [x,z] of [[-7.1,-.9],[-7.1,2.7],[.1,-5.26],[6.9,1.3]]){
+  B(.72,.56,.72,tankDark,[x,.28,z]);B(.76,.08,.76,iron,[x,.58,z]);B(.64,.025,.64,basic('#332922'),[x,.62,z]);
+  for(let i=0;i<16;i++){const a=r()*Math.PI*2,rad=.06+r()*.24,h=.14+r()*.6;leaves.push([x+Math.cos(a)*rad,.63+h*.5,z+Math.sin(a)*rad,.07+h*.075,h,.07+h*.075]);}
+ }
+ finishBatch(g,plant,leaves.filter((_,i)=>i%3));finishBatch(g,plant2,leaves.filter((_,i)=>i%3===0));
+
+ // A short festoon over the listening area, not across the main sightline.
+ for(const x of [1.1,6.85]){B(.075,2.9,.075,iron,[x,1.45,-4.85]);B(.26,.08,.26,iron,[x,.04,-4.85]);}
+ const wire=new THREE.BufferGeometry(),wirePts=[],bulbs=[];
+ for(let i=0;i<=36;i++){const t=i/36,x=1.1+5.75*t,y=2.89-.49*Math.sin(Math.PI*t);wirePts.push(x,y,-4.85);if(i%3===0){bulbs.push([x,y-.075,-4.85,.073,.13,.073]);}}
+ wire.setAttribute('position',new THREE.Float32BufferAttribute(wirePts,3));g.add(new THREE.Line(wire,new THREE.LineBasicMaterial({color:'#27252a'})));finishBatch(g,basic('#ffd08a'),bulbs);
+ const loungeLight=new THREE.PointLight('#ffbf80',6,5,2);loungeLight.position.set(3.85,2.35,-4.5);g.add(loungeLight);
  // Panoramic fictional city panorama, lit window grids on three sides.
  for(let side=0;side<4;side++)for(let i=0;i<19;i++){const a=-34+i*3.9,b=34+rand()*7,w=2+rand()*3,h=8+rand()*19;let x,z;if(side===0){x=a;z=-b;}else if(side===1){x=b;z=a;}else if(side===2){x=a;z=b;}else{x=-b;z=a;}distant.push([x,-13+h/2,z,w,h,3+rand()*4]);}
  for(let side=0;side<4;side++)for(let i=0;i<13;i++){
@@ -1388,7 +1436,7 @@ let handset,cordMesh;
 /* ---------------------------------------------------- online bits (guestbook, shared wall, sign-ups, who's here) */
 const NET={sb:null,ready:false,me:(()=>{try{let v=localStorage.getItem('swaii-id');if(!v){v=Math.random().toString(36).slice(2,10);localStorage.setItem('swaii-id',v);}return v;}catch(e){return Math.random().toString(36).slice(2,10);}})(),
   async connect(){const c=SITE.supabase||{};if(!c.url||!c.key){document.body.classList.add('offline');return;}
-    try{const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');this.sb=mod.createClient(c.url,c.key,{auth:{persistSession:false}});this.ready=true;
+    try{const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');this.sb=mod.createClient(c.url,c.key,{auth:{persistSession:false,detectSessionInUrl:false,autoRefreshToken:false,storageKey:'swaii-gallery-guest'}});this.ready=true;
       document.body.classList.add('online');document.body.classList.remove('offline');GHOSTS.join();AUC.load();AUC.sub();AUX.load();}catch(e){console.error('network',e);document.body.classList.add('offline');}},
   sendStroke(pts,col,size,drp){if(!this.ready||!pts||!pts.length)return;this.sb.from('wall_strokes').insert({pts,color:col,size,drips:drp,by_id:this.me}).then(r=>{if(r.error)console.error(r.error);});}};
 // what people do in the building, anonymously (visitor id is a random string on their device)
