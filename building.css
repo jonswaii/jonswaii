@@ -485,3 +485,39 @@ button:focus-visible,a:focus-visible{outline:2px solid #0071e3;outline-offset:3p
  .facade{filter:none;}
  .outside,#gl,.pbtn,.pmin,.snd,.rn-card,.rn-tabs button{transition:none;}
 }
+
+/* Entrance and wayfinding: keep the original Bronx facade and the in-world elevator. */
+.outside{gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 18px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+.hero h1{font-size:clamp(2.8rem,8vw,5.4rem);font-weight:700;letter-spacing:-.07em}
+.hero p{font-size:clamp(.67rem,2.2vw,.86rem);text-transform:uppercase;letter-spacing:.055em}
+.facade{max-width:500px;margin-top:0}
+.entry{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(100%,360px);z-index:1}
+.entry-door{appearance:none;border:1px solid #151311;background:#151311;color:#fffdf8;border-radius:4px;min-height:48px;min-width:210px;padding:12px 24px;cursor:pointer;font:600 .86rem/1.15 Inter,sans-serif;letter-spacing:.01em;box-shadow:0 5px 18px #251b1320;transition:background .18s,transform .18s}
+.entry-door:hover{background:#3a3028;transform:translateY(-1px)}
+.entry-door:active{transform:translateY(1px)}
+.entry .knock{margin:0;min-height:1.15em;text-align:center;font:400 .72rem/1.4 "IBM Plex Mono",monospace;color:#5e564e;opacity:1;animation:none}
+.entry .knock[data-state="error"]{color:#862b20}
+.entry-directory{width:100%;font-size:.74rem;text-align:center}
+.entry-directory summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center;gap:6px;list-style:none;color:#514b43;letter-spacing:.02em}
+.entry-directory summary::-webkit-details-marker{display:none}
+.entry-directory summary::after{content:"+";font:500 .9rem/1 "IBM Plex Mono",monospace}
+.entry-directory[open] summary::after{content:"−"}
+.entry-directory nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;text-align:left}
+.entry-directory nav a{display:flex;gap:9px;align-items:center;min-height:40px;padding:8px 10px;border:1px solid #d9d3ca;background:#fffdf8a8;text-decoration:none;border-radius:3px;color:#302923;font-weight:500}
+.entry-directory nav a:hover{background:#fffdf8;border-color:#82776c}
+.entry-directory nav b{min-width:1.8em;font:500 .73rem "IBM Plex Mono",monospace;color:#862b20}
+.entry-fallback{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:.75rem}
+.entry-fallback[hidden]{display:none}
+.entry-fallback a{text-underline-offset:3px}
+.scene.in .outside{visibility:hidden;transition:transform 1.2s cubic-bezier(.7,0,.25,1),opacity .7s .55s,visibility 0s 1.25s}
+.pmin{width:44px;height:44px}
+.elbtn,.snd{min-height:30px;display:flex;align-items:center;justify-content:center}
+.eb{min-height:38px}
+.eb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (max-height:700px){.outside{gap:3px}.entry{gap:4px}.entry-directory summary{min-height:28px}.entry-directory nav a{min-height:32px;padding:5px 8px}.entry-door{min-height:44px}}
+@media (max-height:520px) and (orientation:landscape){
+ .outside{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,1fr);grid-template-rows:auto 1fr;align-items:center;justify-items:center;gap:4px 20px;padding:12px 28px}
+ .hero{grid-column:2;grid-row:1;align-self:end}.hero h1{font-size:2rem}.facade{grid-column:1;grid-row:1/3;height:100%;width:100%;margin:0}.entry{grid-column:2;grid-row:2;align-self:start}
+ .entry-directory nav{gap:3px}.entry-directory nav a{font-size:.66rem;min-height:28px;padding:4px 6px}
+}
+@media (prefers-reduced-motion:reduce){.scene.in .outside{transition:none}.entry-door{transition:none}}
