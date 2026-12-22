@@ -1020,16 +1020,16 @@ function overviewLook(){const d=13.2;return new THREE.Vector3(OV.pos.x+Math.sin(
 function focusPose(it){
   if(it.pose){const lk=it.pose.look.clone();if(innerWidth<700)lk.y-=(it.kind==='listen'?1.0:it.kind==='lobby'?.67:.45);return {pos:it.pose.pos.clone(),look:lk};}
   const vfov=THREE.MathUtils.degToRad(camera.fov),aspect=camera.aspect;
-  const fillH=innerWidth<700?.5:.62;
+  const sidePanel=innerWidth>=900||(innerHeight<=580&&innerWidth>innerHeight);
+  const fillH=!sidePanel?(it.kind==='art'?.42:.5):.62;
   const dH=(it.h/2)/Math.tan(vfov/2)/fillH, dW=(it.w/2)/(Math.tan(vfov/2)*aspect)/.8;
   const d=Math.max(dH,dW,.9);
   const c=it.center||it.obj.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,0,0));
   const n=it.normal||new THREE.Vector3(0,0,1).applyQuaternion(it.obj.getWorldQuaternion(new THREE.Quaternion()));
-  const drop=Math.tan(vfov/2)*d*(innerWidth<700?.32:.18);   // look a little low so the piece sits above the panel
+  const drop=Math.tan(vfov/2)*d*(!sidePanel?(it.kind==='art'?.49:.32):.18);   // look a little low so the piece sits above the panel
   const pos=c.clone().addScaledVector(n,d);pos.y=Math.max(1.1,Math.min(3.2,c.y+(it.kind==='rec'||it.kind==='radio'?.45:0)));
   const look=c.clone();look.y-=drop;
-  if(innerWidth>=900){const side=new THREE.Vector3().crossVectors(n,new THREE.Vector3(0,1,0)).normalize();const off=Math.tan(vfov/2)*aspect*d*.24;look.addScaledVector(side,off);pos.addScaledVector(side,off);}
-  if(innerWidth>=900)look.y+=drop*.9;
+  if(sidePanel){const side=new THREE.Vector3().crossVectors(n,new THREE.Vector3(0,1,0)).normalize();const off=-Math.tan(vfov/2)*aspect*d*.36;look.addScaledVector(side,off);pos.addScaledVector(side,off);look.y+=drop*.9;}
   return {pos,look};
 }
 function tweenTo(pose,ms=1300,queue=[]){const p0=camPos.clone(),l0=camLook.clone(),t0=performance.now();anim={p0,l0,p1:pose.pos.clone(),l1:pose.look.clone(),t0,ms,queue};}
@@ -1041,7 +1041,7 @@ function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||
 /* ---------------------------------------------------------- ui */
 const ui={panel:$('#panel'),pt:$('#pt'),pm:$('#pm'),hint:$('#hint'),scene:$('#scene')};
 const ORDER=['u1','u3','u2','u8','u4','u5','u6','u7','signup'];
-const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||k==='mic'||k==='prints'||(k&&k.startsWith&&k.startsWith('vin'));
+const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||k==='mic'||k==='prints'||!!(k&&k.startsWith&&k.startsWith('vin'));
 const DOOR_OUT=new THREE.Vector3(-4.4,1.65,-6.5),DOOR_IN=new THREE.Vector3(-7.3,1.63,-6.5);
 
 // zones: the auction room and theater live far away; only the room you're in is drawn and lit
@@ -1105,7 +1105,7 @@ function show(k){ensureRoom(k);if(!ITEMS[k])return;const was=cur;if(k==='rn'&&wa
   if(it.kind==='audoor'){setTimeout(()=>show('auction'),10);return;}
   if(it.kind==='auction'){const lb_=$('#aulight');if(lb_){lb_.textContent=LIGHTS.aulot.on?'Light off':'Light on';lb_.onclick=()=>LIGHTS.aulot.set(!LIGHTS.aulot.on);}AUC.load();setTimeout(()=>AUC.ui(),30);if(au.paused&&!DM.live&&was!=='auction')setTimeout(()=>{const ok=btns.map((b,i)=>b.disabled?-1:i).filter(i=>i>=0);if(ok.length&&au.paused)play(ok[Math.floor(Math.random()*ok.length)]);},900);}
   const kx=it.kind==='listen'||it.kind==='autt'||it.kind==='apcrate'?'rec':it.kind;
-  ui.panel.className='panel k-'+it.kind;
+  ui.panel.className='panel k-'+it.kind;setSheet(sheetMin);
   document.querySelectorAll('.x').forEach(x=>x.hidden=x.dataset.x!==kx);
   $('.pnav').hidden=false;$('#proom').textContent=k==='lobby'?'Back outside':(k==='listen'||k==='auction'||k==='theater'||k==='apt'||k==='rn'||k==='cases')?'Elevator':'Step back';{const sub=ORDER.indexOf(k)<0;$('#pprev').hidden=sub;$('#pnext').hidden=sub;}ui.panel.hidden=false;
   history.replaceState&&history.replaceState(null,'','#'+k);}
