@@ -112,6 +112,68 @@ var SITE = {
   // Shop: art = photo in the art/ folder, link = checkout link (leave "" until ready)
   merch: [
     { name: "Untitled 03 Tee", art: "art/03.jpg", price: "$35", link: "" }
-  ]
+  ],
+  // SANCTUARY SESSIONS (rooftop). Add a resource by copying a line.
+  sanctuary: {
+    documentary: { link: "", title: "Sanctuary Sessions" }, // paste the YouTube link: it goes to the top of the theater
+    tenancyLink: "",  // Stripe payment link, $10/month
+    courses: [],      // { title, blurb, price:"$40", buy:"https://..." }
+    downloads: [],    // { title, note, url:"music/free/beat.mp3" }
+    resources: [
+      { id: "web", title: "Website development", items: [
+        {"title": "MDN: Learn web development", "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development", "note": "HTML, CSS and JavaScript from zero"},
+        {"title": "freeCodeCamp", "url": "https://www.freecodecamp.org/", "note": "Free interactive coding courses"},
+        {"title": "GitHub Pages", "url": "https://pages.github.com/", "note": "Host a site from a GitHub repo"}
+      ] },
+      { id: "prod", title: "Music production", items: [
+        {"title": "Ableton: Learning Music", "url": "https://learningmusic.ableton.com/", "note": "Beats, melody and structure in the browser"},
+        {"title": "Ableton: Learning Synths", "url": "https://learningsynths.ableton.com/", "note": "How synths work, hands on"},
+        {"title": "musictheory.net", "url": "https://www.musictheory.net/", "note": "Theory lessons and exercises"}
+      ] },
+      { id: "mix", title: "Mixing and mastering", items: [
+        {"title": "iZotope Learn", "url": "https://www.izotope.com/en/learn.html", "note": "Mixing and mastering tutorials from a plugin company"},
+        {"title": "Sound On Sound: Techniques", "url": "https://www.soundonsound.com/techniques", "note": "Recording and mixing articles"}
+      ] },
+      { id: "sync", title: "Sync licensing companies", items: [
+        {"title": "Musicbed", "url": "https://www.musicbed.com/", "note": "Licensing for film and ads"},
+        {"title": "Marmoset", "url": "https://www.marmosetmusic.com/", "note": "Licensing and music agency"},
+        {"title": "Songtradr", "url": "https://www.songtradr.com/", "note": "Licensing company"},
+        {"title": "Pond5", "url": "https://www.pond5.com/", "note": "Stock marketplace with music"}
+      ] },
+      { id: "dist", title: "Labels and independent distribution", items: [
+        {"title": "DistroKid", "url": "https://distrokid.com/", "note": "Distributor"},
+        {"title": "TuneCore", "url": "https://www.tunecore.com/", "note": "Distributor"},
+        {"title": "CD Baby", "url": "https://cdbaby.com/", "note": "Distributor"},
+        {"title": "UnitedMasters", "url": "https://unitedmasters.com/", "note": "Distributor"},
+        {"title": "The Orchard", "url": "https://www.theorchard.com/", "note": "Distribution and label services"},
+        {"title": "The MLC", "url": "https://www.themlc.com/", "note": "Collects US streaming mechanicals for songwriters"}
+      ] },
+      { id: "mkt", title: "Artist marketing", items: [
+        {"title": "Spotify for Artists", "url": "https://artists.spotify.com/", "note": "Your Spotify profile, stats and playlist pitching"},
+        {"title": "Apple Music for Artists", "url": "https://artists.apple.com/", "note": "Your Apple Music profile and stats"},
+        {"title": "YouTube Creators", "url": "https://www.youtube.com/creators/", "note": "Official guides for growing a channel"}
+      ] },
+      { id: "gal", title: "Galleries and exhibitions", items: [
+        {"title": "CaFÉ", "url": "https://www.callforentry.org/", "note": "Online calls for entry"},
+        {"title": "1708 Gallery", "url": "https://www.1708gallery.org/", "note": "319 W Broad St, Richmond, VA"}
+      ] },
+      { id: "grant", title: "Grants and funding", items: [
+        {"title": "Virginia Commission for the Arts", "url": "https://vca.virginia.gov/grants/", "note": "State arts grants"},
+        {"title": "National Endowment for the Arts", "url": "https://www.arts.gov/grants", "note": "Federal arts grants"},
+        {"title": "Creative Capital", "url": "https://creative-capital.org/", "note": "Funding for artists"},
+        {"title": "NYFA", "url": "https://www.nyfa.org/", "note": "Artist opportunities and resources"}
+      ] },
+      { id: "biz", title: "Creative business development", items: [
+        {"title": "SBA Business Guide", "url": "https://www.sba.gov/business-guide", "note": "Plan, launch and run a business"},
+        {"title": "SCORE", "url": "https://www.score.org/", "note": "Small business mentoring"},
+        {"title": "US Copyright Office", "url": "https://www.copyright.gov/", "note": "Register your work"}
+      ] },
+      { id: "ai", title: "AI tools and automation", items: [
+        {"title": "Claude", "url": "https://claude.ai/", "note": "Writing, research and building"},
+        {"title": "ChatGPT", "url": "https://chatgpt.com/", "note": "General assistant"},
+        {"title": "Zapier", "url": "https://zapier.com/", "note": "Connect apps and automate steps"}
+      ] }
+    ]
+  }
 };
 
