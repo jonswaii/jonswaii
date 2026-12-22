@@ -53,3 +53,5 @@
 .scene[data-floor=R] .panel{background:#211f22f5;color:#f1e6d5;border-color:#87736a}.scene[data-floor=R] .panel .pbtn{background:#393337;color:#f1e6d5;border-color:#6c5e57}
 .elev .eb[data-f=R] b{font-size:inherit}
 @media(max-width:600px){.res-head{padding:17px 14px 12px}.res-content{padding:14px}.res-tabs{padding:6px;gap:2px}.res-tabs button{font-size:12px}.res-art img{height:112px}.res-row{flex-wrap:wrap}.res-row div{flex:1 1 100%}.resident-pill{font-size:10px;padding:8px}.mix-modal section{padding:10px}.mix-eq{gap:4px}}
+
+.scene[data-floor=R] .panel .ph b{color:#f6ecdc;font-family:Georgia,serif;font-size:1.6rem;font-weight:500}.scene[data-floor=R] .panel .ph span{color:#cbbda9}.scene[data-floor=R] .panel .pmin{background:#40383a;color:#f0e8d8}.res-modal{scrollbar-color:#8b7960 transparent;scrollbar-width:thin}

@@ -1,7 +1,7 @@
 // JON SWAII — the inside of his head. A loft gallery in real 3D.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { installExpansion } from './expansion.js?v=resident1';
+import { installExpansion } from './expansion.js?v=resident2';
 
 const $ = (s) => document.querySelector(s);
 const SITE = window.SITE || {};
@@ -1075,7 +1075,15 @@ function roofRoom(){
  const g=new THREE.Group();g.name='rooftop';g.position.set(100,0,-100);g.userData.zone='roof';scene.add(g);
  const r=mulberry(955),basic=color=>new THREE.MeshBasicMaterial({color}),concrete=std({color:'#555252',roughness:.94}),iron=std({color:'#242328',roughness:.58,metalness:.45}),brick=std({color:'#544143',roughness:.97});
  const dummy=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({visible:false}));g.add(dummy);dummy.position.set(0,0,-1);
- const city=[],city2=[],windows=[],glow=[],seams=[],dots=[];
+ const city=[],city2=[],windows=[],glow=[],seams=[],dots=[],distant=[],cornices=[],unlit=[],frames=[];
+ // Textured materials use small, reusable canvases rather than external assets.
+ const surface=cnv(512,512),pc=surface.getContext('2d'),rand=mulberry(73);pc.fillStyle='#817c77';pc.fillRect(0,0,512,512);
+ for(let i=0;i<22000;i++){const v=85+Math.floor(rand()*100);pc.fillStyle='rgba('+v+','+(v-3)+','+(v-6)+',.2)';pc.fillRect(rand()*512,rand()*512,1+rand()*2,1+rand()*2);}
+ for(let i=0;i<29;i++){const x=rand()*512,y=rand()*512,d=17+rand()*70,gr=pc.createRadialGradient(x,y,0,x,y,d);gr.addColorStop(0,'rgba(15,12,10,.17)');gr.addColorStop(1,'rgba(15,12,10,0)');pc.fillStyle=gr;pc.fillRect(x-d,y-d,d*2,d*2);}
+ const paving=tex(surface,{rep:true});paving.repeat.set(7,6);concrete.map=paving;concrete.color.set('#98918c');concrete.needsUpdate=true;
+ const sky=cnv(32,512),sk=sky.getContext('2d'),sg=sk.createLinearGradient(0,0,0,512);sg.addColorStop(0,'#0b1123');sg.addColorStop(.36,'#121d37');sg.addColorStop(.50,'#3f4255');sg.addColorStop(.55,'#5c4b4d');sg.addColorStop(.62,'#191e30');sg.addColorStop(1,'#0c1423');sk.fillStyle=sg;sk.fillRect(0,0,32,512);
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(50,32,24),new THREE.MeshBasicMaterial({map:tex(sky),side:THREE.BackSide,depthWrite:false,toneMapped:false}));dome.renderOrder=-10;g.add(dome);
+
  function B(w,h,d,m,pos){return box(w,h,d,m,pos,g);}
  B(16,.32,13,concrete,[0,-.17,0]);
  // parapet and steel cap, weathered terrace with tiled concrete joints
@@ -1083,25 +1091,35 @@ function roofRoom(){
  for(const x of [-7.8,7.8]){B(.34,.85,12,brick,[x,.43,0]);B(.48,.075,12.2,iron,[x,.89,0]);}
  for(let i=-7;i<=7;i+=2)seams.push([i,.002,0,.018,.008,12]);
  for(let z=-5;z<=5;z+=2)seams.push([0,.002,z,15.5,.008,.018]);
- for(const z of [-5.77,5.77])for(let y=.12;y<.8;y+=.17)seams.push([0,y,z,15.2,.012,.012]);
+ for(const z of [-5.77,5.77])for(let y=.12;y<.8;y+=.17){seams.push([0,y,z,15.2,.012,.012]);for(let x=-7.4+(Math.floor(y/.17)%2)*.25;x<7.6;x+=.5)seams.push([x,y+.084,z,.012,.15,.012]);}
+ for(const x of [-7.61,7.61])for(let y=.12;y<.8;y+=.17){seams.push([x,y,0,.012,.012,11.8]);for(let z=-5.6+(Math.floor(y/.17)%2)*.25;z<5.8;z+=.5)seams.push([x,y+.084,z,.012,.15,.012]);}
  // Roof access housing behind the viewer, vent ducts, bench, warm lanterns.
  B(3.3,3.1,2.4,brick,[4.7,1.55,4.5]);B(1.1,2.2,.09,iron,[4.7,1.15,3.25]);B(3.55,.13,2.6,iron,[4.7,3.15,4.5]);
- B(2.6,.12,.64,std({color:'#76583e',roughness:.75}),[-3,.56,-3.6]);for(const x of [-4.05,-1.95])B(.12,.54,.56,iron,[x,.27,-3.6]);
+ const wood=std({color:'#76583e',roughness:.76,map:paving});
+ for(let k=0;k<5;k++)B(2.6,.085,.105,wood,[-3,.55,-3.89+k*.13]);
+ for(const x of [-4.05,-1.95]){B(.12,.54,.56,iron,[x,.27,-3.6]);B(.10,.62,.08,iron,[x,.82,-3.95]);}
+ for(let i=0;i<4;i++)B(2.6,.105,.085,wood,[-3,.85+i*.14,-3.97]);
+ B(1.2,.45,1.0,iron,[5.5,.225,-2.0]);for(let j=0;j<8;j++)B(.7,.035,.025,basic('#817b76'),[5.5,.11+j*.04,-1.49]);B(1.3,.07,1.1,iron,[5.5,.48,-2.0]);
+
  for(const x of [-6.6,6.6]){B(.35,.38,.35,iron,[x,.18,-5.2]);B(.13,.72,.13,iron,[x,.66,-5.2]);B(.31,.26,.31,basic('#ffc780'),[x,1.1,-5.2]);const l=new THREE.PointLight('#ffd19a',6,4,2);l.position.set(x,1.25,-5.2);g.add(l);}
  // Panoramic fictional city panorama, lit window grids on three sides.
+ for(let side=0;side<4;side++)for(let i=0;i<19;i++){const a=-34+i*3.9,b=34+rand()*7,w=2+rand()*3,h=8+rand()*19;let x,z;if(side===0){x=a;z=-b;}else if(side===1){x=b;z=a;}else if(side===2){x=a;z=b;}else{x=-b;z=a;}distant.push([x,-13+h/2,z,w,h,3+rand()*4]);}
  for(let side=0;side<4;side++)for(let i=0;i<13;i++){
  const a=-28+i*4.5+r()*2,b=15+r()*17,w=2.3+r()*3.9,d=2.3+r()*3.8,h=6+r()*17;
  let x,z; if(side===0){x=a;z=-b;}else if(side===1){x=b;z=a;}else if(side===2){x=a;z=b;}else{x=-b;z=a;}
  // Most buildings sit below the roof level; a few towers rise above it.
  const base=-13,top=base+h,cy=base+h/2;
  (i%3===0?city2:city).push([x,cy,z,w,h,d]);
- for(let y=base+1;y<top-.4;y+=1.1)for(let v=-w/2+.32;v<w/2-.2;v+=.65)if(r()>.48){
- const col=r()>.26?windows:glow;col.push([x+v,y,z+d/2+.012,.30,.42,.025],[x+v,y,z-d/2-.012,.30,.42,.025]);}
+ cornices.push([x,top-.12,z,w+.14,.16,d+.14]);
+ for(let y=base+1;y<top-.4;y+=1.1)for(let v=-w/2+.32;v<w/2-.2;v+=.65){
+ const col=r()>.48?(r()>.26?windows:glow):unlit;col.push([x+v,y,z+d/2+.018,.31,.46,.025],[x+v,y,z-d/2-.018,.31,.46,.025]);frames.push([x+v,y,z+d/2+.033,.025,.46,.015],[x+v,y,z-d/2-.033,.025,.46,.015]);}
+ if(i%4===1){cornices.push([x,top+.22,z,w*.63,.45,d*.64]);city2.push([x,top+.72,z,w*.55,1.1,d*.55]);}
+
  for(let y=base+1;y<top-.2;y+=1.2)for(let v=-d/2+.4;v<d/2-.3;v+=.8)if(r()>.6)windows.push([x+w/2+.012,y,z+v,.025,.39,.29],[x-w/2-.012,y,z+v,.025,.39,.29]);
  if(i%5===0){city2.push([x,top+.6,z,.14,1.2,.14]);dots.push([x,top+1.2,z,.15,.12,.15]);}
  }
- finishBatch(g,basic('#202a39'),city);finishBatch(g,basic('#303748'),city2);finishBatch(g,basic('#8a806a'),windows);finishBatch(g,basic('#d7ab6d'),glow);finishBatch(g,basic('#c34234'),dots);finishBatch(g,basic('#353538'),seams);
- const moon=new THREE.Mesh(new THREE.SphereGeometry(1.25,24,12),basic('#e2ddc5'));moon.position.set(-18,18,-35);g.add(moon);
+ finishBatch(g,basic('#282c3e'),distant);finishBatch(g,basic('#222b39'),city);finishBatch(g,basic('#343d4b'),city2);finishBatch(g,basic('#48505a'),cornices);finishBatch(g,basic('#121b29'),unlit);finishBatch(g,basic('#303640'),frames);finishBatch(g,basic('#8a806a'),windows);finishBatch(g,basic('#d7ab6d'),glow);finishBatch(g,basic('#c34234'),dots);finishBatch(g,basic('#353538'),seams);
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(.7,24,12),basic('#e2ddc5'));moon.position.set(-18,18,-35);g.add(moon);
  // Small stars outside the terrace, retained in one buffer.
  const pts=[];for(let i=0;i<180;i++){const a=r()*Math.PI*2,y=11+r()*24,rad=42;pts.push(Math.cos(a)*rad,y,Math.sin(a)*rad);}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));g.add(new THREE.Points(geo,new THREE.PointsMaterial({color:'#b9c1cc',size:.045,transparent:true,opacity:.65})));
