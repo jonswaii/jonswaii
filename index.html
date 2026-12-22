@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Permanent+Marker&family=Reenie+Beanie&family=Archivo+Black&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="building.css?v=art22">
+<link rel="stylesheet" href="building.css?v=entry23">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -239,7 +239,18 @@
   <circle cx="330" cy="575" r="5" fill="#e58aa6" opacity=".8"/><circle cx="338" cy="580" r="2" fill="#e58aa6" opacity=".8"/>
 </g>
 <g class="door-hit" id="door" tabindex="0" role="button" aria-label="Open the door and go inside"><g class="door-panel"><path class="ln draw" pathLength="1" d="M168 560 L168 400 L232 400 L232 560 Z" style="fill:#9fb0b8;fill-opacity:.55;animation-delay:0.74s"/><path class="ln draw thin" pathLength="1" style="animation-delay:0.84s" d="M176 410 L224 410 L224 480 L176 480 Z M176 492 L224 492 L224 548 L176 548 Z"/><path class="ln draw thin" pathLength="1" style="animation-delay:0.94s" d="M182 420 L196 404 M190 440 L216 414 M200 462 L220 442"/><circle class="ln draw" pathLength="1" style="animation-delay:1.04s" cx="222" cy="486" r="3"/><path class="ln draw thin" pathLength="1" style="animation-delay:1.04s" d="M186 430 L200 418 L214 430 M186 430 L186 452 L214 452 L214 430"/><text class="fade" x="200" y="474" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8" letter-spacing="1">LOBBY</text></g><rect x="158" y="390" width="84" height="170" fill="transparent"/></g></svg>
-    <div class="knock" id="knock">Tap the door to come in.</div>
+    <div class="entry">
+      <button class="entry-door" type="button" id="entry-open">Enter the building</button>
+      <p class="knock" id="knock" role="status" aria-live="polite">Tap the door or enter here.</p>
+      <details class="entry-directory"><summary>Building directory</summary><nav aria-label="Building floors">
+        <a href="#lobby"><b>L</b>Lobby</a><a href="#u1"><b>2</b>Gallery</a>
+        <a href="#listen"><b>3</b>Studio</a><a href="#theater"><b>4</b>Movie theater</a>
+        <a href="#rn"><b>5</b>Remarkable Nobody</a><a href="#apt"><b>6</b>Jon’s apartment</a>
+        <a href="#auction"><b>PH</b>Auction room</a><a href="#cases"><b>B</b>Cold Case</a>
+      </nav></details>
+      <div class="entry-fallback" id="entry-fallback" hidden><a href="drops/">Art drop map</a><a href="https://www.youtube.com/@jonswaii">YouTube</a><a href="https://open.spotify.com/artist/4YPy9SFT4BXfXqGPImfPQm">Spotify</a><a href="https://www.instagram.com/jonswaii/">Instagram</a></div>
+      <noscript><p class="knock">Enable JavaScript to explore the 3D building. <a href="drops/">Open the art drop map.</a></p></noscript>
+    </div>
   </div>
   <div class="hint" id="hint">Tap a piece to walk up to it. Drag to look around. There’s more behind you.</div>
   <button class="snd" type="button" id="snd" aria-pressed="true">Sound on</button>
@@ -274,13 +285,58 @@
 <script src="config.js?v=art22"></script>
 <script>
 (function(){
-  var scene=document.getElementById('scene'),door=document.getElementById('door');
-  var tries=0;function go(){if(!scene.classList.contains('ready')&&tries++<40){document.getElementById('knock').textContent='Unlocking…';setTimeout(go,300);return;}
-    scene.classList.add('in');window.enterGallery&&window.enterGallery();}
-  door.addEventListener('click',go);
-  door.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
-  var h=location.hash.slice(1),map={art:'u1',records:'rec',video:'tv'};h=map[h]||h;
-  if(h){var t=setInterval(function(){if(scene.classList.contains('ready')){clearInterval(t);go();window.galleryDeep&&window.galleryDeep(h);}},150);}
+  var scene=document.getElementById('scene'),door=document.getElementById('door'),
+      outside=document.getElementById('outside'),button=document.getElementById('entry-open'),
+      status=document.getElementById('knock'),fallback=document.getElementById('entry-fallback');
+  var timer=0,started=0,target='',waiting=false;
+  var map={art:'u1',records:'rec',video:'tv',gallery:'u1',studio:'listen',theatre:'theater'};
+  function message(text,state){status.textContent=text;status.dataset.state=state||'';}
+  function fail(){
+    clearTimeout(timer);waiting=false;scene.classList.remove('in');
+    message('The 3D building couldn’t load. Reload and try again.','error');
+    button.textContent='Try again';fallback.hidden=false;
+  }
+  function attempt(){
+    clearTimeout(timer);
+    if(scene.classList.contains('ready')&&typeof window.enterGallery==='function'){
+      waiting=false;
+      try{
+        scene.classList.add('in');window.enterGallery();
+        if(target&&typeof window.galleryDeep==='function')window.galleryDeep(target);
+        message('Tap the door or enter here.');button.textContent='Enter the building';fallback.hidden=true;
+      }catch(e){console.error('Building entrance',e);fail();}
+      return;
+    }
+    if(Date.now()-started>=20000){fail();return;}
+    message('Unlocking the building…','loading');
+    timer=setTimeout(attempt,250);
+  }
+  function go(key){
+    if(scene.classList.contains('in'))return;
+    target=map[key]||key||'';
+    if(!waiting){started=Date.now();waiting=true;}
+    attempt();
+  }
+  function enter(){
+    if(status.dataset.state==='error'&&!scene.classList.contains('ready')){location.reload();return;}
+    go('');
+  }
+  door.addEventListener('click',enter);button.addEventListener('click',enter);
+  door.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();enter();}});
+  outside.querySelectorAll('.entry-directory nav a').forEach(function(a){
+    a.addEventListener('click',function(e){
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();go(a.getAttribute('href').slice(1));
+    });
+  });
+  new MutationObserver(function(){
+    var inside=scene.classList.contains('in');
+    if(inside&&outside.contains(document.activeElement)){
+      var elevator=document.getElementById('elbtn');if(!elevator.hidden)elevator.focus({preventScroll:true});
+    }
+    outside.inert=inside;
+  }).observe(scene,{attributes:true,attributeFilter:['class']});
+  var h=location.hash.slice(1);if(h)go(h);
 })();
 </script>
 <script src="js/prints.js?v=art22"></script>
