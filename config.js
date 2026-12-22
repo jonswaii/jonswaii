@@ -36,6 +36,13 @@ var SITE = {
   // Voicemail on the payphone: an mp3 in music/ (leave "" and it plays a bar from one of the songs)
   voicemail: "",
 
+  // Exhibition openings. Add real dates only; a visitor may save to their calendar.
+  // { id:"opening-001", title:"Exhibition title", start:"2027-01-15T19:00:00-05:00",
+  //   end:"2027-01-15T20:30:00-05:00", description:"Details", room:"gallery" }
+  exhibitions: [],
+  // Optional per-track stems: stems: [{name:"Drums", file:"music/stems/track-drums.wav"}]
+  // Only publish files you want visitors to hear. No automatic stem separation.
+
   // Listening party: everyone in the building hears it at the same moment.
   // start: date/time with your timezone, e.g. "2026-12-19T20:00:00-05:00". minutes: how long it runs.
   party: { title: "", start: "", file: "", minutes: 60 },
@@ -106,3 +113,4 @@ var SITE = {
     { name: "Untitled 03 Tee", art: "art/03.jpg", price: "$35", link: "" }
   ]
 };
+
