@@ -1137,7 +1137,7 @@ function roofRoom(){
 }
 
 let SANC=null;
-function loadSanctuary(){if(SANC||loadSanctuary.p)return;loadSanctuary.p=import('./sanctuary.js?v=s6').then(m=>{SANC=m.install({THREE,scene,camera,$,site:SITE,net:NET,me:NET.me,camPos,camLook,stopAnim:()=>{anim=null;},minimize:()=>setSheet(true),expand:()=>setSheet(false),soundOn:()=>SND.on,hush:()=>{if(!au.paused)au.pause();try{DM.stop();}catch(e){}},isOn:()=>INROOF(cur)&&ui.scene.classList.contains('in'),track:(a,b)=>TRACK.add(a,b)});SANC.build();scene.updateMatrixWorld(true);}).catch(e=>{console.error('sanctuary',e);const st=$('#sanctuary-status');if(st)st.textContent='The live rooftop didn’t load. Refresh to try again.';});}
+function loadSanctuary(){if(SANC||loadSanctuary.p)return;loadSanctuary.p=import('./sanctuary.js?v=s7').then(m=>{SANC=m.install({THREE,scene,camera,$,site:SITE,net:NET,me:NET.me,camPos,camLook,stopAnim:()=>{anim=null;},minimize:()=>setSheet(true),expand:()=>setSheet(false),soundOn:()=>SND.on,hush:()=>{if(!au.paused)au.pause();try{DM.stop();}catch(e){}},isOn:()=>INROOF(cur)&&ui.scene.classList.contains('in'),track:(a,b)=>TRACK.add(a,b)});SANC.build();scene.updateMatrixWorld(true);}).catch(e=>{console.error('sanctuary',e);const st=$('#sanctuary-status');if(st)st.textContent='The live rooftop didn’t load. Refresh to try again.';});}
 function ensureRoom(k){
   if(INROOF(k)&&!BUILT.roof){roofRoom();BUILT.roof=true;scene.updateMatrixWorld(true);loadSanctuary();}
   if(INAU(k)&&!BUILT.au){BUILT.au=true;try{auctionRoom();finishSafely('auction');scene.updateMatrixWorld(true);AUC.apply();drawSold(AUX.sold||[]);drawBook(AUX.book||[]);}catch(e){console.error('auction room',e);}}

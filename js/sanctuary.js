@@ -171,21 +171,24 @@ export function install(ctx){
 
  /* ---------- Orange Blind: one clock-synced set for everybody, and a very rude mouth ---------- */
  const SET=(cfg.set||[]).filter(s=>s&&s.file&&s.sec>5),TOTAL=SET.reduce((a,s)=>a+s.sec,0);
- const BARKS=['Who touched my sunglasses?!','That lighter was mine before it was yours, baby.','Clap or get off my roof.','I had allergies in 1976 and I got ‘em now. Mind your business.','You dance like you owe somebody money.','Tip jar’s empty. So is your schedule.','I’m not yelling, I’m FABULOUS.','Nice watch. Was it yours?','Somebody say something interesting before I leave you people.','I been fired from better roofs than this.'];
+ // same order as the recorded lines in music/ob/ (cfg.djVoice turns the audio on)
+ const BARKS=['Who the fuck touched my sunglasses?!','That lighter was mine before it was yours, baby. Prove me wrong, bitch.','Clap, or get the hell off my roof.','I had allergies in 1976, and I got ’em now. Mind your damn business!','You dance like you owe somebody money.','I’m not yelling! I’m fucking FABULOUS!','Somebody say something interesting before I leave you jive-ass turkeys up here.','Shit, I been fired from better roofs than this.','Reggie? Reggie, is that you? You still got my goddamn speakers!','I ain’t slept since Tuesday and I got forty business ideas. Forty! Ask me about the roller rink.','Oh, you an artist? Then where’s the art, sugar? ’Cause all I hear is talking.','Turn that shit UP! No, wait. That’s my job.'];
  const FALL=['Line’s busy, sugar. I got one ear for the record and none for you. Try me in a minute.','What? WHAT? I can’t hear you over how good I look. Try again.','I’m on my break. I’ve been on it since ‘78.'];
  const DJ={a:null,i:-1,log:[],loot:LS.get('sanc-loot',[]),bark:0,busy:false,
   now(){if(!TOTAL)return null;let t=(Date.now()/1000)%TOTAL;for(let i=0;i<SET.length;i++){if(t<SET[i].sec)return {i,t,s:SET[i]};t-=SET[i].sec;}return {i:0,t:0,s:SET[0]};},
   start(){if(!TOTAL||!ctx.soundOn()||guest()||this.held)return;ctx.hush();const n=this.now();if(!this.a){this.a=new Audio();this.a.preload='auto';}
    if(this.i!==n.i){this.i=n.i;this.a.src=n.s.file;}const seek=()=>{const m=this.now();if(m.i===this.i&&Math.abs(this.a.currentTime-m.t)>1.5)try{this.a.currentTime=m.t;}catch(e){}};
    if(this.a.readyState>=1)seek();else this.a.addEventListener('loadedmetadata',seek,{once:true});this.a.play().then(()=>{this.on=true;}).catch(()=>{this.on=false;});},
-  stop(){if(this.a)this.a.pause();this.on=false;this.i=-1;},
+  stop(){if(this.a)this.a.pause();if(this.v)this.v.pause();this.on=false;this.i=-1;},
   hold(v){if(this.held===v)return;this.held=v;if(v)this.stop();else if(S.joined)this.start();}, // quiet while a lesson is open
   tick(t){const E=S.set;if(!E)return;const beat=.5+.5*Math.sin(t/1000*Math.PI*3.6),p=this.on?beat:.2;
    E.dj.position.y=1.72+p*.035;E.dj.rotation.z=Math.sin(t/1000*Math.PI*1.8)*(this.on?.035:.012);E.platters.forEach(m=>m.rotation.z=-t/520);E.cones.forEach(c=>c.scale.setScalar(.85+p*.35));E.djLight.intensity=9+p*9;E.ball.rotation.y=t/1800;E.flecks.rotation.y=t/4200;E.beams.forEach((b,i)=>{b.material.opacity=.07+.05*Math.sin(t/900+i*1.6);});
    if(S.joined&&t-(this.chk||0)>1500){this.chk=t;const s=ctx.soundOn();if(!s&&this.on)this.stop();else if(s&&this.on&&this.now().i!==this.i)this.start();else if(s&&!this.on&&this.was===false)this.start();this.was=s;}
    if(this.bub&&Date.now()>this.bub.until){S.group.remove(this.bub.s);this.bub.s.material.map.dispose();this.bub=null;}
    if(guest()&&this.on)this.stop();
-   if(S.joined&&t>this.bark){if(this.bark)this.shout(BARKS[Math.floor(Math.random()*BARKS.length)]);this.bark=t+22000+Math.random()*26000;}},
+   if(S.joined&&t>this.bark){if(this.bark)this.yell();this.bark=t+22000+Math.random()*26000;}},
+  yell(){let k=Math.floor(Math.random()*BARKS.length);if(k===this.lastBark)k=(k+1)%BARKS.length;this.lastBark=k;this.shout(BARKS[k]);if(!cfg.djVoice||!ctx.soundOn()||this.held||guest())return;
+   const v=this.v||(this.v=new Audio());v.src='music/ob/'+(k+1)+'.mp3';if(this.a)this.a.volume=.3;const up=()=>{if(this.a)this.a.volume=1;};v.onended=v.onerror=up;v.play().catch(up);},
   shout(text,ms=6000){if(!S.group)return;if(this.bub){S.group.remove(this.bub.s);this.bub.s.material.map.dispose();}const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex(text),depthWrite:false,transparent:true}));s.scale.set(2.2,.69,1);s.position.set(BOOTH.x-.2,2.95,BOOTH.z);S.group.add(s);this.bub={s,until:Date.now()+ms};},
   async talk(text){this.log.push({role:'user',content:text.slice(0,300)});this.busy=true;let r='';
    try{const n=this.now(),c=site.supabase,ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
