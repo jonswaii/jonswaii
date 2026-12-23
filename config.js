@@ -130,7 +130,15 @@ var SITE = {
       { title: "More to Life", artist: "Jon Swaii", file: "music/more-to-life.mp3", sec: 107.9 }
     ],
     tenancyLink: "",  // Stripe payment link, $10/month
-    courses: [],      // { title, blurb, price:"$40", buy:"https://..." }
+    // Courses are sold one at a time, separate from the $10 tenancy. Add price and buy when one is ready.
+    courses: [
+      { id: "web", title: "Build a Crazy Website With AI", tag: "No coding", color: "#ff7a3c", blurb: "I built a whole 3D building in a month, mostly from my phone. I'll show you exactly how: the ideas, the prompts, the tools, and getting it live.", price: "", buy: "" },
+      { id: "biz", title: "Turn Your Art Into a Business", tag: "LLC to getting paid", color: "#3fc1b4", blurb: "Forming the LLC, the bank account, what to charge, and how to actually get paid for what you make.", price: "", buy: "" },
+      { id: "mix", title: "Record and Mix a Song at Home", tag: "Bedroom to finished", color: "#ff5c8a", blurb: "How I take a song from an idea to a finished record at home, start to finish.", price: "", buy: "" }
+    ],
+    // Guest DJ in the booth. Orange Blind steps aside between starts and ends. Mixes with other people's songs go on Mixcloud.
+    // Example: guest: { name: "DJ AJ", mixcloud: "https://www.mixcloud.com/NAME/MIX/", starts: "2027-01-08T20:00:00-05:00", ends: "2027-01-08T22:00:00-05:00" }
+    guest: null,
     downloads: [],    // { title, note, url:"music/free/beat.mp3" }
     resources: [
       { id: "web", title: "Website development", items: [
