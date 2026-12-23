@@ -6,6 +6,11 @@
 - `config.js` → `sanctuary`: documentary link, tenancy checkout link, courses, downloads, resources.
 - `admin.html`: reports, bans, stage applications, events, welcome beats, vault.
 
+## Courses
+- Tables `sanctuary_lessons`, `sanctuary_purchases`, `sanctuary_progress`, `sanctuary_course_links` (Supabase migrations `sanctuary_courses` and `sanctuary_fix_link_checks`).
+- Lesson video and text are only readable by owners, or by anyone when the lesson is free and published. `sanctuary_outline()` exposes titles only.
+- Edit lessons in `admin.html`. To sell one: make a Stripe payment link, add its `plink_` id to `sanctuary_course_links`, put its URL and price in `config.js`, and deploy the webhook.
+
 ## Rules
 Walking, waving and clapping need no account. Chat, messages, posts, profiles, blocks and reports need a signed-in resident.
 The visitor count is Realtime presence only. Nothing is simulated.

@@ -34,7 +34,7 @@ create or replace function public.sanc_profile_clean() returns trigger language 
 declare l jsonb; begin
   new.display_name:=btrim(new.display_name); new.updated_at:=now();
   for l in select * from jsonb_array_elements(new.links) loop
-    if jsonb_typeof(l)<>'string' or (l#>>'{}') !~ '^https://[^\s<>"]{3,300}$' then raise exception 'Links must be https URLs'; end if;
+    if jsonb_typeof(l)<>'string' or (l#>>'{}') !~ '^https://[^\s<>"]+$' then raise exception 'Links must be https URLs'; end if;
   end loop; return new; end $$;
 create trigger sanc_profile_clean before insert or update on public.sanctuary_profiles for each row execute function public.sanc_profile_clean();
 
@@ -120,7 +120,7 @@ create table if not exists public.sanctuary_posts(
   board text not null check (board in ('collab','jobs','events')),
   title text not null check (char_length(btrim(title)) between 3 and 120),
   body text not null check (char_length(btrim(body)) between 1 and 2000),
-  link text check (link is null or link ~ '^https://[^\s<>"]{3,300}$'),
+  link text check (link is null or link ~ '^https://[^\s<>"]+$'),
   event_at timestamptz, hidden boolean not null default false,
   created_at timestamptz not null default now());
 create index if not exists sanctuary_posts_board on public.sanctuary_posts(board,created_at desc);
@@ -155,7 +155,7 @@ create table if not exists public.sanctuary_stage_apps(
   user_id uuid not null references auth.users(id) on delete cascade,
   act_name text not null check (char_length(btrim(act_name)) between 2 and 80),
   discipline text not null,
-  link text check (link is null or link ~ '^https://[^\s<>"]{3,300}$'),
+  link text check (link is null or link ~ '^https://[^\s<>"]+$'),
   pitch text not null check (char_length(btrim(pitch)) between 10 and 1200),
   format text not null check (format in ('open_mic','showcase','performance')),
   status text not null default 'pending' check (status in ('pending','accepted','declined')),
@@ -190,7 +190,7 @@ create policy sv_tenant on public.sanctuary_vault for select to authenticated us
 create table if not exists public.sanctuary_beat_requests(
   user_id uuid primary key references auth.users(id) on delete cascade,
   vibe text not null check (char_length(btrim(vibe)) between 10 and 800),
-  reference_link text check (reference_link is null or reference_link ~ '^https://[^\s<>"]{3,300}$'),
+  reference_link text check (reference_link is null or reference_link ~ '^https://[^\s<>"]+$'),
   status text not null default 'requested' check (status in ('requested','in_progress','delivered')),
   delivered_url text check (delivered_url is null or delivered_url ~ '^https://'), created_at timestamptz not null default now());
 alter table public.sanctuary_beat_requests enable row level security;

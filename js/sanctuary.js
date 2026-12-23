@@ -175,10 +175,11 @@ export function install(ctx){
  const FALL=['Line’s busy, sugar. I got one ear for the record and none for you. Try me in a minute.','What? WHAT? I can’t hear you over how good I look. Try again.','I’m on my break. I’ve been on it since ‘78.'];
  const DJ={a:null,i:-1,log:[],loot:LS.get('sanc-loot',[]),bark:0,busy:false,
   now(){if(!TOTAL)return null;let t=(Date.now()/1000)%TOTAL;for(let i=0;i<SET.length;i++){if(t<SET[i].sec)return {i,t,s:SET[i]};t-=SET[i].sec;}return {i:0,t:0,s:SET[0]};},
-  start(){if(!TOTAL||!ctx.soundOn()||guest())return;ctx.hush();const n=this.now();if(!this.a){this.a=new Audio();this.a.preload='auto';}
+  start(){if(!TOTAL||!ctx.soundOn()||guest()||this.held)return;ctx.hush();const n=this.now();if(!this.a){this.a=new Audio();this.a.preload='auto';}
    if(this.i!==n.i){this.i=n.i;this.a.src=n.s.file;}const seek=()=>{const m=this.now();if(m.i===this.i&&Math.abs(this.a.currentTime-m.t)>1.5)try{this.a.currentTime=m.t;}catch(e){}};
    if(this.a.readyState>=1)seek();else this.a.addEventListener('loadedmetadata',seek,{once:true});this.a.play().then(()=>{this.on=true;}).catch(()=>{this.on=false;});},
   stop(){if(this.a)this.a.pause();this.on=false;this.i=-1;},
+  hold(v){if(this.held===v)return;this.held=v;if(v)this.stop();else if(S.joined)this.start();}, // quiet while a lesson is open
   tick(t){const E=S.set;if(!E)return;const beat=.5+.5*Math.sin(t/1000*Math.PI*3.6),p=this.on?beat:.2;
    E.dj.position.y=1.72+p*.035;E.dj.rotation.z=Math.sin(t/1000*Math.PI*1.8)*(this.on?.035:.012);E.platters.forEach(m=>m.rotation.z=-t/520);E.cones.forEach(c=>c.scale.setScalar(.85+p*.35));E.djLight.intensity=9+p*9;E.ball.rotation.y=t/1800;E.flecks.rotation.y=t/4200;E.beams.forEach((b,i)=>{b.material.opacity=.07+.05*Math.sin(t/900+i*1.6);});
    if(S.joined&&t-(this.chk||0)>1500){this.chk=t;const s=ctx.soundOn();if(!s&&this.on)this.stop();else if(s&&this.on&&this.now().i!==this.i)this.start();else if(s&&!this.on&&this.was===false)this.start();this.was=s;}
@@ -224,7 +225,7 @@ export function install(ctx){
   open(tab,opts){this.tab=tab||this.tab||'people';this.opts=opts||{};if(!this.dlg)this.make();if(!this.dlg.open)this.dlg.showModal();this.render();this.ready().catch(()=>{this.body.innerHTML='<p class="sx-note">The community desk is offline right now. Walking around still works.</p>';});},
   make(){const d=document.createElement('dialog');d.className='sx';d.setAttribute('aria-label','Sanctuary Sessions');
    d.innerHTML='<div class="sx-top"><div><small>SANCTUARY SESSIONS</small><b>The community floor</b></div><button type="button" class="sx-x" aria-label="Close">✕</button></div><nav class="sx-tabs" role="tablist"></nav><div class="sx-body"></div>';
-   document.body.append(d);this.dlg=d;this.body=d.querySelector('.sx-body');d.querySelector('.sx-x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close();});
+   document.body.append(d);this.dlg=d;this.body=d.querySelector('.sx-body');d.addEventListener('close',()=>{if(DJ.held){DJ.hold(false);this.body.textContent='';}});d.querySelector('.sx-x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close();});
    const tabs=[['people','People'],['dj','The DJ'],['courses','Courses'],['messages','Messages'],['boards','Boards'],['stage','Stage'],['resources','Resources'],['tenancy','Tenancy'],['profile','You']];
    const nav=d.querySelector('.sx-tabs');tabs.forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.dataset.t=k;b.textContent=l;b.onclick=()=>{this.tab=k;this.opts={};this.render();};nav.append(b);});},
   needAuth(why){if(this.user)return false;this.body.innerHTML='<div class="sx-card"><h3>Sign in to '+esc(why)+'</h3><p class="sx-note">Networking is free. Walking the roof needs no account; talking, messaging and posting do, so people can report and block.</p>'+
@@ -236,7 +237,7 @@ export function install(ctx){
    this.body.querySelector('#sx-code').onsubmit=async e=>{e.preventDefault();try{const c=await this.ready();const r=await c.auth.verifyOtp({email:this.body.querySelector('#sx-email').value.trim(),token:this.body.querySelector('#sx-otp').value.trim(),type:'email'});if(r.error)throw r.error;await this.setUser(r.data.user);this.render();}catch{msg('That code didn’t work. Use the newest email.');}};
    return true;},
   needProfile(){if(this.profile)return false;this.tab='profile';this.render('Make your profile first. It takes ten seconds.');return true;},
-  async render(note){const d=this.dlg;if(!d)return;d.querySelectorAll('.sx-tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===this.tab)));const B=this.body;B.innerHTML='<p class="sx-note">Loading…</p>';
+  async render(note){const d=this.dlg;if(!d)return;DJ.hold(false);d.querySelectorAll('.sx-tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===this.tab)));const B=this.body;B.innerHTML='<p class="sx-note">Loading…</p>';
    try{await this.ready();}catch{B.innerHTML='<p class="sx-note">The community desk is offline right now.</p>';return;}
    const fn=this['t_'+this.tab];if(fn)try{await fn.call(this,B,note);}catch(e){console.warn('sanctuary',e);B.innerHTML='<p class="sx-note">That didn’t load. Try again in a minute.</p>';}},
 
@@ -280,12 +281,32 @@ export function install(ctx){
    const go=async v=>{v=v.trim();if(!v||DJ.busy)return;const p=DJ.talk(v);this.t_dj(B);await p;if(this.tab==='dj'&&this.dlg.open)this.t_dj(B);};
    B.querySelector('form').onsubmit=e=>{e.preventDefault();go(B.querySelector('textarea').value);};B.querySelectorAll('.sx-chips button').forEach(b=>b.onclick=()=>go(b.dataset.say||b.textContent));},
 
-  /* Courses: each sold on its own; the waitlist uses the site's existing signup list */
-  async t_courses(B){const L=cfg.courses||[],i=this.opts.i??-1,order=L.map((c,k)=>k).sort((a,b)=>(b===i)-(a===i));
-   B.innerHTML='<h3>Learn from somebody who actually did it</h3><p class="sx-note">Taught by Jon. Each course is sold on its own. The $10 tenancy is separate.</p>'+order.map(k=>{const c=L[k];return '<div class="sx-card course" style="--c:'+esc(c.color||'#f3c56b')+'"><small class="sx-kick">'+esc(c.tag||'')+'</small><h3>'+esc(c.title)+'</h3><p>'+esc(c.blurb||'')+'</p>'+(okUrl(c.buy)?'<a class="pbtn wide tagit" href="'+esc(okUrl(c.buy))+'" target="_blank" rel="noopener">Get it'+(c.price?' · '+esc(c.price):'')+'</a>':'<form class="sx-form" data-c="'+k+'"><label>Email me when it drops<input type="email" required maxlength="120" autocomplete="email" value="'+esc(this.user&&this.user.email||'')+'"></label><button class="pbtn wide tagit">Tell me when it’s out</button><p class="sx-msg" role="status"></p></form>')+'</div>';}).join('');
-   B.querySelectorAll('form[data-c]').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const c=L[+f.dataset.c],m=f.querySelector('.sx-msg'),b=f.querySelector('button'),sb=net();if(!sb){m.textContent='Offline right now. Try again in a minute.';return;}b.disabled=true;
-     const {error}=await sb.from('signups').insert({contact:f.querySelector('input').value.trim(),name:S.me?S.me.n.slice(0,40):null,interests:['course: '+c.title],source:'course-'+(c.id||f.dataset.c),visitor_id:ctx.me});
-     if(error){b.disabled=false;m.textContent='That didn’t save. Try again.';}else{m.textContent='You’re on the list.';b.hidden=true;ctx.track&&ctx.track('course_waitlist',c.id);}});},
+  /* Courses: each sold on its own. Lesson videos and text only reach people who own the course (or on free lessons). */
+  async t_courses(B){const L=cfg.courses||[],c=this.client,want=this.opts.i??-1;
+   const [o,p,d]=await Promise.all([c.rpc('sanctuary_outline'),this.user?c.from('sanctuary_purchases').select('course,revoked'):{data:[]},this.user?c.from('sanctuary_progress').select('lesson_id'):{data:[]}]);
+   this.outline=o.data||[];this.owned=new Set((p.data||[]).filter(x=>!x.revoked).map(x=>x.course));this.done=new Set((d.data||[]).map(x=>x.lesson_id));
+   if(this.opts.course&&L.some(k=>k.id===this.opts.course))return this.course(B,L.find(k=>k.id===this.opts.course));
+   const order=L.map((x,k)=>k).sort((a,b)=>(b===want)-(a===want));
+   B.innerHTML='<h3>Learn from somebody who actually did it</h3><p class="sx-note">Taught by Jon. Each course is sold on its own. The $10 tenancy is separate.</p>'+order.map(k=>{const x=L[k],ls=this.outline.filter(l=>l.course===x.id),own=this.owned.has(x.id),fr=ls.some(l=>l.free&&l.published),dn=ls.filter(l=>this.done.has(l.id)).length;
+    return '<div class="sx-card course" style="--c:'+esc(x.color||'#f3c56b')+'"><small class="sx-kick">'+esc(x.tag||'')+(ls.length?' · '+ls.length+' lessons':'')+'</small><h3>'+esc(x.title)+'</h3><p>'+esc(x.blurb||'')+'</p>'+(own?bar(dn,ls.length):'')+(ls.length?'<button class="pbtn wide'+(own||fr?' tagit':'')+'" data-open="'+esc(x.id)+'">'+(own?(dn?'Keep going':'Start the course'):fr?'Watch the free lesson':'See every lesson')+'</button>':'')+'</div>';}).join('');
+   B.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{this.opts={course:b.dataset.open};this.render();});},
+  buy(x){const buy=okUrl(x.buy);if(this.owned.has(x.id))return '';
+   if(!buy)return '<form class="sx-form" data-wait><label>Email me when it drops<input type="email" required maxlength="120" autocomplete="email" value="'+esc(this.user&&this.user.email||'')+'"></label><button class="pbtn wide tagit">Tell me when it’s out</button><p class="sx-msg" role="status"></p></form>';
+   return this.user?'<a class="pbtn wide tagit" href="'+esc(buy+(buy.includes('?')?'&':'?')+'client_reference_id='+encodeURIComponent(this.user.id))+'" target="_blank" rel="noopener">Get the course'+(x.price?' · '+esc(x.price):'')+'</a><p class="sx-note">Secure checkout by Stripe. Come back here after you pay and tap <button class="sx-back" data-again>I paid, open it</button></p>':'<button class="pbtn wide tagit" data-signin>Sign in to get the course'+(x.price?' · '+esc(x.price):'')+'</button><p class="sx-note">The course opens on your account, so sign in first.</p>';},
+  course(B,x){const ls=this.outline.filter(l=>l.course===x.id),own=this.owned.has(x.id),dn=ls.filter(l=>this.done.has(l.id)).length;let sec=null;
+   B.innerHTML='<button class="sx-back" data-all>‹ All courses</button><div class="sx-card course" style="--c:'+esc(x.color||'#f3c56b')+'"><small class="sx-kick">'+esc(x.tag||'')+'</small><h3>'+esc(x.title)+'</h3><p>'+esc(x.blurb||'')+'</p>'+(own?bar(dn,ls.length):this.buy(x))+'</div><ol class="cl">'+ls.map(l=>{const can=l.published&&(own||l.free),h=l.section!==sec?'<li class="cl-s">'+esc(l.section)+'</li>':'';sec=l.section;
+     return h+'<li><button data-l="'+l.id+'"'+(can?'':' disabled')+'><i class="'+(this.done.has(l.id)?'ok':can?'go':'')+'">'+(this.done.has(l.id)?'✓':can?'▶':'')+'</i><b>'+esc(l.title)+'</b><span>'+(!l.published?'Coming soon':own?'':l.free?'Free':'Locked')+'</span></button></li>';}).join('')+'</ol>';
+   B.querySelector('[data-all]').onclick=()=>{this.opts={};this.render();};B.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>this.lesson(B,x,+b.dataset.l));this.wireBuy(B,x);},
+  wireBuy(B,x){const si=B.querySelector('[data-signin]');if(si)si.onclick=()=>{this.needAuth('get the course');};const ag=B.querySelector('[data-again]');if(ag)ag.onclick=()=>{this.opts={course:x.id};this.render();};
+   const f=B.querySelector('[data-wait]');if(f)f.onsubmit=async e=>{e.preventDefault();const m=f.querySelector('.sx-msg'),b=f.querySelector('button'),sb=net();if(!sb){m.textContent='Offline right now. Try again in a minute.';return;}b.disabled=true;
+     const {error}=await sb.from('signups').insert({contact:f.querySelector('input').value.trim(),name:S.me?S.me.n.slice(0,40):null,interests:['course: '+x.title],source:'course-'+x.id,visitor_id:ctx.me});
+     if(error){b.disabled=false;m.textContent='That didn’t save. Try again.';}else{m.textContent='You’re on the list.';b.hidden=true;ctx.track&&ctx.track('course_waitlist',x.id);}};},
+  async lesson(B,x,id){B.innerHTML='<p class="sx-note">Loading…</p>';const {data:l}=await this.client.from('sanctuary_lessons').select('*').eq('id',id).maybeSingle();if(!l){B.innerHTML='<button class="sx-back">‹ Back</button><p class="sx-note">That lesson isn’t open on this account.</p>';B.querySelector('.sx-back').onclick=()=>this.course(B,x);return;}
+   DJ.hold(true);const open=this.outline.filter(q=>q.course===x.id&&q.published&&(this.owned.has(x.id)||q.free)),nx=open[open.findIndex(q=>q.id===id)+1],dn=this.done.has(id);
+   B.innerHTML='<button class="sx-back">‹ '+esc(x.title)+'</button><p class="sx-kick">'+esc(l.section)+'</p><h3>'+esc(l.title)+'</h3>'+video(l.video_url,l.title)+'<div class="cl-body">'+md(l.body)+'</div><div class="sx-row">'+(this.user?'<button class="pbtn'+(dn?'':' tagit')+'" data-done>'+(dn?'Done ✓':'Mark it done')+'</button>':'')+(nx?'<button class="pbtn" data-next>Next: '+esc(nx.title)+'</button>':'')+'</div>'+(!this.owned.has(x.id)&&!nx?'<div class="sx-card course" style="--c:'+esc(x.color||'#f3c56b')+';margin-top:18px"><h3>Want the rest?</h3>'+this.buy(x)+'</div>':'');
+   B.scrollTop=0;B.querySelector('.sx-back').onclick=()=>{DJ.hold(false);this.course(B,x);};this.wireBuy(B,x);
+   const db=B.querySelector('[data-done]');if(db)db.onclick=async()=>{db.disabled=true;const was=this.done.has(id);const r=was?await this.client.from('sanctuary_progress').delete().eq('user_id',this.user.id).eq('lesson_id',id):await this.client.from('sanctuary_progress').insert({user_id:this.user.id,lesson_id:id});db.disabled=false;if(!r.error){was?this.done.delete(id):this.done.add(id);db.textContent=was?'Mark it done':'Done ✓';db.classList.toggle('tagit',was);}};
+   const nb=B.querySelector('[data-next]');if(nb)nb.onclick=()=>this.lesson(B,x,nx.id);},
 
   /* Messages */
   async t_messages(B){if(this.needAuth('message artists')||this.needProfile())return;const c=this.client,me=this.user.id;this.unread=0;const hb=$('#sanctuary-hub');if(hb)delete hb.dataset.badge;
@@ -362,6 +383,15 @@ export function install(ctx){
     this.profile=data;this.names.set(data.user_id,data);if(S.me){S.me.n=data.display_name;S.me.u=this.user.id;if(S.live&&S.joined)S.ch.track(meta());}f.querySelector('.sx-msg').textContent='Saved.';ui();};
    B.querySelector('#sx-out').onclick=async()=>{await this.client.auth.signOut({scope:'local'});await this.setUser(null);this.render();};}
  };
+ const bar=(a,b)=>'<div class="cl-bar"><i style="width:'+(b?Math.round(a/b*100):0)+'%"></i></div><p class="sx-note">'+a+' of '+b+' done</p>';
+ function video(u,t){u=okUrl(u||'');if(!u)return '';const x=new URL(u),h=x.hostname.replace(/^(www|m)\./,'');let src='';
+  if(h==='youtu.be'||h==='youtube.com'){const id=h==='youtu.be'?x.pathname.slice(1):(x.searchParams.get('v')||x.pathname.split('/').pop());if(/^[\w-]{11}$/.test(id))src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1';}
+  else if(h==='vimeo.com'){const m=x.pathname.match(/^\/(\d+)(?:\/(\w+))?/);if(m)src='https://player.vimeo.com/video/'+m[1]+(m[2]?'?h='+m[2]:'');}else if(h==='player.vimeo.com')src=u;
+  if(src)return '<div class="cl-vid"><iframe title="'+esc(t)+'" src="'+esc(src)+'" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>';
+  return '<div class="cl-vid"><video controls playsinline preload="metadata" src="'+esc(u)+'"></video></div>';}
+ // tiny safe formatter: everything is escaped first, then **bold**, lists and https links
+ function md(t){let out='',list='';const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g,(_,a,u)=>'<a href="'+u+'" target="_blank" rel="noopener">'+a+'</a>');const end=()=>{if(list){out+='</'+list+'>';list='';}};
+  String(t||'').split('\n').forEach(r=>{const s=r.trim(),u=s.match(/^[-*]\s+(.*)/),n=s.match(/^\d+\.\s+(.*)/),k=u?'ul':n?'ol':'';if(k){if(list!==k){end();out+='<'+k+'>';list=k;}out+='<li>'+inl((u||n)[1])+'</li>';}else{end();if(s)out+=/^#+\s/.test(s)?'<h4>'+inl(s.replace(/^#+\s/,''))+'</h4>':'<p>'+inl(s)+'</p>';}});end();return out;}
  function links(arr){const l=(arr||[]).map(okUrl).filter(Boolean);return l.length?'<ul class="sx-links">'+l.map(u=>'<li><a href="'+esc(u)+'" target="_blank" rel="noopener nofollow ugc">'+esc(new URL(u).hostname.replace(/^www\./,''))+' ↗</a></li>').join('')+'</ul>':'';}
  S.hub=HUB;
  return {tick,tap,build,state:S,hub:HUB};

@@ -49,6 +49,11 @@ img.thumb{width:64px;height:85px;object-fit:cover;border-radius:6px;float:right;
 <section class="card"><b>Inquiries</b><div id="inqtable"></div></section>
 <h2>The booth</h2>
 <section class="card"><p class="muted">Parts people dropped in the studio. Play them, download them, then mark each one. "Used" plus a song title puts the finished song in their pickup window. "Cooked" tells them it didn't fit.</p><div class="btns"><button class="ghost" id="boothload">Refresh</button></div><div id="boothlist"></div></section>
+<h2>Courses</h2>
+<section class="card"><b>Lessons</b><p class="muted">Tap a lesson, paste the video link (YouTube unlisted, Vimeo or an .mp4), write the notes, then publish.</p><label for="cz_c">Course</label><select id="cz_c"><option value="web">Build a Crazy Website With AI</option><option value="biz">Turn Your Art Into a Business</option><option value="mix">Record and Mix a Song at Home</option></select><div id="czlist"></div>
+<div id="czform" hidden><label for="cz_t">Title</label><input id="cz_t" maxlength="140"><label for="cz_s">Section</label><input id="cz_s" maxlength="120"><label for="cz_v">Video link</label><input id="cz_v" type="url" placeholder="https://"><label for="cz_b">Notes under the video</label><textarea id="cz_b" rows="8" style="width:100%;box-sizing:border-box;font:inherit"></textarea>
+<label><input type="checkbox" id="cz_f" style="width:auto"> Free for everybody</label><label><input type="checkbox" id="cz_p" style="width:auto"> Published</label><div class="btns"><button id="cz_save">Save lesson</button><button class="ghost" id="cz_x">Close</button></div></div><div class="btns"><button class="ghost" id="cz_new">Add a lesson</button></div></section>
+<section class="card"><b>Who has what</b><div id="czbuy"></div><label for="cz_e">Give somebody the picked course (their sign-in email)</label><input id="cz_e" type="email"><div class="btns"><button id="cz_gift">Give it</button><button class="ghost" id="cz_rev">Take it back</button></div></section><div class="msg" id="czmsg"></div>
 <h2>Sanctuary Sessions</h2>
 <section class="card"><b>Open reports</b><div id="sxrep"></div></section>
 <section class="card"><b>Stage applications</b><div id="sxapps"></div></section>
@@ -80,7 +85,7 @@ $('#piece').onchange=()=>{$('#start').value=Math.round(priceOf($('#piece').value
 async function unlock(){const p=$('#pass').value.trim()||pass;if(!p)return;$('#go').disabled=true;$('#gmsg').textContent='Checking…';
   const {data,error}=await sb.rpc('admin_check',{p_pass:p});$('#go').disabled=false;
   if(error||!data){$('#gmsg').textContent='Wrong passcode.';$('#gmsg').className='msg err';sessionStorage.removeItem('swaii-admin');return;}
-  pass=p;sessionStorage.setItem('swaii-admin',p);$('#gate').hidden=true;$('#app').hidden=false;loadAuction();loadPeople();loadBooth();loadSanc();
+  pass=p;sessionStorage.setItem('swaii-admin',p);$('#gate').hidden=true;$('#app').hidden=false;loadAuction();loadPeople();loadBooth();loadSanc();loadCourses();
   sb.channel('admin-auctions').on('postgres_changes',{event:'*',schema:'public',table:'auctions'},()=>loadAuction()).subscribe();}
 $('#go').onclick=unlock;$('#pass').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});if(pass){$('#pass').value=pass;unlock();}
 async function loadAuction(){const {data}=await sb.from('auctions').select('*').order('created_at',{ascending:false}).limit(1);A=data&&data[0];render();
@@ -117,6 +122,17 @@ async function loadPeople(){const {data}=await sb.rpc('admin_people',{p_pass:pas
   $('#nltable').innerHTML=data.signups.length?`<table><tr><th>Name</th><th>Contact</th><th>IG</th><th>Into</th><th>When</th></tr>${data.signups.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.instagram)}</td><td>${esc((r.interests||[]).join(', '))}</td><td class="muted">${fmt(r.created_at)}</td></tr>`).join('')}</table>`:'<p class="muted">Nobody yet.</p>';
   $('#inqtable').innerHTML=data.inquiries.length?`<table><tr><th>Who</th><th>Contact</th><th>About</th><th>Message</th></tr>${data.inquiries.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.kind)}${r.piece?': '+esc(r.piece):''}</td><td>${esc(r.message)}</td></tr>`).join('')}</table>`:'<p class="muted">None yet.</p>';}
 $('#copynl').onclick=async()=>{if(!people)return;const t=people.signups.map(r=>r.contact).join('\n');try{await navigator.clipboard.writeText(t);$('#copynl').textContent='Copied '+people.signups.length;}catch(e){prompt('Copy these:',t);}};
+
+/* courses */
+const CZ=async(a,d)=>{const {data,error}=await sb.rpc('sanctuary_courses_admin',{p_pass:pass,p_action:a,p_data:d||{}});const bad=error||(data&&data.error);$('#czmsg').textContent=bad?(data&&data.error?'Nobody has signed in with that email yet.':'That didn’t save. Check the fields.'):'';return bad?null:data;};
+let czAll=[],czId=null;
+async function loadCourses(){const [l,b]=[await CZ('list'),await CZ('buyers')];czAll=l||[];czDraw();$('#czbuy').innerHTML=b&&b.length?b.map(x=>'<div class="drop">'+esc(x.email)+' · '+esc(x.course)+' · '+(x.revoked?'removed':x.source==='gift'?'gift':'paid')+'</div>').join(''):'<p class="muted">Nobody yet.</p>';}
+function czDraw(){const c=$('#cz_c').value;$('#czlist').innerHTML=czAll.filter(l=>l.course===c).map(l=>`<div class="drop"><button class="ghost" data-cz="${l.id}" style="text-align:left;width:100%">${esc(l.title)}<br><span class="muted">${l.published?'Live':'Hidden'}${l.free?' · free':''}${l.video_url?'':' · no video'}</span></button></div>`).join('');document.querySelectorAll('[data-cz]').forEach(q=>q.onclick=()=>czEdit(czAll.find(l=>l.id===+q.dataset.cz)));}
+function czEdit(l){czId=l?l.id:null;$('#czform').hidden=false;$('#cz_t').value=l?l.title:'';$('#cz_s').value=l?l.section:'';$('#cz_v').value=l&&l.video_url||'';$('#cz_b').value=l?l.body:'';$('#cz_f').checked=!!(l&&l.free);$('#cz_p').checked=!!(l&&l.published);$('#czform').scrollIntoView({block:'center'});}
+$('#cz_c').onchange=()=>{$('#czform').hidden=true;czDraw();};$('#cz_new').onclick=()=>czEdit(null);$('#cz_x').onclick=()=>{$('#czform').hidden=true;};
+$('#cz_save').onclick=async()=>{const d={course:$('#cz_c').value,title:$('#cz_t').value.trim(),section:$('#cz_s').value.trim(),video_url:$('#cz_v').value.trim(),body:$('#cz_b').value,free:$('#cz_f').checked,published:$('#cz_p').checked};if(czId)d.id=czId;if(d.published&&!d.video_url&&!d.body.trim()){$('#czmsg').textContent='Add a video or some notes before you publish it.';return;}if(await CZ('save',d)){$('#czform').hidden=true;await loadCourses();$('#czmsg').textContent='Saved.';}};
+$('#cz_gift').onclick=async()=>{if($('#cz_e').value&&await CZ('gift',{email:$('#cz_e').value,course:$('#cz_c').value})){await loadCourses();$('#czmsg').textContent='They’ve got it.';}};
+$('#cz_rev').onclick=async()=>{if($('#cz_e').value&&confirm('Take it back?')&&await CZ('revoke',{email:$('#cz_e').value,course:$('#cz_c').value}))loadCourses();};
 
 /* Sanctuary Sessions */
 const SX=async(a,t,n)=>{const {data,error}=await sb.rpc('sanctuary_admin',{p_pass:pass,p_action:a,p_target:t==null?null:String(t),p_note:n??null});$('#sxmsg').textContent=error?'Sanctuary: that didn’t work.':'';return error?null:data;};
