@@ -659,3 +659,6 @@ dialog.sx::backdrop{background:rgba(5,6,10,.66)}
 .sanc-chat .pbtn{flex:none;width:auto;padding:0 14px;font-size:14px}.sanc-chat input{flex:1}
 #sanctuary-ui .tip{color:#c4bdb3;opacity:1}
 .sanc-who,.sanc-rep{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:4px 0}.sanc-who{font-weight:700}.sanc-rep{font-size:12px;text-decoration:underline;opacity:.75;margin-left:6px}
+.sanc-bar{display:none}.panel.min .sanc-bar:not([hidden]){display:grid;gap:8px}
+.sanc-bar p{margin:0;font-size:14px;color:#c4bdb3}.sanc-bar div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sanc-bar .pbtn{min-height:44px;padding:0 6px;font-size:14px}#sanctuary-b-you{background:#f3c56b!important;color:#15131a!important;border-color:#f3c56b!important}

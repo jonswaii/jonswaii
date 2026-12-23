@@ -78,7 +78,7 @@ export function install(ctx){
   S.ch.on('presence',{event:'sync'},sync)
    .on('broadcast',{event:'m'},({payload:p})=>{const o=S.people.get(p&&p.k);if(o&&typeof p.x==='number'&&typeof p.z==='number'){o.tx=clampX(p.x);o.tz=clampZ(p.z);o.r=+p.r||0;o.seen=Date.now();}})
    .on('broadcast',{event:'w'},({payload:p})=>{const o=S.people.get(p&&p.k);if(o)say(o,p.e==='clap'?'👏':'👋',2600);})
-   .subscribe(s=>{if(s==='SUBSCRIBED'){S.live=true;if(S.joined)S.ch.track(meta());}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){S.live=false;status('Live connection dropped. Reconnecting…');}});
+   .subscribe(s=>{if(s==='SUBSCRIBED'){S.live=true;if(S.joined)S.ch.track(meta());ui();}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){S.live=false;status('Live connection dropped. Reconnecting…');}});
   return true;}
  const clampX=v=>Math.max(-BX,Math.min(BX,+v||0)),clampZ=v=>Math.max(-BZ,Math.min(BZ,+v||0));
  function sync(){const st=S.ch.presenceState();const seen=new Set();let n=0;
@@ -147,6 +147,8 @@ export function install(ctx){
  function ui(){if(!panel)return;const form=$('#sanctuary-entry'),inside=$('#sanctuary-inside');if(form)form.hidden=S.joined;if(inside)inside.hidden=!S.joined;
   const n=S.count;const c=$('#sanctuary-count');if(c)c.textContent=S.live?(n===1&&S.joined?'Just you up here right now':n+' artist'+(n===1?'':'s')+' on the roof now'):'Connecting to the roof…';
   if(!S.joined)status(S.live?(n?n+' artist'+(n===1?' is':'s are')+' up here. Pick a name and walk in.':'Nobody on the roof yet. Be the first.'):'Networking is free. Pick a name and a discipline to walk in.');
+  const bar=$('#sanctuary-bar');if(bar){bar.hidden=!(S.on&&S.joined);$('#sanctuary-barcount').textContent=c?c.textContent:'';}
+  const you=HUB.user?(HUB.profile?'My profile':'Finish profile'):'Sign in';const by=$('#sanctuary-b-you');if(by)by.textContent=you;const si=$('#sanctuary-signin');if(si)si.textContent=HUB.user?you:'Sign in or make a free profile';
   const near=$('#sanctuary-near');if(near){const o=S.near;near.hidden=!o;if(o){near.querySelector('b').textContent=o.n;near.querySelector('span').textContent=DISCIPLINES[o.d];}}
   const chat=$('#sanctuary-say');if(chat)chat.placeholder=HUB.user?'Say something to the roof':'Sign in to talk · guests can wave';}
  function person(o){HUB.open('people',{presence:o});}
@@ -154,7 +156,8 @@ export function install(ctx){
   const nm=$('#sanctuary-name');if(nm&&!nm.value)nm.value=LS.get('sanc-name','');
   $('#sanctuary-entry').addEventListener('submit',e=>{e.preventDefault();const sel=$('#sanctuary-lane');const d=DISCIPLINES.indexOf(sel.value);const err=join(nm.value,d);status(err||'');if(!err){sel.value='';document.activeElement&&document.activeElement.blur();if(innerWidth<760)ctx.minimize&&ctx.minimize();}});
   $('#sanctuary-leave').onclick=()=>leave();
-  $('#sanctuary-hub').onclick=()=>HUB.open();
+  $('#sanctuary-hub').onclick=()=>HUB.open();$('#sanctuary-signin').onclick=$('#sanctuary-b-you').onclick=()=>HUB.open('profile');$('#sanctuary-b-people').onclick=()=>HUB.open('people');
+  $('#sanctuary-b-chat').onclick=()=>{ctx.expand&&ctx.expand();setTimeout(()=>{const f=$('#sanctuary-chatform');f&&f.scrollIntoView({block:'center'});},120);};
   $('#sanctuary-wave').onclick=()=>{if(!S.live||!S.joined)return;S.ch.send({type:'broadcast',event:'w',payload:{k:ctx.me,e:'wave'}});selfBubble('👋');};
   $('#sanctuary-clap').onclick=()=>{if(!S.live||!S.joined)return;S.ch.send({type:'broadcast',event:'w',payload:{k:ctx.me,e:'clap'}});selfBubble('👏');};
   $('#sanctuary-near').onclick=()=>S.near&&person(S.near);
@@ -207,7 +210,7 @@ export function install(ctx){
    '<form class="sx-form" id="sx-code" hidden><label>Code from the email<input inputmode="numeric" autocomplete="one-time-code" required id="sx-otp" maxlength="10"></label><button class="pbtn wide tagit">Sign in</button></form><p class="sx-msg" id="sx-am" role="status"></p></div>';
    const msg=t=>this.body.querySelector('#sx-am').textContent=t;
    this.body.querySelector('#sx-login').onsubmit=async e=>{e.preventDefault();msg('Sending…');try{const c=await this.ready();const r=await c.auth.signInWithOtp({email:this.body.querySelector('#sx-email').value.trim(),options:{emailRedirectTo:'https://jonswaii.com/resident/',shouldCreateUser:true}});if(r.error)throw r.error;
-     this.body.querySelector('#sx-code').hidden=false;msg('Check your email. Type the code here, or open the link in this browser.');}catch(err){msg(err&&err.status===429?'Too many tries. Wait a minute.':'Sign-ups are opening soon, so that email couldn’t go out. You can still walk the roof, wave and clap.');}};
+     this.body.querySelector('#sx-code').hidden=false;msg('Check your email. Type the code here, or open the link in this browser.');}catch(err){msg(err&&err.status===429?'Too many tries. Wait a minute.':'That email didn’t go out. Check the address and try again in a minute.');}};
    this.body.querySelector('#sx-code').onsubmit=async e=>{e.preventDefault();try{const c=await this.ready();const r=await c.auth.verifyOtp({email:this.body.querySelector('#sx-email').value.trim(),token:this.body.querySelector('#sx-otp').value.trim(),type:'email'});if(r.error)throw r.error;await this.setUser(r.data.user);this.render();}catch{msg('That code didn’t work. Use the newest email.');}};
    return true;},
   needProfile(){if(this.profile)return false;this.tab='profile';this.render('Make your profile first. It takes ten seconds.');return true;},
