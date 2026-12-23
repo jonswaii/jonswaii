@@ -12,10 +12,12 @@
 - Edit lessons in `admin.html`. To sell one: make a Stripe payment link, add its `plink_` id to `sanctuary_course_links`, put its URL and price in `config.js`, and deploy the webhook.
 
 ## Song requests
-- Members upload their own MP3/M4A in the DJ tab. Jon approves it in `admin.html`, then the artist hits play and the whole roof hears it in sync.
-- Schema lives in Supabase migrations `sanctuary_song_requests` and `sanctuary_song_no_swap` (tables `sanctuary_tracks`, `sanctuary_deck`; private bucket `sanctuary-songs`).
-- Limits: 20 s to 8 min, 20 MB, 5 uploads a day, one song at a time, 20 minutes between spins per person.
-- `supabase/functions/sanctuary-song-sign` lets the admin page play songs waiting for approval.
+- Members upload their own MP3/M4A in the DJ tab. It plays right away for the whole roof, or joins the line if somebody is on. Jon can take songs down in `admin.html`.
+- Signed-in people get one skip vote and one up-next vote. More than half of the signed-in people on the roof skips it. Votes and the line are in `sanctuary_votes` and `sanctuary_line`; the public tally is on `sanctuary_deck`.
+- The crowd size for a skip comes from the voter's browser, so a determined cheater with an account could force a skip.
+- Schema lives in Supabase migrations `sanctuary_song_requests`, `sanctuary_song_no_swap` and `sanctuary_songs_instant_and_votes` (tables `sanctuary_tracks`, `sanctuary_deck`; private bucket `sanctuary-songs`).
+- Limits: 20 s to 8 min, 20 MB, 5 uploads a day, one song at a time, 10 minutes between spins per person.
+- `supabase/functions/sanctuary-song-sign` lets the admin page play uploaded songs.
 - Orange Blind's recorded lines are `music/ob/N.mp3`; `djVoice` in `config.js` is how many exist. Lines past that show as text only.
 
 ## Rules

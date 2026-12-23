@@ -180,26 +180,38 @@ export function install(ctx){
  const POOL=[...Array(20).keys(),15,16,17,18,19],pickOf=a=>a[Math.floor(Math.random()*a.length)];
  const FALL=['Line’s busy, sugar. I got one ear for the record and none for you. Try me in a minute.','What? WHAT? I can’t hear you over how good I look. Try again.','I’m on my break. I’ve been on it since ‘78.'];
  const DJ={a:null,i:-1,log:[],loot:LS.get('sanc-loot',[]),bark:0,busy:false,
-  // a member's approved song beats the set; the start time lives in the database so everyone hears the same second
-  live(){const d=this.deck,n=Date.now();return d&&d.url&&n>=d.start&&n<d.end?d:null;},
-  now(){const d=this.live();if(d)return {i:'d'+d.start,t:(Date.now()-d.start)/1000,s:{title:d.title,artist:d.artist,file:d.url},deck:true};if(!TOTAL)return null;let t=(Date.now()/1000)%TOTAL;for(let i=0;i<SET.length;i++){if(t<SET[i].sec)return {i,t,s:SET[i]};t-=SET[i].sec;}return {i:0,t:0,s:SET[0]};},
-  async loadDeck(){try{const c=await HUB.ready();const {data:d}=await c.from('sanctuary_deck').select('track_id,starts_at,ends_at').eq('id',1).maybeSingle();
-    if(!d||!d.track_id||Date.parse(d.ends_at)<=Date.now()){this.deck=null;return;}const start=Date.parse(d.starts_at);if(this.deck&&this.deck.start===start&&this.deck.end===Date.parse(d.ends_at))return;
-    const {data:k}=await c.from('sanctuary_tracks').select('title,artist,path').eq('id',d.track_id).maybeSingle();if(!k)return;const {data:u}=await c.storage.from('sanctuary-songs').createSignedUrl(k.path,1800);if(!u||!u.signedUrl)return;
-    this.deck={start,end:Date.parse(d.ends_at),title:k.title,artist:k.artist,url:u.signedUrl};if(start>Date.now()-3000&&S.joined)this.yell(pickOf([20,21]));}catch(e){console.warn('deck',e);}},
+  // songs from the line beat the set; times live in the database so everyone hears the same second
+  decks:[],line:[],skip:{},shift:0,my:{},
+  live(){const n=Date.now();return this.decks.find(d=>n>=d.start&&n<d.end)||null;},
+  pend(){const n=Date.now();return this.decks.find(d=>d.start>n)||null;},
+  now(){const d=this.live();if(d)return {i:'d'+d.start,t:(Date.now()-d.start)/1000,left:(d.end-Date.now())/1000,s:{title:d.title,artist:d.artist,file:d.url},deck:d};if(!TOTAL)return null;
+   const T=Date.now()/1000+this.shift;let t=T%TOTAL;for(let i=0;i<SET.length;i++){if(t<SET[i].sec)return {i,t,left:SET[i].sec-t,s:SET[i],key:i+'@'+Math.round(T-t)};t-=SET[i].sec;}return {i:0,t:0,left:1,s:SET[0],key:'0'};},
+  async loadDeck(){const q=this.seq=(this.seq||0)+1;try{const c=await HUB.ready();const {data:d}=await c.from('sanctuary_deck').select('*').eq('id',1).maybeSingle();if(!d||q!==this.seq)return;
+    this.shift=+d.shift||0;this.line=d.line||[];this.skip=d.skip||{};this.chk=0;const start=Date.parse(d.starts_at)||0,end=Date.parse(d.ends_at)||0,n=Date.now();
+    if(end<=n||(!d.track_id&&d.set_i==null)){this.decks=[];this.paint();return;}
+    const old=this.decks.find(x=>x.start===start);if(old){old.end=end;this.decks=this.decks.filter(x=>x===old||x.end<=start+50);this.paint();return;}
+    const keep=this.decks.filter(x=>x.end<=start+50);this.decks=keep;let e;
+    if(d.track_id){const {data:k}=await c.from('sanctuary_tracks').select('title,artist,path,user_id').eq('id',d.track_id).maybeSingle();if(!k||q!==this.seq)return;const {data:u}=await c.storage.from('sanctuary-songs').createSignedUrl(k.path,1800);if(!u||!u.signedUrl||q!==this.seq)return;e={title:k.title,artist:k.artist,url:u.signedUrl,by:k.user_id};}
+    else{const k=SET[d.set_i];if(!k){this.paint();return;}e={title:k.title,artist:k.artist||'Jon Swaii',url:k.file};}
+    this.decks=[...keep,{...e,start,end}];this.paint();if(e.by&&start>Date.now()-3000&&S.joined)this.yell(pickOf([20,21]));}catch(e){console.warn('deck',e);}},
+  paint(){if(HUB.dlg&&HUB.dlg.open&&HUB.tab==='dj'&&this.vt)this.vt.paint();},
+  voters(){const u=new Set();for(const o of S.people.values())if(o.u)u.add(o.u);if(HUB.user)u.add(HUB.user.id);return Math.max(1,u.size);},
   watchDeck(){this.loadDeck();if(this.sub)return;HUB.ready().then(c=>{if(this.sub)return;this.sub=c.channel('sanc-deck').on('postgres_changes',{event:'UPDATE',schema:'public',table:'sanctuary_deck'},()=>this.loadDeck()).subscribe();}).catch(()=>{});},
   start(){if(!ctx.soundOn()||guest()||this.held)return;const n=this.now();if(!n)return;ctx.hush();if(!this.a){this.a=new Audio();this.a.preload='auto';}
-   if(this.i!==n.i){this.i=n.i;this.a.onerror=n.deck?()=>{this.deck=null;}:null;this.a.src=n.s.file;}const seek=()=>{const m=this.now();if(m.i===this.i&&Math.abs(this.a.currentTime-m.t)>1.5)try{this.a.currentTime=m.t;}catch(e){}};
+   const up=this.pend();if(!n.deck&&up&&up.start-Date.now()<2500){this.a.pause();this.i=-2;return;} // hush right before the next one drops
+   if(this.i!==n.i){this.i=n.i;this.a.onerror=n.deck?()=>{this.decks=this.decks.filter(x=>x!==n.deck);}:null;this.a.src=n.s.file;}const seek=()=>{const m=this.now();if(m.i===this.i&&Math.abs(this.a.currentTime-m.t)>.5)try{this.a.currentTime=m.t;}catch(e){}};
    if(this.a.readyState>=1)seek();else this.a.addEventListener('loadedmetadata',seek,{once:true});this.a.play().then(()=>{this.on=true;}).catch(()=>{this.on=false;});},
   stop(){if(this.a)this.a.pause();if(this.v)this.v.pause();this.on=false;this.i=-1;},
   hold(v){if(this.held===v)return;this.held=v;if(v)this.stop();else if(S.joined)this.start();}, // quiet while a lesson is open
   tick(t){const E=S.set;if(!E)return;const beat=.5+.5*Math.sin(t/1000*Math.PI*3.6),p=this.on?beat:.2;
    E.dj.position.y=1.72+p*.035;E.dj.rotation.z=Math.sin(t/1000*Math.PI*1.8)*(this.on?.035:.012);E.platters.forEach(m=>m.rotation.z=-t/520);E.cones.forEach(c=>c.scale.setScalar(.85+p*.35));E.djLight.intensity=9+p*9;E.ball.rotation.y=t/1800;E.flecks.rotation.y=t/4200;E.beams.forEach((b,i)=>{b.material.opacity=.07+.05*Math.sin(t/900+i*1.6);});
-   const dk=this.live();if(!!dk!==!!this.up){const was=this.up;this.up=dk?dk.artist:'';if(dk)E.setGuest(dk.artist,'ON THE DECKS');else{guest()?E.setGuest(cfg.guest.name):E.setBooth();if(was&&S.joined)this.yell(pickOf([22,23]));}}
-   if(S.joined&&t-(this.chk||0)>(this.up||this.deck?400:1500)){this.chk=t;const s=ctx.soundOn();if(!s&&this.on)this.stop();else if(s&&this.on&&this.now().i!==this.i)this.start();else if(s&&!this.on&&this.was===false)this.start();this.was=s;}
+   const dk=this.live(),ks=dk?dk.start:0;if(ks!==(this.up||0)){const was=this.mem;this.up=ks;this.mem=!!(dk&&dk.by);if(this.mem)E.setGuest(dk.artist,'ON THE DECKS');else{guest()?E.setGuest(cfg.guest.name):E.setBooth();if(was&&S.joined)this.yell(pickOf([22,23]));}}
+   if(S.joined&&t-(this.chk||0)>(this.decks.length||this.line.length?400:1500)){this.chk=t;if(t>(this.poll||0)){this.poll=t+20000;this.loadDeck();}const nw=this.now();if(nw&&nw.i!==this.pi){this.pi=nw.i;this.paint();}
+    if(nw&&this.line.length&&!this.pend()&&nw.left<3&&Date.now()>(this.ask||0)){this.ask=Date.now()+4000;setTimeout(()=>HUB.ready().then(c=>c.rpc('sanctuary_next')).then(()=>this.loadDeck()).catch(()=>{}),Math.random()*500);}
+    const s=ctx.soundOn();if(!s&&this.on)this.stop();else if(s&&this.on&&this.now().i!==this.i)this.start();else if(s&&!this.on&&this.was===false)this.start();this.was=s;}
    if(this.bub&&Date.now()>this.bub.until){S.group.remove(this.bub.s);this.bub.s.material.map.dispose();this.bub=null;}
    if(guest()&&this.on)this.stop();
-   if(S.joined&&t>this.bark){if(this.bark&&!this.up)this.yell();this.bark=t+(this.bark?22000+Math.random()*26000:6500);}},
+   if(S.joined&&t>this.bark){if(this.bark&&!this.mem&&!this.pend())this.yell();this.bark=t+(this.bark?22000+Math.random()*26000:6500);}},
   // iPhones only let a sound play later if it was first started by a tap, so prime it on the walk-in tap
   unlock(){if(!cfg.djVoice||this.v)return;const v=this.v=new Audio('music/ob/1.mp3');v.muted=true;v.play().then(()=>{v.pause();v.currentTime=0;v.muted=false;}).catch(()=>{v.muted=false;});},
   yell(want){let k=want??pickOf(POOL);if(want==null&&k===this.lastBark)k=(k+1)%20;this.lastBark=k;this.shout(BARKS[k]);if(k>=(+cfg.djVoice||0)||!ctx.soundOn()||this.held||guest())return;
@@ -288,33 +300,50 @@ export function install(ctx){
     B.querySelector('.sx-msg').textContent=error?'That didn’t go through. Try again.':'Sent. Thank you.';if(!error)B.querySelector('form').hidden=true;};},
 
   /* The DJ */
-  async t_dj(B,note){const G=guest()?cfg.guest:null,n=G?null:DJ.now(),L=DJ.log;const box=B.querySelector('.sg')||this.songs();
+  async t_dj(B,note){const G=guest()?cfg.guest:null,n=G?null:DJ.now(),L=DJ.log;const box=B.querySelector('.sg')||this.songs(),vt=B.querySelector('.vt')||this.votes();
    const keep=B.querySelector('.dj-guest');const gh=G?'<div class="sx-card dj-guest"><small class="sx-kick">GUEST DJ ON NOW</small><h3>'+esc(G.name)+'</h3>'+(/^https:\/\/www\.mixcloud\.com\//.test(G.mixcloud||'')?'<iframe title="'+esc(G.name)+' mix" width="100%" height="120" style="border:0" allow="autoplay" src="https://www.mixcloud.com/widget/iframe/?feed='+encodeURIComponent(G.mixcloud)+'"></iframe>':'')+'</div>':'';
-   B.innerHTML='<div class="dj-slot">'+(keep?'':gh)+'</div><div class="sx-card dj-card"><small class="sx-kick">IN THE BOOTH</small><h3>Orange Blind</h3>'+(n?'<p>Playing now: <b>'+esc(n.s.title)+'</b>'+(n.s.artist?' · '+esc(n.s.artist):'')+'</p>':'')+(DJ.loot.length?'<p class="dj-loot">Stolen from you so far: '+DJ.loot.map(esc).join(', ')+'</p>':'')+'</div><div class="sg-slot"></div>'+
+   B.innerHTML='<div class="dj-slot">'+(keep?'':gh)+'</div><div class="sx-card dj-card"><small class="sx-kick">IN THE BOOTH</small><h3>Orange Blind</h3>'+(DJ.loot.length?'<p class="dj-loot">Stolen from you so far: '+DJ.loot.map(esc).join(', ')+'</p>':'')+'</div><div class="sg-slot"></div>'+
     '<ol class="sx-thread dj-thread" aria-live="polite">'+(L.length?'':'<li>What do you want? I’m working.</li>')+L.map(m=>'<li class="'+(m.role==='user'?'me':'')+'">'+esc(m.content)+'</li>').join('')+(DJ.busy?'<li class="dj-wait">Lighting something, one second…</li>':'')+'</ol>'+
     '<div class="sx-chips"><button>Roast me</button><button data-say="Roast battle. Three rounds. You go first, I clap back, and after round three you judge it honestly and say who won.">Roast battle</button><button>What is this song?</button><button>Give me my stuff back</button></div>'+
     '<form class="sx-form sx-send"><textarea required maxlength="300" rows="2" placeholder="Say something to him" aria-label="Message Orange Blind"></textarea><button class="pbtn tagit"'+(DJ.busy?' disabled':'')+'>Say it</button></form><p class="sx-note">He’s an AI character and he’s mean to everybody. Don’t tell him anything private.</p>';
-   if(keep)B.querySelector('.dj-slot').append(keep);B.querySelector('.sg-slot').append(box);
+   if(keep)B.querySelector('.dj-slot').append(keep);B.querySelector('.sg-slot').append(...(G?[box]:[vt,box]));
    const th=B.querySelector('.dj-thread');th.scrollTop=th.scrollHeight;
    const go=async v=>{v=v.trim();if(!v||DJ.busy)return;const p=DJ.talk(v);this.t_dj(B);await p;if(this.tab==='dj'&&this.dlg.open)this.t_dj(B);};
-   B.querySelector('form').onsubmit=e=>{e.preventDefault();go(B.querySelector('textarea').value);};B.querySelectorAll('.sx-chips button').forEach(b=>b.onclick=()=>go(b.dataset.say||b.textContent));},
+   B.querySelector('.sx-send').onsubmit=e=>{e.preventDefault();go(B.querySelector('.sx-send textarea').value);};B.querySelectorAll('.sx-chips button').forEach(b=>b.onclick=()=>go(b.dataset.say||b.textContent));},
 
-  /* Play your song: upload, Jon approves, then the artist puts it on for the whole roof */
+  /* The crowd runs the music: vote to skip, vote for what plays next. One of each per signed-in person */
+  votes(){const el=document.createElement('div');el.className='sx-card vt';DJ.vt=el;let msg='';
+   const vote=async(b,a,ok)=>{if(!this.user){this.tab='profile';this.render();return;}b.disabled=true;const {data:r,error}=await this.client.rpc('sanctuary_vote',a);const e=error?'x':r&&r.error;msg=e?({gone:'That one’s already gone.',signin:'Sign in again first.'}[e]||'That didn’t work. Try again.'):ok(r||{});await DJ.loadDeck();el.paint();};
+   el.paint=()=>{const n=DJ.now(),open=el.querySelector('details')?.open,L=DJ.line,k=DJ.skip||{};if(!n){el.innerHTML='<h3>Up next</h3><p>Nothing’s on yet. Play your song below.</p>';return;}
+    const mine=n.deck&&this.user&&n.deck.by===this.user.id,cur=k.key&&(n.deck?k.key[0]==='d':k.key==='s'+n.key),house=SET.map((x,i)=>[x,i]).filter(([x,i])=>i!==n.i&&!L.some(l=>l.set_i===i));
+    const row=(t,a,v,attr,my)=>'<li><b>'+esc(t)+'</b><span>'+esc(a||'Jon Swaii')+(v?' · '+v+(v===1?' vote':' votes'):'')+'</span><button class="pbtn" '+attr+(my?' disabled':'')+'>'+(my?'Voted':'Vote')+'</button></li>';
+    el.innerHTML='<small class="sx-kick">PLAYING NOW</small><h3>'+esc(n.s.title)+'</h3><p>'+esc(n.s.artist||'Jon Swaii')+'</p><div class="sx-row"><button class="pbtn" data-skip>'+(mine?'Take my song off':'Vote to skip')+'</button>'+(n.deck&&n.deck.by&&!mine?'<button class="sx-back" data-rs>Report song</button>':'')+'</div>'+(cur?'<p class="vt-n">'+k.n+' of '+k.need+' skip votes</p>':'')+
+     '<h4>Up next</h4>'+(L.length?'<ul class="vt-l">'+L.map(l=>{const h=l.set_i!=null?SET[l.set_i]||{}:l;return row(h.title||'A song',h.artist,l.votes,'data-next="'+esc(l.id)+'"',DJ.my.next===l.id||(l.set_i!=null&&DJ.my.next==='s'+l.set_i));}).join('')+'</ul><p class="sx-note">Most votes plays next.</p>':'<p>Nobody’s in line. Play yours, or vote for one of Jon’s.</p>')+
+     (house.length?'<details'+(open?' open':'')+'><summary>Vote for one of Jon’s songs</summary><ul class="vt-l">'+house.map(([x,i])=>row(x.title,x.artist,0,'data-set="'+i+'"',false)).join('')+'</ul></details>':'')+'<p class="sx-msg" role="status">'+esc(msg)+'</p>';msg='';
+    el.querySelector('[data-skip]').onclick=e=>{const w=DJ.now();vote(e.currentTarget,{p_kind:'skip',p_key:w.key||null,p_crowd:DJ.voters(),p_left:w.deck?0:w.left},r=>r.skipped?'Skipped. The crowd has spoken.':'Your vote’s in. '+r.n+' of '+r.need+'.');};
+    const rs=el.querySelector('[data-rs]');if(rs)rs.onclick=()=>this.report('post','song: '+n.s.title,n.deck.by);
+    el.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>vote(b,{p_kind:'next',p_key:b.dataset.next},()=>{DJ.my.next=b.dataset.next;return 'Your vote’s in.';}));
+    el.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>vote(b,{p_kind:'next',p_set:+b.dataset.set,p_secs:SET[+b.dataset.set].sec},()=>{DJ.my.next='s'+b.dataset.set;return 'Your vote’s in.';}));};
+   el.paint();return el;},
+
+  /* Play your song: upload it and it plays, or joins the line if somebody's on */
   songs(){const el=document.createElement('div');el.className='sx-card sg';
    const paint=async msg=>{if(!this.user||!this.profile){el.innerHTML='<h3>Play your song</h3><p>Got a track? Put it on for the whole roof. Your own music only.</p><button class="pbtn wide tagit">'+(this.user?'Make your profile first':'Sign in to play it')+'</button>';el.querySelector('button').onclick=()=>{this.tab='profile';this.render();};return;}
-     const {data}=await this.client.from('sanctuary_tracks').select('*').eq('user_id',this.user.id).order('created_at',{ascending:false});const T=data||[],up=DJ.live(),st={pending:'Waiting on Jon',approved:'Approved',declined:'Not this one'};
-     el.innerHTML='<h3>Play your song</h3><p>Put your own track on and the whole roof hears it. Jon listens first.</p>'+(T.length?'<ul class="sg-l">'+T.map(k=>'<li><b>'+esc(k.title)+'</b><span>'+st[k.status]+(k.spins?' · played '+k.spins+(k.spins===1?' time':' times'):'')+'</span>'+(k.status==='approved'?'<button class="pbtn tagit" data-spin="'+k.id+'"'+(up?' disabled':'')+'>'+(up?'Decks are busy':'Play it for everybody')+'</button>':'')+'<button class="sx-back" data-rm="'+k.id+'">Remove</button></li>').join('')+'</ul>':'')+
-      (T.length<5?'<details'+(T.length?'':' open')+'><summary>Add a song</summary><form class="sx-form"><label>Song title<input required maxlength="80"></label><label>Artist name<input required maxlength="40" value="'+esc(this.profile.display_name)+'"></label><label>MP3 or M4A, up to 20 MB<input type="file" required accept=".mp3,.m4a,audio/mpeg,audio/mp4"></label><label class="sx-check"><input type="checkbox" required> I made this and it’s mine to play, samples included</label><button class="pbtn wide tagit">Send it to Jon</button></form></details>':'')+'<p class="sx-msg" role="status">'+esc(msg||'')+'</p>';
+     const {data}=await this.client.from('sanctuary_tracks').select('*').eq('user_id',this.user.id).order('created_at',{ascending:false});const T=data||[],st={approved:'Ready',declined:'Taken down'};
+     el.innerHTML='<h3>Play your song</h3><p>Put your own track on and the whole roof hears it. If somebody’s on, you go in line.</p>'+(T.length?'<ul class="sg-l">'+T.map(k=>'<li><b>'+esc(k.title)+'</b><span>'+(st[k.status]||'')+(k.spins?' · played '+k.spins+(k.spins===1?' time':' times'):'')+'</span>'+(k.status==='approved'?'<button class="pbtn tagit" data-spin="'+k.id+'">Play it for everybody</button>':'')+'<button class="sx-back" data-rm="'+k.id+'">Remove</button></li>').join('')+'</ul>':'')+
+      (T.length<5?'<details'+(T.length?'':' open')+'><summary>Add a song</summary><form class="sx-form"><label>Song title<input required maxlength="80"></label><label>Artist name<input required maxlength="40" value="'+esc(this.profile.display_name)+'"></label><label>MP3 or M4A, up to 20 MB<input type="file" required accept=".mp3,.m4a,audio/mpeg,audio/mp4"></label><label class="sx-check"><input type="checkbox" required> I made this and it’s mine to play, samples included</label><button class="pbtn wide tagit">Play it for everybody</button></form></details>':'')+'<p class="sx-msg" role="status">'+esc(msg||'')+'</p>';
      const say=t=>el.querySelector('.sx-msg').textContent=t;
-     el.querySelectorAll('[data-spin]').forEach(b=>b.onclick=async()=>{b.disabled=true;const {data:r,error}=await this.client.rpc('sanctuary_spin',{p_track:b.dataset.spin});const e=error?'x':r&&r.error;if(!e){await DJ.loadDeck();say('You’re on in 3, 2, 1. Close this and watch.');}else{b.disabled=false;say({busy:'Somebody’s on the decks. Try when they’re done.',wait:'You just went. Give it 20 minutes and let somebody else up.',signin:'Sign in again first.'}[e]||'That didn’t work. Try again.');}});
+     const spin=async id=>{const {data:r,error}=await this.client.rpc('sanctuary_spin',{p_track:id});const e=error?'x':r&&r.error;if(!e){await DJ.loadDeck();return r&&r.queued?'You’re in line. Get people to vote for you.':'You’re on in 3, 2, 1. Close this and watch.';}
+       return {inline:'You already got one in line.',wait:'You just went. Give it 10 minutes and let somebody else up.',signin:'Sign in again first.'}[e]||'That didn’t work. Try again.';};
+     el.querySelectorAll('[data-spin]').forEach(b=>b.onclick=async()=>{b.disabled=true;say(await spin(b.dataset.spin));b.disabled=false;});
      el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return;}const k=T.find(x=>x.id===b.dataset.rm);const {error}=await this.client.from('sanctuary_tracks').delete().eq('id',k.id);if(!error)await this.client.storage.from('sanctuary-songs').remove([k.path]);paint(error?'Couldn’t remove it.':'Gone.');});
      const f=el.querySelector('form');if(f)f.onsubmit=async e=>{e.preventDefault();const i=f.querySelectorAll('input'),file=i[2].files[0],btn=f.querySelector('button');if(!file)return;const ext=/\.m4a$/i.test(file.name)?'m4a':/\.mp3$/i.test(file.name)?'mp3':'';
        if(!ext)return say('That’s not an MP3 or M4A.');if(file.size>20971520)return say('That file’s over 20 MB. Export a smaller MP3.');btn.disabled=true;say('Checking the song…');
        const secs=await new Promise(ok=>{const a=new Audio(),u=URL.createObjectURL(file),end=v=>{URL.revokeObjectURL(u);ok(v);};a.preload='metadata';a.onloadedmetadata=()=>end(a.duration);a.onerror=()=>end(0);setTimeout(()=>end(0),12000);a.src=u;});
        if(!(secs>=20&&secs<=480)){btn.disabled=false;return say(secs?'Songs need to be between 20 seconds and 8 minutes.':'Couldn’t read that file. Try an MP3.');}
        say('Uploading…');const path=this.user.id+'/'+Date.now()+'.'+ext,up=await this.client.storage.from('sanctuary-songs').upload(path,file,{contentType:ext==='mp3'?'audio/mpeg':'audio/mp4'});if(up.error){btn.disabled=false;return say('The upload didn’t go through. Try again.');}
-       const {error}=await this.client.from('sanctuary_tracks').insert({user_id:this.user.id,title:i[0].value.trim(),artist:i[1].value.trim(),path,secs:Math.round(secs*10)/10,original:true});
-       if(error){await this.client.storage.from('sanctuary-songs').remove([path]);btn.disabled=false;return say(/Slow down/.test(error.message)?'Five songs a day max.':'That didn’t save. Try again.');}paint('Sent. Once Jon says yes, the play button shows up right here.');};};
+       const {data:nt,error}=await this.client.from('sanctuary_tracks').insert({user_id:this.user.id,title:i[0].value.trim(),artist:i[1].value.trim(),path,secs:Math.round(secs*10)/10,original:true}).select('id').single();
+       if(error){await this.client.storage.from('sanctuary-songs').remove([path]);btn.disabled=false;return say(/Slow down/.test(error.message)?'Five songs a day max.':'That didn’t save. Try again.');}paint(await spin(nt.id));};};
    el.innerHTML='<p class="sx-note">Loading your songs…</p>';paint().catch(()=>{el.innerHTML='<p class="sx-note">Song requests didn’t load. Try again in a minute.</p>';});return el;},
 
   /* Courses: each sold on its own. Lesson videos and text only reach people who own the course (or on free lessons). */
