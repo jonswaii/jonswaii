@@ -1073,7 +1073,7 @@ const BUILT={roof:false,au:false,th:false,lb:false,ap:false,rn:false,cf:false};
 
 function roofRoom(){
  const g=new THREE.Group();g.name='rooftop';g.position.set(100,0,-100);g.userData.zone='roof';scene.add(g);
- const r=mulberry(955),basic=color=>new THREE.MeshBasicMaterial({color}),concrete=std({color:'#555252',roughness:.94}),iron=std({color:'#242328',roughness:.58,metalness:.45}),brick=std({color:'#544143',roughness:.97});
+ const r=mulberry(955),basic=color=>new THREE.MeshBasicMaterial({color}),concrete=std({color:'#555252',roughness:.94}),iron=std({color:'#242328',roughness:.58,metalness:.45}),brick=std({color:'#7a4638',roughness:.97});
  const dummy=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({visible:false}));g.add(dummy);dummy.position.set(0,0,-1);
  const city=[],city2=[],windows=[],glow=[],seams=[],dots=[],distant=[],cornices=[],unlit=[],frames=[];
  // Textured materials use small, reusable canvases rather than external assets.
@@ -1081,7 +1081,7 @@ function roofRoom(){
  for(let i=0;i<22000;i++){const v=85+Math.floor(rand()*100);pc.fillStyle='rgba('+v+','+(v-3)+','+(v-6)+',.2)';pc.fillRect(rand()*512,rand()*512,1+rand()*2,1+rand()*2);}
  for(let i=0;i<29;i++){const x=rand()*512,y=rand()*512,d=17+rand()*70,gr=pc.createRadialGradient(x,y,0,x,y,d);gr.addColorStop(0,'rgba(15,12,10,.17)');gr.addColorStop(1,'rgba(15,12,10,0)');pc.fillStyle=gr;pc.fillRect(x-d,y-d,d*2,d*2);}
  const paving=tex(surface,{rep:true});paving.repeat.set(7,6);concrete.map=paving;concrete.color.set('#98918c');concrete.needsUpdate=true;
- const sky=cnv(32,512),sk=sky.getContext('2d'),sg=sk.createLinearGradient(0,0,0,512);sg.addColorStop(0,'#0b1123');sg.addColorStop(.36,'#121d37');sg.addColorStop(.50,'#3f4255');sg.addColorStop(.55,'#5c4b4d');sg.addColorStop(.62,'#191e30');sg.addColorStop(1,'#0c1423');sk.fillStyle=sg;sk.fillRect(0,0,32,512);
+ const sky=cnv(32,512),sk=sky.getContext('2d'),sg=sk.createLinearGradient(0,0,0,512);[[0,'#150d38'],[.14,'#2b1656'],[.27,'#6a2a78'],[.37,'#c0446e'],[.44,'#f5794a'],[.5,'#ffbe6a'],[.54,'#8a3a58'],[.64,'#2a1640'],[1,'#120a22']].forEach(([a,b])=>sg.addColorStop(a,b));sk.fillStyle=sg;sk.fillRect(0,0,32,512);
  const dome=new THREE.Mesh(new THREE.SphereGeometry(50,32,24),new THREE.MeshBasicMaterial({map:tex(sky),side:THREE.BackSide,depthWrite:false,toneMapped:false}));dome.renderOrder=-10;g.add(dome);
 
  function B(w,h,d,m,pos){return box(w,h,d,m,pos,g);}
@@ -1096,11 +1096,6 @@ function roofRoom(){
  // Roof access housing behind the viewer, vent ducts, bench, warm lanterns.
  B(3.3,3.1,2.4,brick,[4.7,1.55,4.5]);B(1.1,2.2,.09,iron,[4.7,1.15,3.25]);B(3.55,.13,2.6,iron,[4.7,3.15,4.5]);
  const wood=std({color:'#76583e',roughness:.76,map:paving});
- for(let k=0;k<5;k++)B(2.6,.085,.105,wood,[-3,.55,-3.89+k*.13]);
- for(const x of [-4.05,-1.95]){B(.12,.54,.56,iron,[x,.27,-3.6]);B(.10,.62,.08,iron,[x,.82,-3.95]);}
- for(let i=0;i<4;i++)B(2.6,.105,.085,wood,[-3,.85+i*.14,-3.97]);
- B(1.2,.45,1.0,iron,[5.5,.225,-2.0]);for(let j=0;j<8;j++)B(.7,.035,.025,basic('#817b76'),[5.5,.11+j*.04,-1.49]);B(1.3,.07,1.1,iron,[5.5,.48,-2.0]);
-
  for(const x of [-6.6,6.6]){B(.35,.38,.35,iron,[x,.18,-5.2]);B(.13,.72,.13,iron,[x,.66,-5.2]);B(.31,.26,.31,basic('#ffc780'),[x,1.1,-5.2]);const l=new THREE.PointLight('#ffd19a',6,4,2);l.position.set(x,1.25,-5.2);g.add(l);}
 
  // A quiet listening table,
@@ -1108,33 +1103,14 @@ function roofRoom(){
  const tankWood=std({color:'#635044',roughness:.95}),tankDark=std({color:'#39332e',roughness:.88}),brass=std({color:'#8b7355',roughness:.7,metalness:.33});
  function cyl(rt,rb,h,m,x,y,z,n=20){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);mesh.position.set(x,y,z);g.add(mesh);return mesh;}
 
- // Two simple chairs and a low table facing the skyline, with a radio and a record sleeve.
- const seat=std({color:'#51493e',roughness:.98}),tableDetail=[];
- function chair(x,z){
-  for(const dx of [-.34,.34])for(const dz of [-.31,.31])tableDetail.push([x+dx,.24,z+dz,.07,.48,.07]);
-  B(.83,.16,.72,seat,[x,.47,z]);B(.83,.72,.14,seat,[x,.87,z+.37]);
-  for(const dx of [-.43,.43]){tableDetail.push([x+dx,.73,z,.075,.075,.86],[x+dx,.56,z-.26,.075,.33,.075]);}
- }
- chair(2.05,-3.60);chair(4.15,-3.60);
- B(.86,.08,.86,wood,[3.10,.53,-3.60]);for(const dx of [-.32,.32])for(const dz of [-.32,.32])tableDetail.push([3.1+dx,.25,-3.6+dz,.07,.5,.07]);
- finishBatch(g,iron,tableDetail);
- B(.48,.27,.24,iron,[3.10,.70,-3.65]);B(.40,.17,.015,basic('#343431'),[3.10,.72,-3.52]);B(.25,.035,.02,brass,[3.05,.77,-3.505]);B(.055,.055,.03,basic('#e8b667'),[3.28,.70,-3.50]);
- B(.35,.025,.35,brick,[3.21,.58,-3.22]);B(.20,.012,.20,basic('#1c1a1c'),[3.20,.60,-3.23]);
-
  // Planters add a lived-in, private terrace feel; leaves share a single instanced mesh.
  const leaves=[],plant=std({color:'#4b634f',roughness:1}),plant2=std({color:'#84906a',roughness:1});
- for(const [x,z] of [[-7.1,-.9],[-7.1,2.7],[.1,-5.26],[6.9,1.3]]){
+ for(const [x,z] of [[-7.1,-2.6],[-7.1,3.6],[7.1,2.4],[7.1,-2.2]]){
   B(.72,.56,.72,tankDark,[x,.28,z]);B(.76,.08,.76,iron,[x,.58,z]);B(.64,.025,.64,basic('#332922'),[x,.62,z]);
   for(let i=0;i<16;i++){const a=r()*Math.PI*2,rad=.06+r()*.24,h=.14+r()*.6;leaves.push([x+Math.cos(a)*rad,.63+h*.5,z+Math.sin(a)*rad,.07+h*.075,h,.07+h*.075]);}
  }
  finishBatch(g,plant,leaves.filter((_,i)=>i%3));finishBatch(g,plant2,leaves.filter((_,i)=>i%3===0));
 
- // A short festoon over the listening area, not across the main sightline.
- for(const x of [1.1,6.85]){B(.075,2.9,.075,iron,[x,1.45,-4.85]);B(.26,.08,.26,iron,[x,.04,-4.85]);}
- const wire=new THREE.BufferGeometry(),wirePts=[],bulbs=[];
- for(let i=0;i<=36;i++){const t=i/36,x=1.1+5.75*t,y=2.89-.49*Math.sin(Math.PI*t);wirePts.push(x,y,-4.85);if(i%3===0){bulbs.push([x,y-.075,-4.85,.073,.13,.073]);}}
- wire.setAttribute('position',new THREE.Float32BufferAttribute(wirePts,3));g.add(new THREE.Line(wire,new THREE.LineBasicMaterial({color:'#27252a'})));finishBatch(g,basic('#ffd08a'),bulbs);
- const loungeLight=new THREE.PointLight('#ffbf80',6,5,2);loungeLight.position.set(3.85,2.35,-4.5);g.add(loungeLight);
  // Panoramic fictional city panorama, lit window grids on three sides.
  for(let side=0;side<4;side++)for(let i=0;i<19;i++){const a=-34+i*3.9,b=34+rand()*7,w=2+rand()*3,h=8+rand()*19;let x,z;if(side===0){x=a;z=-b;}else if(side===1){x=b;z=a;}else if(side===2){x=a;z=b;}else{x=-b;z=a;}distant.push([x,-13+h/2,z,w,h,3+rand()*4]);}
  for(let side=0;side<4;side++)for(let i=0;i<13;i++){
@@ -1151,17 +1127,17 @@ function roofRoom(){
  for(let y=base+1;y<top-.2;y+=1.2)for(let v=-d/2+.4;v<d/2-.3;v+=.8)if(r()>.6)windows.push([x+w/2+.012,y,z+v,.025,.39,.29],[x-w/2-.012,y,z+v,.025,.39,.29]);
  if(i%5===0){city2.push([x,top+.6,z,.14,1.2,.14]);dots.push([x,top+1.2,z,.15,.12,.15]);}
  }
- finishBatch(g,basic('#282c3e'),distant);finishBatch(g,basic('#222b39'),city);finishBatch(g,basic('#343d4b'),city2);finishBatch(g,basic('#48505a'),cornices);finishBatch(g,basic('#121b29'),unlit);finishBatch(g,basic('#303640'),frames);finishBatch(g,basic('#8a806a'),windows);finishBatch(g,basic('#d7ab6d'),glow);finishBatch(g,basic('#c34234'),dots);finishBatch(g,basic('#353538'),seams);
- const moon=new THREE.Mesh(new THREE.SphereGeometry(.7,24,12),basic('#e2ddc5'));moon.position.set(-18,18,-35);g.add(moon);
+ finishBatch(g,basic('#6a2f5e'),distant);finishBatch(g,basic('#2c1a40'),city);finishBatch(g,basic('#3d2350'),city2);finishBatch(g,basic('#7a3f62'),cornices);finishBatch(g,basic('#1b0f2a'),unlit);finishBatch(g,basic('#3a2246'),frames);finishBatch(g,basic('#e0a060'),windows);finishBatch(g,basic('#ffd08a'),glow);finishBatch(g,basic('#c34234'),dots);finishBatch(g,basic('#353538'),seams);
+ const moon=new THREE.Mesh(new THREE.SphereGeometry(5,32,20),new THREE.MeshBasicMaterial({color:'#ffd98c',toneMapped:false}));moon.position.set(5,6.5,-44);g.add(moon);
  // Small stars outside the terrace, retained in one buffer.
  const pts=[];for(let i=0;i<180;i++){const a=r()*Math.PI*2,y=11+r()*24,rad=42;pts.push(Math.cos(a)*rad,y,Math.sin(a)*rad);}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));g.add(new THREE.Points(geo,new THREE.PointsMaterial({color:'#b9c1cc',size:.045,transparent:true,opacity:.65})));
- const light=new THREE.HemisphereLight('#abbdd9','#201a21',1.25);g.add(light);
- addItem('roof',dummy,{kind:'roof',title:'The Sanctuary',meta:'A rooftop for artists. Networking is free.',pose:{pos:new THREE.Vector3(100,1.7,-98),look:new THREE.Vector3(100,2.6,-124)}});
+ const light=new THREE.HemisphereLight('#ffc0a0','#4a2a58',1.5);g.add(light);
+ addItem('roof',dummy,{kind:'roof',title:'The Sanctuary',meta:'A rooftop for artists. Networking is free.',pose:{pos:new THREE.Vector3(100,1.75,-95.2),look:new THREE.Vector3(100,1.95,-104)}});
 }
 
 let SANC=null;
-function loadSanctuary(){if(SANC||loadSanctuary.p)return;loadSanctuary.p=import('./sanctuary.js?v=s3').then(m=>{SANC=m.install({THREE,scene,camera,$,site:SITE,net:NET,me:NET.me,camPos,camLook,stopAnim:()=>{anim=null;},minimize:()=>setSheet(true),expand:()=>setSheet(false),isOn:()=>INROOF(cur)&&ui.scene.classList.contains('in'),track:(a,b)=>TRACK.add(a,b)});SANC.build();scene.updateMatrixWorld(true);}).catch(e=>{console.error('sanctuary',e);const st=$('#sanctuary-status');if(st)st.textContent='The live rooftop didn’t load. Refresh to try again.';});}
+function loadSanctuary(){if(SANC||loadSanctuary.p)return;loadSanctuary.p=import('./sanctuary.js?v=s4').then(m=>{SANC=m.install({THREE,scene,camera,$,site:SITE,net:NET,me:NET.me,camPos,camLook,stopAnim:()=>{anim=null;},minimize:()=>setSheet(true),expand:()=>setSheet(false),soundOn:()=>SND.on,hush:()=>{if(!au.paused)au.pause();try{DM.stop();}catch(e){}},isOn:()=>INROOF(cur)&&ui.scene.classList.contains('in'),track:(a,b)=>TRACK.add(a,b)});SANC.build();scene.updateMatrixWorld(true);}).catch(e=>{console.error('sanctuary',e);const st=$('#sanctuary-status');if(st)st.textContent='The live rooftop didn’t load. Refresh to try again.';});}
 function ensureRoom(k){
   if(INROOF(k)&&!BUILT.roof){roofRoom();BUILT.roof=true;scene.updateMatrixWorld(true);loadSanctuary();}
   if(INAU(k)&&!BUILT.au){BUILT.au=true;try{auctionRoom();finishSafely('auction');scene.updateMatrixWorld(true);AUC.apply();drawSold(AUX.sold||[]);drawBook(AUX.book||[]);}catch(e){console.error('auction room',e);}}

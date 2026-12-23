@@ -3,6 +3,7 @@
 // and a community hub (profiles, DMs, boards, stage, resources, tenancy) on the
 // resident account client. Nothing here is simulated: no fake visitors, no fake posts.
 import {residentClient} from './resident-sync.js?v=1';
+import {buildSet,SOLID,SEATS,BOOTH,floorY} from './sanctuary-set.js?v=1';
 
 export const DISCIPLINES=['Music & performance','Production & engineering','Visual art','Film & photography','Writing'];
 export const DCOL=['#e8b04a','#3fc1b4','#e06a4a','#9a96f2','#e7e2d4'];
@@ -14,9 +15,6 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 
 // Walkable terrace, in rooftop-local metres. Obstacles are rough footprints of the props.
 const O={x:100,z:-100},BX=7.25,BZ=5.45,EYE=1.62;
-const SOLID=[[-3,-3.75,1.45,.5],[3.1,-3.6,1.65,.65],[4.7,4.5,1.8,1.35],[5.5,-2,.7,.6],
-  [-7.1,-.9,.45,.45],[-7.1,2.7,.45,.45],[.1,-5.26,.45,.45],[6.9,1.3,.45,.45],[-4.6,4.4,.05,.05]];
-const floorY=(x,z)=>Math.abs(x+4.6)<1.68&&Math.abs(z-4.55)<.54?.25:0; // the stage is a step up
 function free(x,z){if(Math.abs(x)>BX||Math.abs(z)>BZ)return false;for(const [cx,cz,hx,hz] of SOLID)if(Math.abs(x-cx)<hx+.18&&Math.abs(z-cz)<hz+.18)return false;return true;}
 
 export function install(ctx){
@@ -49,61 +47,55 @@ export function install(ctx){
   g.userData.parts={m,ring,tag,hit};S.group.add(g);return g;}
  function retag(p){const {tag,ring}=p.obj.userData.parts;tag.material.map.dispose();tag.material.map=label(p.n,DCOL[p.d]||'#fff');ring.material.color.set(DCOL[p.d]||'#fff');}
  function build(){if(S.group)return;const g=new THREE.Group();g.position.set(O.x,0,O.z);g.name='sanctuary';scene.add(g);S.group=g;
-  const iron=new THREE.MeshStandardMaterial({color:'#242328',roughness:.6,metalness:.4}),deck=new THREE.MeshStandardMaterial({color:'#3a2c22',roughness:.8});
+  const iron=new THREE.MeshStandardMaterial({color:'#242328',roughness:.6,metalness:.4});
   const box=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);g.add(b);return b;};
-  // stage riser in the open corner, sign on the parapet behind it
-  box(3.3,.22,1.0,deck,-4.6,.11,4.55);box(3.36,.04,1.06,iron,-4.6,.235,4.55);
-  box(.03,1.25,.03,iron,-4.6,.85,4.4);box(.07,.12,.05,iron,-4.6,1.5,4.38);
-  const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');x.fillStyle='#0d0c10';x.fillRect(0,0,1024,256);
-  x.fillStyle='#f3c56b';x.font='700 92px "Archivo Black",Inter,sans-serif';x.textAlign='center';x.fillText('SANCTUARY',512,118);x.font='500 50px "IBM Plex Mono",monospace';x.fillStyle='#f4efe4';x.fillText('S E S S I O N S',512,196);
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.65),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));sign.position.set(-4.6,1.55,5.77);sign.rotation.y=Math.PI;g.add(sign);
-  sign.userData.sancKey='#stage';S.stage=sign;
-  const pl=new THREE.PointLight('#ffc98a',5,4.5,2);pl.position.set(-4.6,2.2,4.2);g.add(pl);
+  S.set=buildSet(THREE,g);
   // community board on the right parapet
   const bc=document.createElement('canvas');bc.width=640;bc.height=420;const y=bc.getContext('2d');y.fillStyle='#b48a5c';y.fillRect(0,0,640,420);y.fillStyle='#8a6a45';y.fillRect(0,0,640,16);y.fillRect(0,404,640,16);
   [['#f4efe4',40,60],['#f3c56b',230,40],['#9fd7cf',420,70],['#e8a08a',90,220],['#f4efe4',300,230]].forEach(([col,a,b])=>{y.fillStyle=col;y.fillRect(a,b,170,130);y.fillStyle='#c34234';y.beginPath();y.arc(a+85,b+10,7,0,7);y.fill();});
   y.fillStyle='#15131a';y.font='700 40px Inter,sans-serif';y.fillText('BOARDS',240,395);
   const bt=new THREE.CanvasTexture(bc);bt.colorSpace=THREE.SRGBColorSpace;const board=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.05),new THREE.MeshStandardMaterial({map:bt,roughness:.9}));
-  board.position.set(7.58,1.45,-.6);board.rotation.y=-Math.PI/2;g.add(board);board.userData.sancKey='#boards';S.board=board;box(.06,1.15,.06,iron,7.56,.7,-1.35);box(.06,1.15,.06,iron,7.56,.7,.15);
-  S.tappable=[sign,board];
+  board.position.set(7.58,1.45,-.6);board.rotation.y=-Math.PI/2;g.add(board);board.userData.sancKey='#boards';S.board=board;board.position.z=.1;box(.06,1.15,.06,iron,7.56,.7,-.65);box(.06,1.15,.06,iron,7.56,.7,.85);
+  S.tappable=[board,...S.set.tap];
   // where you're walking to
   S.ring=new THREE.Mesh(new THREE.RingGeometry(.18,.26,28),new THREE.MeshBasicMaterial({color:'#f4efe4',transparent:true,opacity:0,depthWrite:false}));S.ring.rotation.x=-Math.PI/2;S.ring.position.y=.015;g.add(S.ring);
  }
 
  /* ---------- network: presence on the gallery's anonymous client ---------- */
  function net(){return ctx.net&&ctx.net.ready?ctx.net.sb:null;}
- function meta(){return {n:S.me.n,d:S.me.d,u:S.me.u||null,x:+S.pos.x.toFixed(2),z:+S.pos.z.toFixed(2),r:+S.pos.r.toFixed(2),t:Date.now()};}
+ function meta(){return {n:S.me.n,d:S.me.d,u:S.me.u||null,s:S.seat??-1,x:+S.pos.x.toFixed(2),z:+S.pos.z.toFixed(2),r:+S.pos.r.toFixed(2),t:Date.now()};}
  function connect(){const sb=net();if(!sb||S.ch)return !!S.ch;
   S.ch=sb.channel('sanctuary-roof',{config:{presence:{key:ctx.me},broadcast:{self:false}}});
   S.ch.on('presence',{event:'sync'},sync)
-   .on('broadcast',{event:'m'},({payload:p})=>{const o=S.people.get(p&&p.k);if(o&&typeof p.x==='number'&&typeof p.z==='number'){o.tx=clampX(p.x);o.tz=clampZ(p.z);o.r=+p.r||0;o.seen=Date.now();}})
+   .on('broadcast',{event:'m'},({payload:p})=>{const o=S.people.get(p&&p.k);if(o&&typeof p.x==='number'&&typeof p.z==='number'){o.tx=clampX(p.x);o.tz=clampZ(p.z);o.r=+p.r||0;o.s=seatOk(p.s);o.seen=Date.now();}})
    .on('broadcast',{event:'w'},({payload:p})=>{const o=S.people.get(p&&p.k);if(o)say(o,p.e==='clap'?'👏':'👋',2600);})
    .subscribe(s=>{if(s==='SUBSCRIBED'){S.live=true;if(S.joined)S.ch.track(meta());ui();}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){S.live=false;status('Live connection dropped. Reconnecting…');}});
   return true;}
+ const seatOk=v=>Number.isInteger(v)&&v>=0&&v<SEATS.length?v:-1;
  const clampX=v=>Math.max(-BX,Math.min(BX,+v||0)),clampZ=v=>Math.max(-BZ,Math.min(BZ,+v||0));
  function sync(){const st=S.ch.presenceState();const seen=new Set();let n=0;
   for(const k of Object.keys(st)){const m=st[k]&&st[k][st[k].length-1];if(!m||typeof m.n!=='string')continue;n++;if(k===ctx.me)continue;
    const name=cleanName(m.n)||'Artist',d=Math.max(0,Math.min(4,m.d|0));seen.add(k);let o=S.people.get(k);
-   if(!o){o={key:k,n:name,d,u:typeof m.u==='string'?m.u:null,x:clampX(m.x),z:clampZ(m.z),tx:clampX(m.x),tz:clampZ(m.z),r:+m.r||0};o.obj=body(o);o.obj.position.set(o.x,0,o.z);S.people.set(k,o);}
-   else{if(o.n!==name||o.d!==d){o.n=name;o.d=d;retag(o);}o.u=typeof m.u==='string'?m.u:null;if(!o.seen||Date.now()-o.seen>4000){o.tx=clampX(m.x);o.tz=clampZ(m.z);}}
+   if(!o){o={key:k,n:name,d,u:typeof m.u==='string'?m.u:null,x:clampX(m.x),z:clampZ(m.z),tx:clampX(m.x),tz:clampZ(m.z),r:+m.r||0,s:seatOk(m.s)};o.obj=body(o);o.obj.position.set(o.x,0,o.z);S.people.set(k,o);}
+   else{if(o.n!==name||o.d!==d){o.n=name;o.d=d;retag(o);}o.u=typeof m.u==='string'?m.u:null;o.s=seatOk(m.s);if(!o.seen||Date.now()-o.seen>4000){o.tx=clampX(m.x);o.tz=clampZ(m.z);}}
   }
   for(const k of [...S.people.keys()])if(!seen.has(k))drop(k);
   S.count=n;ui();}
  function send(force){if(!S.live||!S.joined)return;const now=performance.now(),p=S.pos;
   if(!force&&(now-S.lastSend<125))return;if(S.sent&&Math.abs(S.sent.x-p.x)+Math.abs(S.sent.z-p.z)+Math.abs(S.sent.r-p.r)<.02&&!force)return;
-  S.lastSend=now;S.sent={...p};S.ch.send({type:'broadcast',event:'m',payload:{k:ctx.me,x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+p.r.toFixed(2)}});
+  S.lastSend=now;S.sent={...p};S.ch.send({type:'broadcast',event:'m',payload:{k:ctx.me,x:+p.x.toFixed(2),z:+p.z.toFixed(2),r:+p.r.toFixed(2),s:S.seat??-1}});
   if(force||now-S.lastTrack>4000){S.lastTrack=now;S.ch.track(meta());}}
 
  /* ---------- joining ---------- */
  function join(name,d){name=cleanName(name);if(!name)return 'Pick a different display name (2–32 characters).';if(!(d>=0&&d<=4))return 'Choose your creative discipline.';
   if(!net())return 'The live rooftop is offline right now. Try again in a minute.';
   S.me={n:name,d,u:HUB.user?HUB.user.id:null};LS.set('sanc-name',name);S.joined=true;connect();
-  let x=(Math.random()-.5)*2.4,z=1.6+Math.random()*1.4;for(let i=0;i<12&&!free(x,z);i++){x=(Math.random()-.5)*4;z=Math.random()*3;}S.pos={x,z,r:0};place();
+  S.seat=null;let x=(Math.random()-.5)*2.4,z=2.8+Math.random()*1.6;for(let i=0;i<12&&!free(x,z);i++){x=(Math.random()-.5)*4;z=Math.random()*3;}S.pos={x,z,r:0};place();DJ.start();
   if(S.live)S.ch.track(meta());ui();ctx.track&&ctx.track('sanctuary_join',DISCIPLINES[d]);return '';}
- function leave(){if(!S.joined)return;S.joined=false;try{S.ch&&S.ch.untrack();}catch{}S.target=null;ui();}
+ function leave(){if(!S.joined)return;S.joined=false;S.seat=null;try{S.ch&&S.ch.untrack();}catch{}S.target=null;ui();}
 
  /* ---------- moving ---------- */
- function place(){const p=S.pos;ctx.stopAnim();const look=ctx.camLook.clone().sub(ctx.camPos),eye=EYE+floorY(p.x,p.z);ctx.camPos.set(O.x+p.x,eye,O.z+p.z);let pitch=Math.atan2(look.y,Math.hypot(look.x,look.z));if(!isFinite(pitch)||Math.abs(pitch)>.6)pitch=0;
+ function place(){const p=S.pos;ctx.stopAnim();const look=ctx.camLook.clone().sub(ctx.camPos),eye=(S.seat!=null?1.2:EYE)+floorY(p.x,p.z);ctx.camPos.set(O.x+p.x,eye,O.z+p.z);let pitch=Math.atan2(look.y,Math.hypot(look.x,look.z));if(!isFinite(pitch)||Math.abs(pitch)>.6)pitch=0;
   ctx.camLook.set(ctx.camPos.x+Math.sin(p.r)*4,eye+Math.tan(pitch)*4,ctx.camPos.z-Math.cos(p.r)*4);}
  function yawFromCam(){const d=ctx.camLook.clone().sub(ctx.camPos);return Math.atan2(d.x,-d.z);}
  function tick(t){if(!ctx.isOn()){if(S.on){S.on=false;onLeaveRoof();}return;}if(!S.on){S.on=true;onEnterRoof();}
@@ -111,6 +103,7 @@ export function install(ctx){
   if(S.joined){S.pos.r=yawFromCam();let mx=0,mz=0;const k=S.keys;
    const f=(k.has('w')||k.has('arrowup')?1:0)-(k.has('s')||k.has('arrowdown')?1:0),st=(k.has('d')?1:0)-(k.has('a')?1:0),turn=(k.has('arrowright')?1:0)-(k.has('arrowleft')?1:0);
    if(turn){S.pos.r+=turn*dt*1.9;place();}
+   if((f||st)&&S.seat!=null)stand();
    if(f||st){S.target=null;const r=S.pos.r;mx=(Math.sin(r)*f+Math.cos(r)*st);mz=(-Math.cos(r)*f+Math.sin(r)*st);const l=Math.hypot(mx,mz)||1;mx/=l;mz/=l;}
    else if(S.target){const dx=S.target.x-S.pos.x,dz=S.target.z-S.pos.z,l=Math.hypot(dx,dz);if(l<.08){S.target=null;send(true);}else{mx=dx/l;mz=dz/l;}}
    if(mx||mz){const sp=1.7*dt,nx=S.pos.x+mx*sp,nz=S.pos.z+mz*sp;let moved=false;
@@ -121,21 +114,24 @@ export function install(ctx){
    if(S.ring){S.ring.material.opacity+=((S.target?.7:0)-S.ring.material.opacity)*.15;if(S.target)S.ring.position.set(S.target.x,.015,S.target.z);}
   }
   const now=Date.now();let near=null,nd=1.9;
-  for(const o of S.people.values()){o.x+=(o.tx-o.x)*Math.min(1,dt*8);o.z+=(o.tz-o.z)*Math.min(1,dt*8);o.obj.position.set(o.x,floorY(o.x,o.z),o.z);
+  for(const o of S.people.values()){o.x+=(o.tx-o.x)*Math.min(1,dt*8);o.z+=(o.tz-o.z)*Math.min(1,dt*8);o.obj.position.set(o.x,floorY(o.x,o.z)-(o.s>=0?.38:0),o.z);
    o.obj.visible=!S.muted.has(o.key);const {m}=o.obj.userData.parts;m.rotation.y=Math.atan2(ctx.camPos.x-(O.x+o.x),ctx.camPos.z-(O.z+o.z));
    const b=S.bubbles.get(o.key);if(b){if(now>b.until){o.obj.remove(b.s);b.s.material.map.dispose();S.bubbles.delete(o.key);}else b.s.position.y=2.35+Math.sin(t*.003)*.02;}
    if(S.joined&&o.obj.visible){const d=Math.hypot(o.x-S.pos.x,o.z-S.pos.z);if(d<nd){nd=d;near=o;}}}
   if(near!==S.near){S.near=near;ui();}
+  DJ.tick(t);
  }
+ function sit(i){const q=SEATS[i];if([...S.people.values()].some(o=>o.s===i)){status('Somebody’s sitting there.');return;}S.seat=i;S.target=null;S.pos.x=q.x;S.pos.z=q.z;S.pos.r=Math.atan2(.2-q.x,q.z+4);place();send(true);}
+ function stand(){if(S.seat==null)return;S.seat=null;place();send(true);}
  function say(o,text,ms=7000){const old=S.bubbles.get(o.key);if(old){o.obj.remove(old.s);old.s.material.map.dispose();}
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex(text),depthWrite:false,transparent:true}));s.scale.set(1.5,.47,1);s.position.y=2.35;o.obj.add(s);S.bubbles.set(o.key,{s,until:Date.now()+ms});}
  function tap(ray){if(!S.group)return false;
   const hits=ray.intersectObjects([...S.tappable,...[...S.people.values()].filter(o=>o.obj.visible).map(o=>o.obj.userData.parts.hit)],false);
-  if(hits[0]){const k=hits[0].object.userData.sancKey;if(k==='#stage'){HUB.open('stage');return true;}if(k==='#boards'){HUB.open('boards');return true;}const o=S.people.get(k);if(o){person(o);return true;}}
+  if(hits[0]){const k=hits[0].object.userData.sancKey;if(k==='#stage'){HUB.open('stage');return true;}if(k==='#boards'){HUB.open('boards');return true;}if(k==='#dj'){HUB.open('dj');return true;}if(k.startsWith('#seat:')){if(!S.joined)return false;sit(+k.slice(6));return true;}const o=S.people.get(k);if(o){person(o);return true;}}
   if(!S.joined)return false;
   const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),pt=new THREE.Vector3();if(!ray.ray.intersectPlane(plane,pt))return false;
   const x=pt.x-O.x,z=pt.z-O.z;if(Math.abs(x)>BX+.6||Math.abs(z)>BZ+.6)return false;
-  S.target={x:clampX(x),z:clampZ(z)};if(!free(S.target.x,S.target.z)){const a=Math.atan2(S.target.z-S.pos.z,S.target.x-S.pos.x);for(let r=.3;r<3;r+=.15){const tx=S.target.x-Math.cos(a)*r,tz=S.target.z-Math.sin(a)*r;if(free(tx,tz)){S.target={x:tx,z:tz};break;}}}
+  stand();S.target={x:clampX(x),z:clampZ(z)};if(!free(S.target.x,S.target.z)){const a=Math.atan2(S.target.z-S.pos.z,S.target.x-S.pos.x);for(let r=.3;r<3;r+=.15){const tx=S.target.x-Math.cos(a)*r,tz=S.target.z-Math.sin(a)*r;if(free(tx,tz)){S.target={x:tx,z:tz};break;}}}
   return true;}
  addEventListener('keydown',e=>{if(!S.on||!S.joined||e.metaKey||e.ctrlKey||e.altKey)return;if(e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable=true],dialog'))return;
   const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){S.keys.add(k);e.preventDefault();e.stopImmediatePropagation();}},true);
@@ -148,7 +144,7 @@ export function install(ctx){
   const n=S.count;const c=$('#sanctuary-count');if(c)c.textContent=S.live?(n===1&&S.joined?'Just you up here right now':n+' artist'+(n===1?'':'s')+' on the roof now'):'Connecting to the roof…';
   if(!S.joined)status(S.live?(n?n+' artist'+(n===1?' is':'s are')+' up here. Pick a name and walk in.':'Nobody on the roof yet. Be the first.'):'Networking is free. Pick a name and a discipline to walk in.');
   const bar=$('#sanctuary-bar');if(bar){bar.hidden=!(S.on&&S.joined);$('#sanctuary-barcount').textContent=c?c.textContent:'';}
-  const you=HUB.user?(HUB.profile?'My profile':'Finish profile'):'Sign in';const by=$('#sanctuary-b-you');if(by)by.textContent=you;const si=$('#sanctuary-signin');if(si)si.textContent=HUB.user?you:'Sign in or make a free profile';
+  const you=HUB.user?(HUB.profile?'Profile':'Profile'):'Sign in';const by=$('#sanctuary-b-you');if(by)by.textContent=you;const si=$('#sanctuary-signin');if(si)si.textContent=HUB.user?you:'Sign in or make a free profile';
   const near=$('#sanctuary-near');if(near){const o=S.near;near.hidden=!o;if(o){near.querySelector('b').textContent=o.n;near.querySelector('span').textContent=DISCIPLINES[o.d];}}
   const chat=$('#sanctuary-say');if(chat)chat.placeholder=HUB.user?'Say something to the roof':'Sign in to talk · guests can wave';}
  function person(o){HUB.open('people',{presence:o});}
@@ -157,7 +153,7 @@ export function install(ctx){
   $('#sanctuary-entry').addEventListener('submit',e=>{e.preventDefault();const sel=$('#sanctuary-lane');const d=DISCIPLINES.indexOf(sel.value);const err=join(nm.value,d);status(err||'');if(!err){sel.value='';document.activeElement&&document.activeElement.blur();if(innerWidth<760)ctx.minimize&&ctx.minimize();}});
   $('#sanctuary-leave').onclick=()=>leave();
   $('#sanctuary-hub').onclick=()=>HUB.open();$('#sanctuary-signin').onclick=$('#sanctuary-b-you').onclick=()=>HUB.open('profile');$('#sanctuary-b-people').onclick=()=>HUB.open('people');
-  $('#sanctuary-b-chat').onclick=()=>{ctx.expand&&ctx.expand();setTimeout(()=>{const f=$('#sanctuary-chatform');f&&f.scrollIntoView({block:'center'});},120);};
+  $('#sanctuary-b-dj').onclick=()=>HUB.open('dj');$('#sanctuary-b-chat').onclick=()=>{ctx.expand&&ctx.expand();setTimeout(()=>{const f=$('#sanctuary-chatform');f&&f.scrollIntoView({block:'center'});},120);};
   $('#sanctuary-wave').onclick=()=>{if(!S.live||!S.joined)return;S.ch.send({type:'broadcast',event:'w',payload:{k:ctx.me,e:'wave'}});selfBubble('👋');};
   $('#sanctuary-clap').onclick=()=>{if(!S.live||!S.joined)return;S.ch.send({type:'broadcast',event:'w',payload:{k:ctx.me,e:'clap'}});selfBubble('👏');};
   $('#sanctuary-near').onclick=()=>S.near&&person(S.near);
@@ -169,8 +165,31 @@ export function install(ctx){
   const w=li.querySelector('.sanc-who');if(w)w.onclick=()=>HUB.open('people',{presence:{key:'dir:'+m.u,n:m.name,d:Math.max(0,DISCIPLINES.indexOf(m.disc)),u:m.u}});const rp=li.querySelector('.sanc-rep');if(rp)rp.onclick=()=>HUB.open('people',{report:['chat',m.id,m.u]});f.prepend(li);while(f.children.length>30)f.lastChild.remove();}
 
  function onEnterRoof(){build();connect();ui();HUB.loadChat();HUB.loadEvents();}
- function onLeaveRoof(){leave();S.keys.clear();const sb=net();if(sb&&S.ch)sb.removeChannel(S.ch);S.ch=null;S.live=false;S.count=0;S.near=null;[...S.people.keys()].forEach(drop);ui();}
+ function onLeaveRoof(){DJ.stop();leave();S.keys.clear();const sb=net();if(sb&&S.ch)sb.removeChannel(S.ch);S.ch=null;S.live=false;S.count=0;S.near=null;[...S.people.keys()].forEach(drop);ui();}
  function drop(k){const o=S.people.get(k);if(!o)return;S.group.remove(o.obj);o.obj.traverse(c=>{if(c.geometry&&!c.isSprite)c.geometry.dispose();if(c.material){if(c.material.map&&c.material.map!==shadowTex)c.material.map.dispose();c.material.dispose();}});S.bubbles.delete(k);S.people.delete(k);}
+
+ /* ---------- Orange Blind: one clock-synced set for everybody, and a very rude mouth ---------- */
+ const SET=(cfg.set||[]).filter(s=>s&&s.file&&s.sec>5),TOTAL=SET.reduce((a,s)=>a+s.sec,0);
+ const BARKS=['Who touched my sunglasses?!','That lighter was mine before it was yours, baby.','Clap or get off my roof.','I had allergies in 1976 and I got ‘em now. Mind your business.','You dance like you owe somebody money.','Tip jar’s empty. So is your schedule.','I’m not yelling, I’m FABULOUS.','Nice watch. Was it yours?','Somebody say something interesting before I leave you people.','I been fired from better roofs than this.'];
+ const FALL=['Line’s busy, sugar. I got one ear for the record and none for you. Try me in a minute.','What? WHAT? I can’t hear you over how good I look. Try again.','I’m on my break. I’ve been on it since ‘78.'];
+ const DJ={a:null,i:-1,log:[],loot:LS.get('sanc-loot',[]),bark:0,busy:false,
+  now(){if(!TOTAL)return null;let t=(Date.now()/1000)%TOTAL;for(let i=0;i<SET.length;i++){if(t<SET[i].sec)return {i,t,s:SET[i]};t-=SET[i].sec;}return {i:0,t:0,s:SET[0]};},
+  start(){if(!TOTAL||!ctx.soundOn())return;ctx.hush();const n=this.now();if(!this.a){this.a=new Audio();this.a.preload='auto';}
+   if(this.i!==n.i){this.i=n.i;this.a.src=n.s.file;}const seek=()=>{const m=this.now();if(m.i===this.i&&Math.abs(this.a.currentTime-m.t)>1.5)try{this.a.currentTime=m.t;}catch(e){}};
+   if(this.a.readyState>=1)seek();else this.a.addEventListener('loadedmetadata',seek,{once:true});this.a.play().then(()=>{this.on=true;}).catch(()=>{this.on=false;});},
+  stop(){if(this.a)this.a.pause();this.on=false;this.i=-1;},
+  tick(t){const E=S.set;if(!E)return;const beat=.5+.5*Math.sin(t/1000*Math.PI*3.6),p=this.on?beat:.2;
+   E.dj.position.y=1.72+p*.035;E.dj.rotation.z=Math.sin(t/1000*Math.PI*1.8)*(this.on?.035:.012);E.platters.forEach(m=>m.rotation.z=-t/520);E.cones.forEach(c=>c.scale.setScalar(.85+p*.35));E.djLight.intensity=9+p*9;E.ball.rotation.y=t/1800;E.flecks.rotation.y=t/4200;E.beams.forEach((b,i)=>{b.material.opacity=.07+.05*Math.sin(t/900+i*1.6);});
+   if(S.joined&&t-(this.chk||0)>1500){this.chk=t;const s=ctx.soundOn();if(!s&&this.on)this.stop();else if(s&&this.on&&this.now().i!==this.i)this.start();else if(s&&!this.on&&this.was===false)this.start();this.was=s;}
+   if(this.bub&&Date.now()>this.bub.until){S.group.remove(this.bub.s);this.bub.s.material.map.dispose();this.bub=null;}
+   if(S.joined&&t>this.bark){if(this.bark)this.shout(BARKS[Math.floor(Math.random()*BARKS.length)]);this.bark=t+22000+Math.random()*26000;}},
+  shout(text,ms=6000){if(!S.group)return;if(this.bub){S.group.remove(this.bub.s);this.bub.s.material.map.dispose();}const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex(text),depthWrite:false,transparent:true}));s.scale.set(2.2,.69,1);s.position.set(BOOTH.x-.2,2.95,BOOTH.z);S.group.add(s);this.bub={s,until:Date.now()+ms};},
+  async talk(text){this.log.push({role:'user',content:text.slice(0,300)});this.busy=true;let r='';
+   try{const n=this.now(),c=site.supabase,ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
+    const res=await fetch(c.url+'/functions/v1/orange-blind',{method:'POST',signal:ac.signal,headers:{'content-type':'application/json'},body:JSON.stringify({visitor:ctx.me,name:S.me?S.me.n:'',craft:S.me?DISCIPLINES[S.me.d]:'',crowd:S.count,song:n?n.s.title+' by '+(n.s.artist||''):'',messages:this.log.slice(-12)})});clearTimeout(to);
+    const d=await res.json();if(d.reply){r=d.reply;if(d.stole){this.loot=[...this.loot.filter(x=>x!==d.stole),d.stole].slice(-8);LS.set('sanc-loot',this.loot);}}else if(d.limit)r='That’s it. You used up all my patience for today. Come back tomorrow, and bring something I can pawn.';}catch(e){console.warn('dj',e);}
+   if(!r)r=FALL[Math.floor(Math.random()*FALL.length)];this.busy=false;this.log.push({role:'assistant',content:r});this.shout(r.length>110?r.slice(0,107)+'…':r,9000);return r;}};
+ S.dj=DJ;
 
  /* ---------- community hub (resident account) ---------- */
  const HUB={client:null,user:null,profile:null,tenant:null,blocks:new Set(),names:new Map(),dlg:null,tab:'people',chatSub:null,dmSub:null,events:[],
@@ -192,7 +211,8 @@ export function install(ctx){
       const nm=(this.names.get(r.user_id)||{}).display_name||'Artist';feedLine({name:nm,body:r.body,id:r.id,u:r.user_id,disc:(this.names.get(r.user_id)||{}).discipline});for(const o of S.people.values())if(o.u===r.user_id)say(o,r.body);}).subscribe();}
    }catch(e){console.warn('sanctuary chat',e);}},
   async loadEvents(){try{const c=await this.ready();const {data}=await c.from('sanctuary_events').select('*').gte('ends_at',new Date().toISOString()).order('starts_at').limit(20);this.events=data||[];
-    const live=this.events.find(e=>Date.parse(e.starts_at)<=Date.now());const el=$('#sanctuary-live');if(el){el.hidden=!live;if(live)el.querySelector('b').textContent=live.title;}}catch(e){}},
+    const live=this.events.find(e=>Date.parse(e.starts_at)<=Date.now());const el=$('#sanctuary-live');if(el){el.hidden=!live;if(live)el.querySelector('b').textContent=live.title;}
+    const nx=live||this.events[0];if(nx&&S.set)S.set.setBill(live?'ON STAGE NOW':'UP NEXT',nx.title.toUpperCase(),live?'Tap to watch':new Date(nx.starts_at).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric'}));}catch(e){}},
   async chat(body){const c=await this.ready();if(!this.profile)return this.open('profile'),'Make your profile first so people know who is talking.';
    const {error}=await c.from('sanctuary_chat').insert({user_id:this.user.id,body:body.slice(0,280)});if(error)return /Slow down/.test(error.message)?'Slow down a little.':'That didn’t send. Try again.';
    return '';},
@@ -203,7 +223,7 @@ export function install(ctx){
   make(){const d=document.createElement('dialog');d.className='sx';d.setAttribute('aria-label','Sanctuary Sessions');
    d.innerHTML='<div class="sx-top"><div><small>SANCTUARY SESSIONS</small><b>The community floor</b></div><button type="button" class="sx-x" aria-label="Close">✕</button></div><nav class="sx-tabs" role="tablist"></nav><div class="sx-body"></div>';
    document.body.append(d);this.dlg=d;this.body=d.querySelector('.sx-body');d.querySelector('.sx-x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close();});
-   const tabs=[['people','People'],['messages','Messages'],['boards','Boards'],['stage','Stage'],['resources','Resources'],['tenancy','Tenancy'],['profile','You']];
+   const tabs=[['people','People'],['dj','The DJ'],['messages','Messages'],['boards','Boards'],['stage','Stage'],['resources','Resources'],['tenancy','Tenancy'],['profile','You']];
    const nav=d.querySelector('.sx-tabs');tabs.forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.dataset.t=k;b.textContent=l;b.onclick=()=>{this.tab=k;this.opts={};this.render();};nav.append(b);});},
   needAuth(why){if(this.user)return false;this.body.innerHTML='<div class="sx-card"><h3>Sign in to '+esc(why)+'</h3><p class="sx-note">Networking is free. Walking the roof needs no account; talking, messaging and posting do, so people can report and block.</p>'+
    '<form class="sx-form" id="sx-login"><label>Email<input type="email" required autocomplete="email" id="sx-email"></label><button class="pbtn wide tagit">Email me a sign-in code</button></form>'+
@@ -245,6 +265,16 @@ export function install(ctx){
    B.innerHTML='<div class="sx-card"><h3>Report</h3><p class="sx-note">Only Jon sees reports. Blocking stops them messaging you right away.</p><form class="sx-form" id="sx-rep"><label>What happened?<textarea required minlength="3" maxlength="1000" rows="4"></textarea></label><button class="pbtn wide tagit">Send report</button></form><p class="sx-msg" role="status"></p></div>';
    B.querySelector('form').onsubmit=async e=>{e.preventDefault();const {error}=await this.client.from('sanctuary_reports').insert({reporter:this.user.id,target_user:uid||null,target_kind:kind,target_id:String(tid||'').slice(0,200),reason:B.querySelector('textarea').value.trim()});
     B.querySelector('.sx-msg').textContent=error?'That didn’t go through. Try again.':'Sent. Thank you.';if(!error)B.querySelector('form').hidden=true;};},
+
+  /* The DJ */
+  async t_dj(B,note){const n=DJ.now(),L=DJ.log;
+   B.innerHTML='<div class="sx-card dj-card"><small class="sx-kick">IN THE BOOTH</small><h3>Orange Blind</h3>'+(n?'<p>Playing now: <b>'+esc(n.s.title)+'</b>'+(n.s.artist?' · '+esc(n.s.artist):'')+'</p>':'')+(DJ.loot.length?'<p class="dj-loot">Stolen from you so far: '+DJ.loot.map(esc).join(', ')+'</p>':'')+'</div>'+
+    '<ol class="sx-thread dj-thread" aria-live="polite">'+(L.length?'':'<li>What do you want? I’m working.</li>')+L.map(m=>'<li class="'+(m.role==='user'?'me':'')+'">'+esc(m.content)+'</li>').join('')+(DJ.busy?'<li class="dj-wait">Lighting something, one second…</li>':'')+'</ol>'+
+    '<div class="sx-chips"><button>Roast me</button><button>What is this song?</button><button>Give me my stuff back</button><button>Play my song</button></div>'+
+    '<form class="sx-form sx-send"><textarea required maxlength="300" rows="2" placeholder="Say something to him" aria-label="Message Orange Blind"></textarea><button class="pbtn tagit"'+(DJ.busy?' disabled':'')+'>Say it</button></form><p class="sx-note">He’s an AI character and he’s mean to everybody. Don’t tell him anything private.</p>';
+   const th=B.querySelector('.dj-thread');th.scrollTop=th.scrollHeight;
+   const go=async v=>{v=v.trim();if(!v||DJ.busy)return;const p=DJ.talk(v);this.t_dj(B);await p;if(this.tab==='dj'&&this.dlg.open)this.t_dj(B);};
+   B.querySelector('form').onsubmit=e=>{e.preventDefault();go(B.querySelector('textarea').value);};B.querySelectorAll('.sx-chips button').forEach(b=>b.onclick=()=>go(b.textContent));},
 
   /* Messages */
   async t_messages(B){if(this.needAuth('message artists')||this.needProfile())return;const c=this.client,me=this.user.id;this.unread=0;const hb=$('#sanctuary-hub');if(hb)delete hb.dataset.badge;

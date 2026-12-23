@@ -116,6 +116,19 @@ var SITE = {
   // SANCTUARY SESSIONS (rooftop). Add a resource by copying a line.
   sanctuary: {
     documentary: { link: "", title: "Sanctuary Sessions" }, // paste the YouTube link: it goes to the top of the theater
+    // Orange Blind's set. Everyone hears the same second of the same song, so sec must be the real length.
+    set: [
+      { title: "The Remarkable Nobody", artist: "Jon Swaii", file: "music/the-remarkable-nobody.mp3", sec: 234.1 },
+      { title: "Get Busy", artist: "Jon Swaii", file: "music/get-busy.mp3", sec: 125.8 },
+      { title: "Gold (feat. Emma)", artist: "Jon Swaii", file: "music/gold.mp3", sec: 137.1 },
+      { title: "Rude Boy", artist: "Jon Swaii", file: "music/rude-boy.mp3", sec: 89.1 },
+      { title: "The Bounce", artist: "Jon Swaii", file: "music/the-bounce.mp3", sec: 118.8 },
+      { title: "Cycles", artist: "Jon Swaii", file: "music/cycles.mp3", sec: 133.0 },
+      { title: "See It All", artist: "Jon Swaii", file: "music/see-it-all.mp3", sec: 199.5 },
+      { title: "Lennox", artist: "Jon Swaii", file: "music/lennox.mp3", sec: 131.8 },
+      { title: "My Peace", artist: "Jon Swaii", file: "music/my-peace.mp3", sec: 160.5 },
+      { title: "More to Life", artist: "Jon Swaii", file: "music/more-to-life.mp3", sec: 107.9 }
+    ],
     tenancyLink: "",  // Stripe payment link, $10/month
     courses: [],      // { title, blurb, price:"$40", buy:"https://..." }
     downloads: [],    // { title, note, url:"music/free/beat.mp3" }
