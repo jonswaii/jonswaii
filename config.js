@@ -138,7 +138,7 @@ var SITE = {
     ],
     // Guest DJ in the booth. Orange Blind steps aside between starts and ends. Mixes with other people's songs go on Mixcloud.
     // Example: guest: { name: "DJ AJ", mixcloud: "https://www.mixcloud.com/NAME/MIX/", starts: "2027-01-08T20:00:00-05:00", ends: "2027-01-08T22:00:00-05:00" }
-    djVoice: 12,      // how many of his lines are recorded: music/ob/1.mp3 and up
+    djVoice: 24,      // how many of his lines are recorded: music/ob/1.mp3 and up
     guest: null,
     downloads: [],    // { title, note, url:"music/free/beat.mp3" }
     resources: [
