@@ -90,7 +90,7 @@ export function install(ctx){
  function join(name,d){name=cleanName(name);if(!name)return 'Pick a different display name (2–32 characters).';if(!(d>=0&&d<=4))return 'Choose your creative discipline.';
   if(!net())return 'The live rooftop is offline right now. Try again in a minute.';
   S.me={n:name,d,u:HUB.user?HUB.user.id:null};LS.set('sanc-name',name);S.joined=true;connect();
-  S.seat=null;let x=(Math.random()-.5)*2.4,z=2.8+Math.random()*1.6;for(let i=0;i<12&&!free(x,z);i++){x=(Math.random()-.5)*4;z=Math.random()*3;}S.pos={x,z,r:0};place();DJ.start();
+  S.seat=null;let x=(Math.random()-.5)*2.4,z=2.8+Math.random()*1.6;for(let i=0;i<12&&!free(x,z);i++){x=(Math.random()-.5)*4;z=Math.random()*3;}S.pos={x,z,r:0};place();DJ.start();DJ.unlock();
   if(S.live)S.ch.track(meta());ui();ctx.track&&ctx.track('sanctuary_join',DISCIPLINES[d]);return '';}
  function leave(){if(!S.joined)return;S.joined=false;S.seat=null;try{S.ch&&S.ch.untrack();}catch{}S.target=null;ui();}
 
@@ -186,7 +186,9 @@ export function install(ctx){
    if(S.joined&&t-(this.chk||0)>1500){this.chk=t;const s=ctx.soundOn();if(!s&&this.on)this.stop();else if(s&&this.on&&this.now().i!==this.i)this.start();else if(s&&!this.on&&this.was===false)this.start();this.was=s;}
    if(this.bub&&Date.now()>this.bub.until){S.group.remove(this.bub.s);this.bub.s.material.map.dispose();this.bub=null;}
    if(guest()&&this.on)this.stop();
-   if(S.joined&&t>this.bark){if(this.bark)this.yell();this.bark=t+22000+Math.random()*26000;}},
+   if(S.joined&&t>this.bark){if(this.bark)this.yell();this.bark=t+(this.bark?22000+Math.random()*26000:6500);}},
+  // iPhones only let a sound play later if it was first started by a tap, so prime it on the walk-in tap
+  unlock(){if(!cfg.djVoice||this.v)return;const v=this.v=new Audio('music/ob/1.mp3');v.muted=true;v.play().then(()=>{v.pause();v.currentTime=0;v.muted=false;}).catch(()=>{v.muted=false;});},
   yell(){let k=Math.floor(Math.random()*BARKS.length);if(k===this.lastBark)k=(k+1)%BARKS.length;this.lastBark=k;this.shout(BARKS[k]);if(!cfg.djVoice||!ctx.soundOn()||this.held||guest())return;
    const v=this.v||(this.v=new Audio());v.src='music/ob/'+(k+1)+'.mp3';if(this.a)this.a.volume=.3;const up=()=>{if(this.a)this.a.volume=1;};v.onended=v.onerror=up;v.play().catch(up);},
   shout(text,ms=6000){if(!S.group)return;if(this.bub){S.group.remove(this.bub.s);this.bub.s.material.map.dispose();}const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex(text),depthWrite:false,transparent:true}));s.scale.set(2.2,.69,1);s.position.set(BOOTH.x-.2,2.95,BOOTH.z);S.group.add(s);this.bub={s,until:Date.now()+ms};},
