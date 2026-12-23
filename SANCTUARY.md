@@ -11,6 +11,13 @@
 - Lesson video and text are only readable by owners, or by anyone when the lesson is free and published. `sanctuary_outline()` exposes titles only.
 - Edit lessons in `admin.html`. To sell one: make a Stripe payment link, add its `plink_` id to `sanctuary_course_links`, put its URL and price in `config.js`, and deploy the webhook.
 
+## Song requests
+- Members upload their own MP3/M4A in the DJ tab. Jon approves it in `admin.html`, then the artist hits play and the whole roof hears it in sync.
+- Schema lives in Supabase migrations `sanctuary_song_requests` and `sanctuary_song_no_swap` (tables `sanctuary_tracks`, `sanctuary_deck`; private bucket `sanctuary-songs`).
+- Limits: 20 s to 8 min, 20 MB, 5 uploads a day, one song at a time, 20 minutes between spins per person.
+- `supabase/functions/sanctuary-song-sign` lets the admin page play songs waiting for approval.
+- Orange Blind's recorded lines are `music/ob/N.mp3`; `djVoice` in `config.js` is how many exist. Lines past that show as text only.
+
 ## Rules
 Walking, waving and clapping need no account. Chat, messages, posts, profiles, blocks and reports need a signed-in resident.
 The visitor count is Realtime presence only. Nothing is simulated.

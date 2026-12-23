@@ -1,3 +1,5 @@
+// STALE COPY: the live function (v3, Dec 23 2026: song requests, new personality) is newer than this file.
+// Pull the live source with `supabase functions download orange-blind` before editing or deploying.
 // Orange Blind, the DJ at The Sanctuary (jonswaii.com rooftop).
 // POST { visitor, name, craft, crowd, song, messages } -> { reply, stole? } or { limit } / { resting }.
 // Uses ANTHROPIC_API_KEY. Nothing people type is stored; only daily counts under a salted hash.

@@ -3,7 +3,7 @@
 // and a community hub (profiles, DMs, boards, stage, resources, tenancy) on the
 // resident account client. Nothing here is simulated: no fake visitors, no fake posts.
 import {residentClient} from './resident-sync.js?v=1';
-import {buildSet,SOLID,SEATS,BOOTH,floorY} from './sanctuary-set.js?v=2';
+import {buildSet,SOLID,SEATS,BOOTH,floorY} from './sanctuary-set.js?v=3';
 
 export const DISCIPLINES=['Music & performance','Production & engineering','Visual art','Film & photography','Writing'];
 export const DCOL=['#e8b04a','#3fc1b4','#e06a4a','#9a96f2','#e7e2d4'];
@@ -165,31 +165,44 @@ export function install(ctx){
  function feedLine(m){const f=$('#sanctuary-feed');if(!f)return;const li=document.createElement('li');li.innerHTML=(m.u?'<button type="button" class="sanc-who">'+esc(m.name)+'</button> ':'<b>'+esc(m.name)+'</b> ')+esc(m.body)+(m.id&&m.u!==(HUB.user&&HUB.user.id)?' <button type="button" class="sanc-rep">Report</button>':'');
   const w=li.querySelector('.sanc-who');if(w)w.onclick=()=>HUB.open('people',{presence:{key:'dir:'+m.u,n:m.name,d:Math.max(0,DISCIPLINES.indexOf(m.disc)),u:m.u}});const rp=li.querySelector('.sanc-rep');if(rp)rp.onclick=()=>HUB.open('people',{report:['chat',m.id,m.u]});f.prepend(li);while(f.children.length>30)f.lastChild.remove();}
 
- function onEnterRoof(){build();connect();ui();HUB.loadChat();HUB.loadEvents();}
+ function onEnterRoof(){build();connect();ui();HUB.loadChat();HUB.loadEvents();DJ.watchDeck();}
  function onLeaveRoof(){DJ.stop();leave();S.keys.clear();const sb=net();if(sb&&S.ch)sb.removeChannel(S.ch);S.ch=null;S.live=false;S.count=0;S.near=null;[...S.people.keys()].forEach(drop);ui();}
  function drop(k){const o=S.people.get(k);if(!o)return;S.group.remove(o.obj);o.obj.traverse(c=>{if(c.geometry&&!c.isSprite)c.geometry.dispose();if(c.material){if(c.material.map&&c.material.map!==shadowTex)c.material.map.dispose();c.material.dispose();}});S.bubbles.delete(k);S.people.delete(k);}
 
  /* ---------- Orange Blind: one clock-synced set for everybody, and a very rude mouth ---------- */
  const SET=(cfg.set||[]).filter(s=>s&&s.file&&s.sec>5),TOTAL=SET.reduce((a,s)=>a+s.sec,0);
  // same order as the recorded lines in music/ob/ (cfg.djVoice turns the audio on)
- const BARKS=['Who the fuck touched my sunglasses?!','That lighter was mine before it was yours, baby. Prove me wrong, bitch.','Clap, or get the hell off my roof.','I had allergies in 1976, and I got ’em now. Mind your damn business!','You dance like you owe somebody money.','I’m not yelling! I’m fucking FABULOUS!','Somebody say something interesting before I leave you jive-ass turkeys up here.','Shit, I been fired from better roofs than this.','Reggie? Reggie, is that you? You still got my goddamn speakers!','I ain’t slept since Tuesday and I got forty business ideas. Forty! Ask me about the roller rink.','Oh, you an artist? Then where’s the art, sugar? ’Cause all I hear is talking.','Turn that shit UP! No, wait. That’s my job.'];
+ const BARKS=['Who the fuck touched my sunglasses?!','That lighter was mine before it was yours, baby. Prove me wrong, bitch.','Clap, or get the hell off my roof.','I had allergies in 1976, and I got ’em now. Mind your damn business!','You dance like you owe somebody money.','I’m not yelling! I’m fucking FABULOUS!','Somebody say something interesting before I leave you jive-ass turkeys up here.','Shit, I been fired from better roofs than this.','Reggie? Reggie, is that you? You still got my goddamn speakers!','I ain’t slept since Tuesday and I got forty business ideas. Forty! Ask me about the roller rink.','Oh, you an artist? Then where’s the art, sugar? ’Cause all I hear is talking.','Turn that shit UP! No, wait. That’s my job.',
+  'I LOVE COCAINE! Whoo! Anyway, back to the music.','Weed for breakfast, cocaine for lunch. And THAT is why I live in a coat check.','Mary Jane’s the only woman I ever loved. Cocaine’s the man that took my house.',
+  'Who’s got a song?! Step up here and play it! Nobody? Bitches. All of y’all.','You, in the back! You got music on that phone. Bring your ass up here, or you’re a bitch.','You made a whole song and you won’t play it? That’s bitch behavior, baby.','First one up here gets my respect. Everybody else is a bitch.','I got a nose full of dreams and a dance floor full of cowards. Somebody bring me a goddamn record!',
+  'Everybody shut the fuck up! Somebody got brave. Let’s hear it!','New blood on the decks! If it’s trash, I’m telling everybody.','Well, shit. That didn’t suck. I’m furious.','I’ve heard worse. I’ve dated worse. Who’s next?'];
+ // 0-19 are random yells (15-19 call people up, so they come around more); 20-21 introduce a member's song, 22-23 close it
+ const POOL=[...Array(20).keys(),15,16,17,18,19],pickOf=a=>a[Math.floor(Math.random()*a.length)];
  const FALL=['Line’s busy, sugar. I got one ear for the record and none for you. Try me in a minute.','What? WHAT? I can’t hear you over how good I look. Try again.','I’m on my break. I’ve been on it since ‘78.'];
  const DJ={a:null,i:-1,log:[],loot:LS.get('sanc-loot',[]),bark:0,busy:false,
-  now(){if(!TOTAL)return null;let t=(Date.now()/1000)%TOTAL;for(let i=0;i<SET.length;i++){if(t<SET[i].sec)return {i,t,s:SET[i]};t-=SET[i].sec;}return {i:0,t:0,s:SET[0]};},
-  start(){if(!TOTAL||!ctx.soundOn()||guest()||this.held)return;ctx.hush();const n=this.now();if(!this.a){this.a=new Audio();this.a.preload='auto';}
-   if(this.i!==n.i){this.i=n.i;this.a.src=n.s.file;}const seek=()=>{const m=this.now();if(m.i===this.i&&Math.abs(this.a.currentTime-m.t)>1.5)try{this.a.currentTime=m.t;}catch(e){}};
+  // a member's approved song beats the set; the start time lives in the database so everyone hears the same second
+  live(){const d=this.deck,n=Date.now();return d&&d.url&&n>=d.start&&n<d.end?d:null;},
+  now(){const d=this.live();if(d)return {i:'d'+d.start,t:(Date.now()-d.start)/1000,s:{title:d.title,artist:d.artist,file:d.url},deck:true};if(!TOTAL)return null;let t=(Date.now()/1000)%TOTAL;for(let i=0;i<SET.length;i++){if(t<SET[i].sec)return {i,t,s:SET[i]};t-=SET[i].sec;}return {i:0,t:0,s:SET[0]};},
+  async loadDeck(){try{const c=await HUB.ready();const {data:d}=await c.from('sanctuary_deck').select('track_id,starts_at,ends_at').eq('id',1).maybeSingle();
+    if(!d||!d.track_id||Date.parse(d.ends_at)<=Date.now()){this.deck=null;return;}const start=Date.parse(d.starts_at);if(this.deck&&this.deck.start===start&&this.deck.end===Date.parse(d.ends_at))return;
+    const {data:k}=await c.from('sanctuary_tracks').select('title,artist,path').eq('id',d.track_id).maybeSingle();if(!k)return;const {data:u}=await c.storage.from('sanctuary-songs').createSignedUrl(k.path,1800);if(!u||!u.signedUrl)return;
+    this.deck={start,end:Date.parse(d.ends_at),title:k.title,artist:k.artist,url:u.signedUrl};if(start>Date.now()-3000&&S.joined)this.yell(pickOf([20,21]));}catch(e){console.warn('deck',e);}},
+  watchDeck(){this.loadDeck();if(this.sub)return;HUB.ready().then(c=>{if(this.sub)return;this.sub=c.channel('sanc-deck').on('postgres_changes',{event:'UPDATE',schema:'public',table:'sanctuary_deck'},()=>this.loadDeck()).subscribe();}).catch(()=>{});},
+  start(){if(!ctx.soundOn()||guest()||this.held)return;const n=this.now();if(!n)return;ctx.hush();if(!this.a){this.a=new Audio();this.a.preload='auto';}
+   if(this.i!==n.i){this.i=n.i;this.a.onerror=n.deck?()=>{this.deck=null;}:null;this.a.src=n.s.file;}const seek=()=>{const m=this.now();if(m.i===this.i&&Math.abs(this.a.currentTime-m.t)>1.5)try{this.a.currentTime=m.t;}catch(e){}};
    if(this.a.readyState>=1)seek();else this.a.addEventListener('loadedmetadata',seek,{once:true});this.a.play().then(()=>{this.on=true;}).catch(()=>{this.on=false;});},
   stop(){if(this.a)this.a.pause();if(this.v)this.v.pause();this.on=false;this.i=-1;},
   hold(v){if(this.held===v)return;this.held=v;if(v)this.stop();else if(S.joined)this.start();}, // quiet while a lesson is open
   tick(t){const E=S.set;if(!E)return;const beat=.5+.5*Math.sin(t/1000*Math.PI*3.6),p=this.on?beat:.2;
    E.dj.position.y=1.72+p*.035;E.dj.rotation.z=Math.sin(t/1000*Math.PI*1.8)*(this.on?.035:.012);E.platters.forEach(m=>m.rotation.z=-t/520);E.cones.forEach(c=>c.scale.setScalar(.85+p*.35));E.djLight.intensity=9+p*9;E.ball.rotation.y=t/1800;E.flecks.rotation.y=t/4200;E.beams.forEach((b,i)=>{b.material.opacity=.07+.05*Math.sin(t/900+i*1.6);});
-   if(S.joined&&t-(this.chk||0)>1500){this.chk=t;const s=ctx.soundOn();if(!s&&this.on)this.stop();else if(s&&this.on&&this.now().i!==this.i)this.start();else if(s&&!this.on&&this.was===false)this.start();this.was=s;}
+   const dk=this.live();if(!!dk!==!!this.up){const was=this.up;this.up=dk?dk.artist:'';if(dk)E.setGuest(dk.artist,'ON THE DECKS');else{guest()?E.setGuest(cfg.guest.name):E.setBooth();if(was&&S.joined)this.yell(pickOf([22,23]));}}
+   if(S.joined&&t-(this.chk||0)>(this.up||this.deck?400:1500)){this.chk=t;const s=ctx.soundOn();if(!s&&this.on)this.stop();else if(s&&this.on&&this.now().i!==this.i)this.start();else if(s&&!this.on&&this.was===false)this.start();this.was=s;}
    if(this.bub&&Date.now()>this.bub.until){S.group.remove(this.bub.s);this.bub.s.material.map.dispose();this.bub=null;}
    if(guest()&&this.on)this.stop();
-   if(S.joined&&t>this.bark){if(this.bark)this.yell();this.bark=t+(this.bark?22000+Math.random()*26000:6500);}},
+   if(S.joined&&t>this.bark){if(this.bark&&!this.up)this.yell();this.bark=t+(this.bark?22000+Math.random()*26000:6500);}},
   // iPhones only let a sound play later if it was first started by a tap, so prime it on the walk-in tap
   unlock(){if(!cfg.djVoice||this.v)return;const v=this.v=new Audio('music/ob/1.mp3');v.muted=true;v.play().then(()=>{v.pause();v.currentTime=0;v.muted=false;}).catch(()=>{v.muted=false;});},
-  yell(){let k=Math.floor(Math.random()*BARKS.length);if(k===this.lastBark)k=(k+1)%BARKS.length;this.lastBark=k;this.shout(BARKS[k]);if(!cfg.djVoice||!ctx.soundOn()||this.held||guest())return;
+  yell(want){let k=want??pickOf(POOL);if(want==null&&k===this.lastBark)k=(k+1)%20;this.lastBark=k;this.shout(BARKS[k]);if(k>=(+cfg.djVoice||0)||!ctx.soundOn()||this.held||guest())return;
    const v=this.v||(this.v=new Audio());v.src='music/ob/'+(k+1)+'.mp3';if(this.a)this.a.volume=.3;const up=()=>{if(this.a)this.a.volume=1;};v.onended=v.onerror=up;v.play().catch(up);},
   shout(text,ms=6000){if(!S.group)return;if(this.bub){S.group.remove(this.bub.s);this.bub.s.material.map.dispose();}const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex(text),depthWrite:false,transparent:true}));s.scale.set(2.2,.69,1);s.position.set(BOOTH.x-.2,2.95,BOOTH.z);S.group.add(s);this.bub={s,until:Date.now()+ms};},
   async talk(text){this.log.push({role:'user',content:text.slice(0,300)});this.busy=true;let r='';
@@ -275,16 +288,34 @@ export function install(ctx){
     B.querySelector('.sx-msg').textContent=error?'That didn’t go through. Try again.':'Sent. Thank you.';if(!error)B.querySelector('form').hidden=true;};},
 
   /* The DJ */
-  async t_dj(B,note){const G=guest()?cfg.guest:null,n=G?null:DJ.now(),L=DJ.log;
+  async t_dj(B,note){const G=guest()?cfg.guest:null,n=G?null:DJ.now(),L=DJ.log;const box=B.querySelector('.sg')||this.songs();
    const keep=B.querySelector('.dj-guest');const gh=G?'<div class="sx-card dj-guest"><small class="sx-kick">GUEST DJ ON NOW</small><h3>'+esc(G.name)+'</h3>'+(/^https:\/\/www\.mixcloud\.com\//.test(G.mixcloud||'')?'<iframe title="'+esc(G.name)+' mix" width="100%" height="120" style="border:0" allow="autoplay" src="https://www.mixcloud.com/widget/iframe/?feed='+encodeURIComponent(G.mixcloud)+'"></iframe>':'')+'</div>':'';
-   B.innerHTML='<div class="dj-slot">'+(keep?'':gh)+'</div><div class="sx-card dj-card"><small class="sx-kick">IN THE BOOTH</small><h3>Orange Blind</h3>'+(n?'<p>Playing now: <b>'+esc(n.s.title)+'</b>'+(n.s.artist?' · '+esc(n.s.artist):'')+'</p>':'')+(DJ.loot.length?'<p class="dj-loot">Stolen from you so far: '+DJ.loot.map(esc).join(', ')+'</p>':'')+'</div>'+
+   B.innerHTML='<div class="dj-slot">'+(keep?'':gh)+'</div><div class="sx-card dj-card"><small class="sx-kick">IN THE BOOTH</small><h3>Orange Blind</h3>'+(n?'<p>Playing now: <b>'+esc(n.s.title)+'</b>'+(n.s.artist?' · '+esc(n.s.artist):'')+'</p>':'')+(DJ.loot.length?'<p class="dj-loot">Stolen from you so far: '+DJ.loot.map(esc).join(', ')+'</p>':'')+'</div><div class="sg-slot"></div>'+
     '<ol class="sx-thread dj-thread" aria-live="polite">'+(L.length?'':'<li>What do you want? I’m working.</li>')+L.map(m=>'<li class="'+(m.role==='user'?'me':'')+'">'+esc(m.content)+'</li>').join('')+(DJ.busy?'<li class="dj-wait">Lighting something, one second…</li>':'')+'</ol>'+
-    '<div class="sx-chips"><button>Roast me</button><button data-say="Roast battle. Three rounds. You go first, I clap back, and after round three you judge it honestly and say who won.">Roast battle</button><button>What is this song?</button><button>Give me my stuff back</button><button>Play my song</button></div>'+
+    '<div class="sx-chips"><button>Roast me</button><button data-say="Roast battle. Three rounds. You go first, I clap back, and after round three you judge it honestly and say who won.">Roast battle</button><button>What is this song?</button><button>Give me my stuff back</button></div>'+
     '<form class="sx-form sx-send"><textarea required maxlength="300" rows="2" placeholder="Say something to him" aria-label="Message Orange Blind"></textarea><button class="pbtn tagit"'+(DJ.busy?' disabled':'')+'>Say it</button></form><p class="sx-note">He’s an AI character and he’s mean to everybody. Don’t tell him anything private.</p>';
-   if(keep)B.querySelector('.dj-slot').append(keep);
+   if(keep)B.querySelector('.dj-slot').append(keep);B.querySelector('.sg-slot').append(box);
    const th=B.querySelector('.dj-thread');th.scrollTop=th.scrollHeight;
    const go=async v=>{v=v.trim();if(!v||DJ.busy)return;const p=DJ.talk(v);this.t_dj(B);await p;if(this.tab==='dj'&&this.dlg.open)this.t_dj(B);};
    B.querySelector('form').onsubmit=e=>{e.preventDefault();go(B.querySelector('textarea').value);};B.querySelectorAll('.sx-chips button').forEach(b=>b.onclick=()=>go(b.dataset.say||b.textContent));},
+
+  /* Play your song: upload, Jon approves, then the artist puts it on for the whole roof */
+  songs(){const el=document.createElement('div');el.className='sx-card sg';
+   const paint=async msg=>{if(!this.user||!this.profile){el.innerHTML='<h3>Play your song</h3><p>Got a track? Put it on for the whole roof. Your own music only.</p><button class="pbtn wide tagit">'+(this.user?'Make your profile first':'Sign in to play it')+'</button>';el.querySelector('button').onclick=()=>{this.tab='profile';this.render();};return;}
+     const {data}=await this.client.from('sanctuary_tracks').select('*').eq('user_id',this.user.id).order('created_at',{ascending:false});const T=data||[],up=DJ.live(),st={pending:'Waiting on Jon',approved:'Approved',declined:'Not this one'};
+     el.innerHTML='<h3>Play your song</h3><p>Put your own track on and the whole roof hears it. Jon listens first.</p>'+(T.length?'<ul class="sg-l">'+T.map(k=>'<li><b>'+esc(k.title)+'</b><span>'+st[k.status]+(k.spins?' · played '+k.spins+(k.spins===1?' time':' times'):'')+'</span>'+(k.status==='approved'?'<button class="pbtn tagit" data-spin="'+k.id+'"'+(up?' disabled':'')+'>'+(up?'Decks are busy':'Play it for everybody')+'</button>':'')+'<button class="sx-back" data-rm="'+k.id+'">Remove</button></li>').join('')+'</ul>':'')+
+      (T.length<5?'<details'+(T.length?'':' open')+'><summary>Add a song</summary><form class="sx-form"><label>Song title<input required maxlength="80"></label><label>Artist name<input required maxlength="40" value="'+esc(this.profile.display_name)+'"></label><label>MP3 or M4A, up to 20 MB<input type="file" required accept=".mp3,.m4a,audio/mpeg,audio/mp4"></label><label class="sx-check"><input type="checkbox" required> I made this and it’s mine to play, samples included</label><button class="pbtn wide tagit">Send it to Jon</button></form></details>':'')+'<p class="sx-msg" role="status">'+esc(msg||'')+'</p>';
+     const say=t=>el.querySelector('.sx-msg').textContent=t;
+     el.querySelectorAll('[data-spin]').forEach(b=>b.onclick=async()=>{b.disabled=true;const {data:r,error}=await this.client.rpc('sanctuary_spin',{p_track:b.dataset.spin});const e=error?'x':r&&r.error;if(!e){await DJ.loadDeck();say('You’re on in 3, 2, 1. Close this and watch.');}else{b.disabled=false;say({busy:'Somebody’s on the decks. Try when they’re done.',wait:'You just went. Give it 20 minutes and let somebody else up.',signin:'Sign in again first.'}[e]||'That didn’t work. Try again.');}});
+     el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return;}const k=T.find(x=>x.id===b.dataset.rm);const {error}=await this.client.from('sanctuary_tracks').delete().eq('id',k.id);if(!error)await this.client.storage.from('sanctuary-songs').remove([k.path]);paint(error?'Couldn’t remove it.':'Gone.');});
+     const f=el.querySelector('form');if(f)f.onsubmit=async e=>{e.preventDefault();const i=f.querySelectorAll('input'),file=i[2].files[0],btn=f.querySelector('button');if(!file)return;const ext=/\.m4a$/i.test(file.name)?'m4a':/\.mp3$/i.test(file.name)?'mp3':'';
+       if(!ext)return say('That’s not an MP3 or M4A.');if(file.size>20971520)return say('That file’s over 20 MB. Export a smaller MP3.');btn.disabled=true;say('Checking the song…');
+       const secs=await new Promise(ok=>{const a=new Audio(),u=URL.createObjectURL(file),end=v=>{URL.revokeObjectURL(u);ok(v);};a.preload='metadata';a.onloadedmetadata=()=>end(a.duration);a.onerror=()=>end(0);setTimeout(()=>end(0),12000);a.src=u;});
+       if(!(secs>=20&&secs<=480)){btn.disabled=false;return say(secs?'Songs need to be between 20 seconds and 8 minutes.':'Couldn’t read that file. Try an MP3.');}
+       say('Uploading…');const path=this.user.id+'/'+Date.now()+'.'+ext,up=await this.client.storage.from('sanctuary-songs').upload(path,file,{contentType:ext==='mp3'?'audio/mpeg':'audio/mp4'});if(up.error){btn.disabled=false;return say('The upload didn’t go through. Try again.');}
+       const {error}=await this.client.from('sanctuary_tracks').insert({user_id:this.user.id,title:i[0].value.trim(),artist:i[1].value.trim(),path,secs:Math.round(secs*10)/10,original:true});
+       if(error){await this.client.storage.from('sanctuary-songs').remove([path]);btn.disabled=false;return say(/Slow down/.test(error.message)?'Five songs a day max.':'That didn’t save. Try again.');}paint('Sent. Once Jon says yes, the play button shows up right here.');};};
+   el.innerHTML='<p class="sx-note">Loading your songs…</p>';paint().catch(()=>{el.innerHTML='<p class="sx-note">Song requests didn’t load. Try again in a minute.</p>';});return el;},
 
   /* Courses: each sold on its own. Lesson videos and text only reach people who own the course (or on free lessons). */
   async t_courses(B){const L=cfg.courses||[],c=this.client,want=this.opts.i??-1;
@@ -299,7 +330,7 @@ export function install(ctx){
    if(!buy)return '<form class="sx-form" data-wait><label>Email me when it drops<input type="email" required maxlength="120" autocomplete="email" value="'+esc(this.user&&this.user.email||'')+'"></label><button class="pbtn wide tagit">Tell me when it’s out</button><p class="sx-msg" role="status"></p></form>';
    return this.user?'<a class="pbtn wide tagit" href="'+esc(buy+(buy.includes('?')?'&':'?')+'client_reference_id='+encodeURIComponent(this.user.id))+'" target="_blank" rel="noopener">Get the course'+(x.price?' · '+esc(x.price):'')+'</a><p class="sx-note">Secure checkout by Stripe. Come back here after you pay and tap <button class="sx-back" data-again>I paid, open it</button></p>':'<button class="pbtn wide tagit" data-signin>Sign in to get the course'+(x.price?' · '+esc(x.price):'')+'</button><p class="sx-note">The course opens on your account, so sign in first.</p>';},
   course(B,x){const ls=this.outline.filter(l=>l.course===x.id),own=this.owned.has(x.id),dn=ls.filter(l=>this.done.has(l.id)).length;let sec=null;
-   B.innerHTML='<button class="sx-back" data-all>‹ All courses</button><div class="sx-card course" style="--c:'+esc(x.color||'#f3c56b')+'"><small class="sx-kick">'+esc(x.tag||'')+'</small><h3>'+esc(x.title)+'</h3><p>'+esc(x.blurb||'')+'</p>'+(own?bar(dn,ls.length):this.buy(x))+'</div><ol class="cl">'+ls.map(l=>{const can=l.published&&(own||l.free),h=l.section!==sec?'<li class="cl-s">'+esc(l.section)+'</li>':'';sec=l.section;
+   B.innerHTML='<button class="sx-back" data-all>‹ All courses</button><div class="sx-card course" style="--c:'+esc(x.color||'#f3c56b')+'"><small class="sx-kick">'+esc(x.tag||'')+'</small><h3>'+esc(x.title)+'</h3><p>'+esc(x.blurb||'')+'</p>'+(!own&&x.presale?'<p class="cl-pre">'+esc(x.presale)+'</p>':'')+(own?bar(dn,ls.length):this.buy(x))+'</div><ol class="cl">'+ls.map(l=>{const can=l.published&&(own||l.free),h=l.section!==sec?'<li class="cl-s">'+esc(l.section)+'</li>':'';sec=l.section;
      return h+'<li><button data-l="'+l.id+'"'+(can?'':' disabled')+'><i class="'+(this.done.has(l.id)?'ok':can?'go':'')+'">'+(this.done.has(l.id)?'✓':can?'▶':'')+'</i><b>'+esc(l.title)+'</b><span>'+(!l.published?'Coming soon':own?'':l.free?'Free':'Locked')+'</span></button></li>';}).join('')+'</ol>';
    B.querySelector('[data-all]').onclick=()=>{this.opts={};this.render();};B.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>this.lesson(B,x,+b.dataset.l));this.wireBuy(B,x);},
   wireBuy(B,x){const si=B.querySelector('[data-signin]');if(si)si.onclick=()=>{this.needAuth('get the course');};const ag=B.querySelector('[data-again]');if(ag)ag.onclick=()=>{this.opts={course:x.id};this.render();};

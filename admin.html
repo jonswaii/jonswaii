@@ -49,6 +49,8 @@ img.thumb{width:64px;height:85px;object-fit:cover;border-radius:6px;float:right;
 <section class="card"><b>Inquiries</b><div id="inqtable"></div></section>
 <h2>The booth</h2>
 <section class="card"><p class="muted">Parts people dropped in the studio. Play them, download them, then mark each one. "Used" plus a song title puts the finished song in their pickup window. "Cooked" tells them it didn't fit.</p><div class="btns"><button class="ghost" id="boothload">Refresh</button></div><div id="boothlist"></div></section>
+<h2>Song requests</h2>
+<section class="card"><b>Songs for the roof</b><p class="muted">Listen, then say yes or no. Once it’s approved, the artist can play it for everybody.</p><div id="sgl"></div><div class="btns"><button class="ghost" id="sg_stop">Stop whatever’s on the decks</button></div><div class="msg" id="sgmsg"></div></section>
 <h2>Courses</h2>
 <section class="card"><b>Lessons</b><p class="muted">Tap a lesson, paste the video link (YouTube unlisted, Vimeo or an .mp4), write the notes, then publish.</p><label for="cz_c">Course</label><select id="cz_c"><option value="web">Build a Crazy Website With AI</option><option value="biz">Turn Your Art Into a Business</option><option value="mix">Record and Mix a Song at Home</option></select><div id="czlist"></div>
 <div id="czform" hidden><label for="cz_t">Title</label><input id="cz_t" maxlength="140"><label for="cz_s">Section</label><input id="cz_s" maxlength="120"><label for="cz_v">Video link</label><input id="cz_v" type="url" placeholder="https://"><label for="cz_b">Notes under the video</label><textarea id="cz_b" rows="8" style="width:100%;box-sizing:border-box;font:inherit"></textarea>
@@ -85,7 +87,7 @@ $('#piece').onchange=()=>{$('#start').value=Math.round(priceOf($('#piece').value
 async function unlock(){const p=$('#pass').value.trim()||pass;if(!p)return;$('#go').disabled=true;$('#gmsg').textContent='Checking…';
   const {data,error}=await sb.rpc('admin_check',{p_pass:p});$('#go').disabled=false;
   if(error||!data){$('#gmsg').textContent='Wrong passcode.';$('#gmsg').className='msg err';sessionStorage.removeItem('swaii-admin');return;}
-  pass=p;sessionStorage.setItem('swaii-admin',p);$('#gate').hidden=true;$('#app').hidden=false;loadAuction();loadPeople();loadBooth();loadSanc();loadCourses();
+  pass=p;sessionStorage.setItem('swaii-admin',p);$('#gate').hidden=true;$('#app').hidden=false;loadAuction();loadPeople();loadBooth();loadSanc();loadCourses();loadSongs();
   sb.channel('admin-auctions').on('postgres_changes',{event:'*',schema:'public',table:'auctions'},()=>loadAuction()).subscribe();}
 $('#go').onclick=unlock;$('#pass').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});if(pass){$('#pass').value=pass;unlock();}
 async function loadAuction(){const {data}=await sb.from('auctions').select('*').order('created_at',{ascending:false}).limit(1);A=data&&data[0];render();
@@ -122,6 +124,13 @@ async function loadPeople(){const {data}=await sb.rpc('admin_people',{p_pass:pas
   $('#nltable').innerHTML=data.signups.length?`<table><tr><th>Name</th><th>Contact</th><th>IG</th><th>Into</th><th>When</th></tr>${data.signups.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.instagram)}</td><td>${esc((r.interests||[]).join(', '))}</td><td class="muted">${fmt(r.created_at)}</td></tr>`).join('')}</table>`:'<p class="muted">Nobody yet.</p>';
   $('#inqtable').innerHTML=data.inquiries.length?`<table><tr><th>Who</th><th>Contact</th><th>About</th><th>Message</th></tr>${data.inquiries.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.kind)}${r.piece?': '+esc(r.piece):''}</td><td>${esc(r.message)}</td></tr>`).join('')}</table>`:'<p class="muted">None yet.</p>';}
 $('#copynl').onclick=async()=>{if(!people)return;const t=people.signups.map(r=>r.contact).join('\n');try{await navigator.clipboard.writeText(t);$('#copynl').textContent='Copied '+people.signups.length;}catch(e){prompt('Copy these:',t);}};
+
+/* song requests */
+const SG=async(a,id)=>{const {data,error}=await sb.rpc('sanctuary_tracks_admin',{p_pass:pass,p_action:a,p_id:id||null});$('#sgmsg').textContent=error?'That didn’t work. Try again.':'';return error?null:data;};
+async function loadSongs(){const l=await SG('list');if(!l){$('#sgl').innerHTML='<p class="muted">Couldn’t load.</p>';return;}let urls={};if(l.length)try{urls=(await(await fetch(SBURL+'/functions/v1/sanctuary-song-sign',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pass,paths:l.map(x=>x.path)})})).json()).urls||{};}catch(e){}
+  $('#sgl').innerHTML=l.length?l.map(x=>`<div class="drop"><b>${esc(x.title)}</b> · ${esc(x.artist)}<br><span class="muted">${x.status==='pending'?'Waiting on you':x.status==='approved'?'Approved · played '+x.spins+'x':'Declined'}</span>${urls[x.path]?`<audio controls preload="none" style="width:100%" src="${esc(urls[x.path])}"></audio>`:''}<div class="btns">${x.status!=='approved'?`<button data-sg="approved" data-id="${x.id}">Approve</button>`:''}${x.status!=='declined'?`<button class="ghost" data-sg="declined" data-id="${x.id}">Decline</button>`:''}</div></div>`).join(''):'<p class="muted">No songs yet.</p>';
+  document.querySelectorAll('[data-sg]').forEach(b=>b.onclick=async()=>{await SG(b.dataset.sg,b.dataset.id);loadSongs();});}
+$('#sg_stop').onclick=async()=>{if(await SG('stop'))$('#sgmsg').textContent='Stopped.';};
 
 /* courses */
 const CZ=async(a,d)=>{const {data,error}=await sb.rpc('sanctuary_courses_admin',{p_pass:pass,p_action:a,p_data:d||{}});const bad=error||(data&&data.error);$('#czmsg').textContent=bad?(data&&data.error?'Nobody has signed in with that email yet.':'That didn’t save. Check the fields.'):'';return bad?null:data;};
