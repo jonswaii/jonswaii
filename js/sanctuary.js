@@ -14,7 +14,7 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 
 // Walkable terrace, in rooftop-local metres. Obstacles are rough footprints of the props.
 const O={x:100,z:-100},BX=7.25,BZ=5.45,EYE=1.62;
-const SOLID=[[-5.65,-3.2,1.25,1.25],[-3,-3.75,1.45,.5],[3.1,-3.6,1.65,.65],[4.7,4.5,1.8,1.35],[5.5,-2,.7,.6],
+const SOLID=[[-3,-3.75,1.45,.5],[3.1,-3.6,1.65,.65],[4.7,4.5,1.8,1.35],[5.5,-2,.7,.6],
   [-7.1,-.9,.45,.45],[-7.1,2.7,.45,.45],[.1,-5.26,.45,.45],[6.9,1.3,.45,.45],[-4.6,4.4,.05,.05]];
 const floorY=(x,z)=>Math.abs(x+4.6)<1.68&&Math.abs(z-4.55)<.54?.25:0; // the stage is a step up
 function free(x,z){if(Math.abs(x)>BX||Math.abs(z)>BZ)return false;for(const [cx,cz,hx,hz] of SOLID)if(Math.abs(x-cx)<hx+.18&&Math.abs(z-cz)<hz+.18)return false;return true;}

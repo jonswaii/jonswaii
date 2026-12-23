@@ -1103,25 +1103,10 @@ function roofRoom(){
 
  for(const x of [-6.6,6.6]){B(.35,.38,.35,iron,[x,.18,-5.2]);B(.13,.72,.13,iron,[x,.66,-5.2]);B(.31,.26,.31,basic('#ffc780'),[x,1.1,-5.2]);const l=new THREE.PointLight('#ffd19a',6,4,2);l.position.set(x,1.25,-5.2);g.add(l);}
 
- // A real rooftop silhouette: cedar water tank, a quiet listening table,
+ // A quiet listening table,
  // planted parapet and low amber strings. Keep the center and the city view clear.
  const tankWood=std({color:'#635044',roughness:.95}),tankDark=std({color:'#39332e',roughness:.88}),brass=std({color:'#8b7355',roughness:.7,metalness:.33});
  function cyl(rt,rb,h,m,x,y,z,n=20){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);mesh.position.set(x,y,z);g.add(mesh);return mesh;}
- const tx=-5.65,tz=-3.2,base=2.5;
- const supports=[],staves=[];
- for(const dx of [-.86,.86])for(const dz of [-.86,.86]){
-  supports.push([tx+dx,1.25,tz+dz,.12,2.5,.12],[tx+dx,.045,tz+dz,.30,.09,.30]);
- }
- finishBatch(g,iron,supports);
- B(2.15,.11,2.15,iron,[tx,base,tz]);
- for(const z of [tz-.86,tz+.86])for(const sign of [-1,1]){const brace=B(.10,2.6,.08,iron,[tx,1.3,z]);brace.rotation.z=sign*.61;}
- cyl(1.02,1.02,1.95,tankWood,tx,base+1.03,tz,40);
- for(let i=0;i<40;i++){const a=i*Math.PI/20;const stave=B(.016,1.91,.045,tankDark,[tx+Math.cos(a)*1.023,base+1.03,tz+Math.sin(a)*1.023]);stave.rotation.y=-a;}
- for(const y of [.2,.68,1.19,1.78])cyl(1.045,1.045,.056,iron,tx,base+y,tz,40);
- cyl(.05,1.13,.46,iron,tx,base+2.16,tz,40);
- cyl(.12,.12,.28,iron,tx+.58,base+2.58,tz);
- cyl(.075,.075,2.6,iron,tx+1.16,1.3,tz-.28,12);
- const ladder=[];for(const x of [tx-.29,tx+.29])ladder.push([x,1.33,tz+1.11,.055,2.65,.056]);for(let i=0;i<10;i++)ladder.push([tx,.22+i*.255,tz+1.11,.62,.045,.045]);finishBatch(g,iron,ladder);
 
  // Two simple chairs and a low table facing the skyline, with a radio and a record sleeve.
  const seat=std({color:'#51493e',roughness:.98}),tableDetail=[];
@@ -1172,11 +1157,11 @@ function roofRoom(){
  const pts=[];for(let i=0;i<180;i++){const a=r()*Math.PI*2,y=11+r()*24,rad=42;pts.push(Math.cos(a)*rad,y,Math.sin(a)*rad);}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));g.add(new THREE.Points(geo,new THREE.PointsMaterial({color:'#b9c1cc',size:.045,transparent:true,opacity:.65})));
  const light=new THREE.HemisphereLight('#abbdd9','#201a21',1.25);g.add(light);
- addItem('roof',dummy,{kind:'roof',title:'Sanctuary Sessions',meta:'The rooftop belongs to the community. Networking is free.',pose:{pos:new THREE.Vector3(100,1.7,-98),look:new THREE.Vector3(100,2.6,-124)}});
+ addItem('roof',dummy,{kind:'roof',title:'The Sanctuary',meta:'A rooftop for artists. Networking is free.',pose:{pos:new THREE.Vector3(100,1.7,-98),look:new THREE.Vector3(100,2.6,-124)}});
 }
 
 let SANC=null;
-function loadSanctuary(){if(SANC||loadSanctuary.p)return;loadSanctuary.p=import('./sanctuary.js?v=s2').then(m=>{SANC=m.install({THREE,scene,camera,$,site:SITE,net:NET,me:NET.me,camPos,camLook,stopAnim:()=>{anim=null;},minimize:()=>setSheet(true),expand:()=>setSheet(false),isOn:()=>INROOF(cur)&&ui.scene.classList.contains('in'),track:(a,b)=>TRACK.add(a,b)});SANC.build();scene.updateMatrixWorld(true);}).catch(e=>{console.error('sanctuary',e);const st=$('#sanctuary-status');if(st)st.textContent='The live rooftop didn’t load. Refresh to try again.';});}
+function loadSanctuary(){if(SANC||loadSanctuary.p)return;loadSanctuary.p=import('./sanctuary.js?v=s3').then(m=>{SANC=m.install({THREE,scene,camera,$,site:SITE,net:NET,me:NET.me,camPos,camLook,stopAnim:()=>{anim=null;},minimize:()=>setSheet(true),expand:()=>setSheet(false),isOn:()=>INROOF(cur)&&ui.scene.classList.contains('in'),track:(a,b)=>TRACK.add(a,b)});SANC.build();scene.updateMatrixWorld(true);}).catch(e=>{console.error('sanctuary',e);const st=$('#sanctuary-status');if(st)st.textContent='The live rooftop didn’t load. Refresh to try again.';});}
 function ensureRoom(k){
   if(INROOF(k)&&!BUILT.roof){roofRoom();BUILT.roof=true;scene.updateMatrixWorld(true);loadSanctuary();}
   if(INAU(k)&&!BUILT.au){BUILT.au=true;try{auctionRoom();finishSafely('auction');scene.updateMatrixWorld(true);AUC.apply();drawSold(AUX.sold||[]);drawBook(AUX.book||[]);}catch(e){console.error('auction room',e);}}
@@ -2172,7 +2157,7 @@ function rnTick(t){if(!BUILT.rn)return;if(!INRN(cur)){if(RNS.t0!==null){RNS.t0=n
 
 /* ---------------------------------------------------- the elevator: an overlay you ride between floors */
 const FLOORS=['B','L','2','3','4','5','6','PH','R'];
-const FNAME={B:'Cold Case',L:'Lobby','2':'Gallery','3':'Studio','4':'Movie theater','5':'Remarkable Nobody','6':'Jon’s apartment',PH:'Auction room',R:'Rooftop'};
+const FNAME={B:'Cold Case',L:'Lobby','2':'Gallery','3':'Studio','4':'Movie theater','5':'Remarkable Nobody','6':'Jon’s apartment',PH:'Auction room',R:'The Sanctuary'};
 function floorOf(k){return INROOF(k)?'R':INCF(k)?'B':INRN(k)?'5':INAP(k)?'6':INLB(k)?'L':INAU(k)?'PH':INTH(k)?'4':(INROOM(k)?'3':'2');}
 function wayfinding(){
   const f=floorOf(cur),btn=$('#elbtn'),badge=$('#floor-number'),label=$('#floor-label');
