@@ -220,7 +220,7 @@ function finishRoom(name){
       for(const x of [-4.55,4.55]){A.push([x,4.55,0,.075,.09,11.5]);for(const z of [-4.2,-.8,2.6,5]){A.push([x,4.42,z,.17,.22,.21]);E.push([x,4.30,z,.10,.018,.13]);}}
       edge(C,11.9,13.9,.073,.12,.045);edge(A,11.92,13.92,.147,.018,.035);break;
     case 'studio': {
-      const w=LR.x1-LR.x0,d=LR.z1-LR.z0,h=LR.h;g.position.set(LR.x0+w/2,0,LRC);g.userData.zone='gal';trim(w-.08,d-.08,h);
+      const w=LR.x1-LR.x0,d=LR.z1-LR.z0,h=LR.h;g.position.set(LR.x0+w/2,0,LRM);g.userData.zone='gal';trim(w-.08,d-.08,h);
       // Felt acoustic clouds and warm ceiling strip lighting.
       for(const x of [-1.55,1.55])for(const z of [-1.75,0,1.75]){A.push([x,h-.10,z,1.48,.10,1.32]);D.push([x,h-.18,z,1.38,.09,1.22]);}
       for(const x of [-2.68,2.68]){A.push([x,h-.17,0,.09,.08,d-.65]);F.push([x,h-.22,0,.04,.018,d-.7]);}break;
@@ -797,7 +797,7 @@ function setLabel(i){if(!vinylC||!COVERS[i])return;const x=vinylC.getContext('2d
   x.fillStyle='#111';x.beginPath();x.arc(s/2,s/2,s*.012,0,7);x.fill();record.material[1].map.needsUpdate=true;}
 
 /* ---------------------------------------------------- the listening room (through the left wall) */
-const LR={x0:-12.2,x1:ROOM.x0,z0:-9.8,z1:-3.2,h:4};const LRC=(LR.z0+LR.z1)/2;
+const LR={x0:-12.2,x1:ROOM.x0,z0:-9.8,z1:1.2,h:4};const LRC=-6.5,LRM=(LR.z0+LR.z1)/2,BTZ=-1.35; // LRC: middle of the recording side. LRM: middle of the whole room. BTZ: the beat wall
 const sleeves=[];let woofers=[],padMeshes=[],padGlow=new Array(16).fill(0);
 function lrWall(w,h,fn){const c=cnv(w*PX,h*PX),x=c.getContext('2d');
   x.fillStyle='#3b2c26';x.fillRect(0,0,c.width,c.height);
@@ -822,13 +822,13 @@ function listeningRoom(){
   const mat=(t)=>std({map:t,roughness:.9});
   // far wall: the record wall
   const far=new THREE.Mesh(new THREE.PlaneGeometry(D,LR.h),mat(lrWall(D,LR.h,(x,w,h)=>{scrawl(x,'the words are the paintbrush',w*.08,h*.93,PX*.2,-.02,'#e9dccb','Reenie Beanie',.7);})));
-  far.position.set(LR.x0,LR.h/2,LRC);far.rotation.y=Math.PI/2;g.add(far);
+  far.position.set(LR.x0,LR.h/2,LRM);far.rotation.y=Math.PI/2;g.add(far);
   const sA=new THREE.Mesh(new THREE.PlaneGeometry(W,LR.h),mat(lrWall(W,LR.h,(x,w,h)=>{face(x,w*.55,h*.42,PX*2.2,{col:'rgba(240,220,200,.35)'});})));sA.position.set(LR.x0+W/2,LR.h/2,LR.z0);g.add(sA);
   const sB=new THREE.Mesh(new THREE.PlaneGeometry(W,LR.h),mat(lrWall(W,LR.h,(x,w,h)=>{scrawl(x,'turn it up.',w*.5,h*.3,PX*.32,.03,PAL.pink,'Permanent Marker',.8);})));sB.position.set(LR.x0+W/2,LR.h/2,LR.z1);sB.rotation.y=Math.PI;g.add(sB);
   const nt=lrWall(D,LR.h);const nw=(z0,z1,y0,y1)=>{const m=seg(nt,D,LR.h,z0-LR.z0,z1-LR.z0,y0,y1);m.position.set(LR.x1-.02,(y0+y1)/2,(z0+z1)/2);m.rotation.y=-Math.PI/2;g.add(m);};
   nw(LR.z0,-7.7,0,LR.h);nw(-5.3,LR.z1,0,LR.h);nw(-7.7,-5.3,3.2,LR.h);
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),std({map:woodFloor(),roughness:.45}));fl.rotation.x=-Math.PI/2;fl.position.set(LR.x0+W/2,.003,LRC);fl.receiveShadow=true;g.add(fl);
-  const ce=new THREE.Mesh(new THREE.PlaneGeometry(W,D),std({color:'#1f1714',roughness:.95}));ce.rotation.x=Math.PI/2;ce.position.set(LR.x0+W/2,LR.h,LRC);g.add(ce);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(W,D),std({map:woodFloor(),roughness:.45}));fl.rotation.x=-Math.PI/2;fl.position.set(LR.x0+W/2,.003,LRM);fl.receiveShadow=true;g.add(fl);
+  const ce=new THREE.Mesh(new THREE.PlaneGeometry(W,D),std({color:'#1f1714',roughness:.95}));ce.rotation.x=Math.PI/2;ce.position.set(LR.x0+W/2,LR.h,LRM);g.add(ce);
   const rug=new THREE.Mesh(new THREE.PlaneGeometry(3.4,2.3),std({map:rugTex(),roughness:1}));rug.rotation.x=-Math.PI/2;rug.rotation.z=Math.PI/2;rug.position.set(-9.2,.006,LRC);rug.receiveShadow=true;g.add(rug);
   // neon over the shelves
   const ne=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.5),(onAir.mat=new THREE.MeshBasicMaterial({map:neon('ON AIR','#ff2a1f'),transparent:true,opacity:.35})));ne.position.set(LR.x0+.03,3.4,LRC);ne.rotation.y=Math.PI/2;g.add(ne);
@@ -854,13 +854,27 @@ function listeningRoom(){
   const fillL=new THREE.PointLight('#ffb27a',2.2,8,1.4);fillL.position.set(-9,3.2,LRC);g.add(fillL);
   // the studio: desk, board, screen, booth, prints
   studio(g);
+  beatWall(g);
   spDeck();
   // the room itself is a stop on the tour
-  addItem('listen',new THREE.Group(),{kind:'listen',w:3,h:2,title:'The studio',meta:'Unreleased music, the booth, the SP and the prints. Drag to look around.',
+  addItem('listen',new THREE.Group(),{kind:'listen',w:3,h:2,title:'The studio',meta:'Unreleased music, the booth, the SP and the beat store. Drag to look around.',
     pose:{pos:new THREE.Vector3(-7.6,1.62,LRC),look:new THREE.Vector3(LR.x0,1.45,LRC)}});
   // a sign by the door in the main room
   const sc=cnv(512,96),sx=sc.getContext('2d');sx.font='54px "Permanent Marker"';sx.fillStyle=PAL.black;sx.fillText('← THE STUDIO',10,66);
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.26),std({map:tex(sc),transparent:true,roughness:.9}));sign.position.set(ROOM.x0+.03,3.5,-6.5);sign.rotation.y=Math.PI/2;scene.add(sign);
+}
+// the beat store wall: modeled and lit in Blender, light baked into one texture, so it costs the phone almost nothing
+function beatWall(g){
+  const w=new THREE.Group();w.position.set(LR.x0+.03,0,BTZ);w.rotation.y=Math.PI/2;g.add(w);
+  import('three/addons/loaders/GLTFLoader.js').then(({GLTFLoader})=>new GLTFLoader().load('models/beatwall.glb?v=1',m=>{const t=loader.load('models/beatwall.jpg?v=1');t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;
+    m.scene.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshBasicMaterial({map:t,toneMapped:false});o.userData.key='beats';o.castShadow=false;}});w.add(m.scene);})).catch(e=>console.error('beat wall',e));
+  const hit=new THREE.Mesh(new THREE.BoxGeometry(3.3,3.1,.5),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(0,1.55,.25);w.add(hit);
+  addItem('beats',w,{w:3.2,h:2.6,kind:'beats',center:new THREE.Vector3(LR.x0+.3,1.6,BTZ),normal:new THREE.Vector3(1,0,0),title:'Beat store',meta:'Hear it, lease it or own it. Files hit you right after you pay.',
+    pose:{pos:new THREE.Vector3(-8.1,1.62,BTZ),look:new THREE.Vector3(LR.x0,1.5,BTZ)}});
+  const glow=new THREE.PointLight('#ff9a4e',7,5.5,1.5);glow.position.set(LR.x0+1.3,2.5,BTZ);g.add(glow);
+  const fill=new THREE.PointLight('#ffdcb4',6,9,1.3);fill.position.set(-8.6,3.4,-2.4);g.add(fill);
+  const key=new THREE.PointLight('#ffe3bd',7,7,1.3);key.position.set(-9.4,3.5,LRC);g.add(key);
+  const r=new THREE.Mesh(new THREE.PlaneGeometry(3,2),std({map:rugTex(),roughness:1}));r.rotation.x=-Math.PI/2;r.rotation.z=Math.PI/2;r.position.set(-10.1,.006,BTZ);r.receiveShadow=true;g.add(r);
 }
 function spDeck(){
   const g=new THREE.Group();g.position.set(-11.3,.785,-5.6);g.rotation.y=Math.PI/2;scene.add(g);
@@ -1047,7 +1061,7 @@ function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||
 /* ---------------------------------------------------------- ui */
 const ui={panel:$('#panel'),pt:$('#pt'),pm:$('#pm'),hint:$('#hint'),scene:$('#scene')};
 const ORDER=['u1','u3','u2','u8','u4','u5','u6','u7','signup'];
-const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||k==='mic'||k==='prints'||!!(k&&k.startsWith&&k.startsWith('vin'));
+const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||k==='mic'||k==='prints'||k==='beats'||!!(k&&k.startsWith&&k.startsWith('vin'));
 const DOOR_OUT=new THREE.Vector3(-4.4,1.65,-6.5),DOOR_IN=new THREE.Vector3(-7.3,1.63,-6.5);
 
 // zones: the auction room and theater live far away; only the room you're in is drawn and lit
@@ -1176,7 +1190,7 @@ function show(k){ensureRoom(k);if(!ITEMS[k])return;const was=cur;if(k==='rn'&&wa
   if(it.kind==='cases')CC.panel();
   if(it.kind==='case')CC.file(it.caseId);
   if(INAP(k))apUI(k);
-  {const tb=$('#tobooth');if(tb)tb.hidden=INAU(k)||INAP(k);}
+  {const tb=$('#tobooth');if(tb)tb.hidden=INAU(k)||INAP(k);const ts=$('#tobeats');if(ts)ts.hidden=INAU(k)||INAP(k);}
   if(it.kind==='audoor'){setTimeout(()=>show('auction'),10);return;}
   if(it.kind==='auction'){const lb_=$('#aulight');if(lb_){lb_.textContent=LIGHTS.aulot.on?'Light off':'Light on';lb_.onclick=()=>LIGHTS.aulot.set(!LIGHTS.aulot.on);}AUC.load();setTimeout(()=>AUC.ui(),30);if(au.paused&&!DM.live&&was!=='auction')setTimeout(()=>{const ok=btns.map((b,i)=>b.disabled?-1:i).filter(i=>i>=0);if(ok.length&&au.paused)play(ok[Math.floor(Math.random()*ok.length)]);},900);}
   const kx=it.kind==='listen'||it.kind==='autt'||it.kind==='apcrate'?'rec':it.kind;
@@ -1189,7 +1203,7 @@ function back(){const was=cur;if(was==='lobby'){cur=null;ui.panel.hidden=true;ui
   if(was==='listen'||was==='auction'||was==='theater'||was==='apt'||was==='rn'||was==='cases'||was==='roof')return ELV.open();
   if(typeof was==='string'&&was.startsWith('case_'))return show('cases');
   if(was==='apbio'||was==='apbook'||was==='apcrate'||was==='aptv'||was==='apeasel')return show('apt');
-  if(was==='rec'||was==='sp'||was==='mic'||was==='prints')return show('listen');
+  if(was==='rec'||was==='sp'||was==='mic'||was==='prints'||was==='beats')return show('listen');
   if(was==='autt'||was==='ausold'||was==='aucase'||was==='aubook')return show('auction');
   cur=null;wayfinding();ui.scene.classList.remove('focus');ui.panel.hidden=true;SND.deep(false);
   route(was,{pos:OV.pos,look:overviewLook()});history.replaceState&&history.replaceState(null,'',location.pathname);}
@@ -1224,7 +1238,9 @@ addEventListener('pointerup',e=>{if(painting){painting=false;lastUV=null;NET.sen
 function pick(e){const rect=canvas.getBoundingClientRect();mouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);
   const hit=ray.intersectObjects(pickables,true)[0];pick.hit=hit;return hit?hit.object.userData.key:null;}
 function openArtwork(k){const it=ITEMS[k];if(!it||it.kind!=='art')return;const lb=$('#lb'),a=(SITE.art||{})[k]||{};lb.querySelector('img').src=it.src;lb.querySelector('img').alt=it.title;lb.querySelector('.cap').textContent='Jon Swaii · '+it.title+(a.year?', '+a.year:'')+(a.medium?' · '+a.medium:'');lb.showModal();}
+addEventListener('swaii-hush',()=>{if(!au.paused)au.pause();try{DM.stop();}catch(e){}});
 function onPick(k){if(!k)return;const it=ITEMS[k]||{};
+  if(it.kind==='beats'&&cur==='beats'){BEATS.open();return;}
   if((it.kind==='shopbin'||it.kind==='prints')&&window.PSHOP){PSHOP.open();return;}
   if(it.kind==='rnwear'&&window.RNSHOP){RNSHOP.open(it.prod,it.color);return;}
   if(it.kind==='rncase'&&window.RNSHOP){if(RNS.at!=='case')rnGo('case');else RNSHOP.one();return;}

@@ -49,6 +49,14 @@ img.thumb{width:64px;height:85px;object-fit:cover;border-radius:6px;float:right;
 <section class="card"><b>Inquiries</b><div id="inqtable"></div></section>
 <h2>The booth</h2>
 <section class="card"><p class="muted">Parts people dropped in the studio. Play them, download them, then mark each one. "Used" plus a song title puts the finished song in their pickup window. "Cooked" tells them it didn't fit.</p><div class="btns"><button class="ghost" id="boothload">Refresh</button></div><div id="boothlist"></div></section>
+<h2>Beat store</h2>
+<section class="card"><b>Load beats in</b><p class="muted">Pick as many as you want. WAV or MP3, up to 50 MB each. Put the BPM in the file name (like "Night Shift 142bpm") and it fills in by itself. Shoppers only hear a 60 second preview.</p>
+<div class="row"><div><label for="bt_l">Lease price ($)</label><input id="bt_l" type="number" min="1" inputmode="numeric" value="30"></div><div><label for="bt_e">Exclusive price ($)</label><input id="bt_e" type="number" min="1" inputmode="numeric" value="300"></div></div>
+<p class="muted">Leave a price blank to not offer it. These apply to the beats you’re about to add.</p>
+<label><input type="checkbox" id="bt_live" checked style="width:auto"> Put them in the store right away</label>
+<label for="bt_f">Beats</label><input id="bt_f" type="file" multiple accept=".mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/mp4"><div class="msg" id="btmsg" role="status"></div></section>
+<section class="card"><b>On the shelf</b><p class="muted" id="bt_use"></p><div id="btl"></div></section>
+<section class="card"><b>Beat sales</b><p class="muted" id="bt_ready"></p><div id="btord"></div></section>
 <h2>Song requests</h2>
 <section class="card"><b>Songs for the roof</b><p class="muted">Songs play right away, no approval needed. If something’s stolen or trash, take it down here.</p><div id="sgl"></div><div class="btns"><button class="ghost" id="sg_stop">Stop the song and clear the line</button></div><div class="msg" id="sgmsg"></div></section>
 <h2>Courses</h2>
@@ -87,7 +95,7 @@ $('#piece').onchange=()=>{$('#start').value=Math.round(priceOf($('#piece').value
 async function unlock(){const p=$('#pass').value.trim()||pass;if(!p)return;$('#go').disabled=true;$('#gmsg').textContent='Checking…';
   const {data,error}=await sb.rpc('admin_check',{p_pass:p});$('#go').disabled=false;
   if(error||!data){$('#gmsg').textContent='Wrong passcode.';$('#gmsg').className='msg err';sessionStorage.removeItem('swaii-admin');return;}
-  pass=p;sessionStorage.setItem('swaii-admin',p);$('#gate').hidden=true;$('#app').hidden=false;loadAuction();loadPeople();loadBooth();loadSanc();loadCourses();loadSongs();
+  pass=p;sessionStorage.setItem('swaii-admin',p);$('#gate').hidden=true;$('#app').hidden=false;loadAuction();loadPeople();loadBooth();loadSanc();loadCourses();loadSongs();loadBeats();
   sb.channel('admin-auctions').on('postgres_changes',{event:'*',schema:'public',table:'auctions'},()=>loadAuction()).subscribe();}
 $('#go').onclick=unlock;$('#pass').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});if(pass){$('#pass').value=pass;unlock();}
 async function loadAuction(){const {data}=await sb.from('auctions').select('*').order('created_at',{ascending:false}).limit(1);A=data&&data[0];render();
@@ -124,6 +132,42 @@ async function loadPeople(){const {data}=await sb.rpc('admin_people',{p_pass:pas
   $('#nltable').innerHTML=data.signups.length?`<table><tr><th>Name</th><th>Contact</th><th>IG</th><th>Into</th><th>When</th></tr>${data.signups.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.instagram)}</td><td>${esc((r.interests||[]).join(', '))}</td><td class="muted">${fmt(r.created_at)}</td></tr>`).join('')}</table>`:'<p class="muted">Nobody yet.</p>';
   $('#inqtable').innerHTML=data.inquiries.length?`<table><tr><th>Who</th><th>Contact</th><th>About</th><th>Message</th></tr>${data.inquiries.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.contact)}</td><td>${esc(r.kind)}${r.piece?': '+esc(r.piece):''}</td><td>${esc(r.message)}</td></tr>`).join('')}</table>`:'<p class="muted">None yet.</p>';}
 $('#copynl').onclick=async()=>{if(!people)return;const t=people.signups.map(r=>r.contact).join('\n');try{await navigator.clipboard.writeText(t);$('#copynl').textContent='Copied '+people.signups.length;}catch(e){prompt('Copy these:',t);}};
+
+/* beat store */
+const BF=async b=>(await fetch(SITE.supabase.url+'/functions/v1/beat-store',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pass,...b})})).json();
+const BA=async(a,d)=>{const {data,error}=await sb.rpc('beats_admin',{p_pass:pass,p_action:a,p_data:d||{}});if(error){$('#btmsg').textContent='That didn’t save. Check the title, BPM and prices.';return null;}return data;};
+const numv=v=>{const n=parseInt(v,10);return n>0?n:null;};
+async function loadBeats(){let ready=false;try{ready=(await BF({action:'sync'})).ready;}catch(e){}const d=await BA('list');if(!d){$('#btl').innerHTML='<p class="muted">Couldn’t load.</p>';return;}
+  $('#bt_ready').textContent=ready?'Card checkout is on.':'Card checkout is off until the Stripe key is added in Supabase. Shoppers see “Ask Jon for this one”.';
+  const mb=d.beats.reduce((n,b)=>n+(b.bytes||0),0)/1048576;$('#bt_use').textContent=d.beats.length+(d.beats.length===1?' beat':' beats')+' · '+Math.round(mb)+' MB used. The free plan holds about 1,000 MB total.';
+  $('#btl').innerHTML=d.beats.length?d.beats.map(b=>`<details class="drop" data-b="${b.id}"><summary><b>${esc(b.title)}</b> <span class="muted">${[b.bpm?b.bpm+' BPM':'',b.lease?'$'+b.lease+' lease':'',b.exclusive?'$'+b.exclusive+' exclusive':'',{live:'in the store',hidden:'hidden',sold:'sold'}[b.status]].filter(Boolean).join(' · ')}</span></summary>
+    <label>Title<input data-k="title" maxlength="80" value="${esc(b.title)}"></label><div class="row"><label>BPM<input data-k="bpm" type="number" inputmode="numeric" value="${b.bpm||''}"></label><label>Key<input data-k="musical_key" maxlength="20" placeholder="C# minor" value="${esc(b.musical_key||'')}"></label></div><label>Vibe<input data-k="tags" maxlength="120" placeholder="dark, soul, drill" value="${esc(b.tags||'')}"></label>
+    <div class="row"><label>Lease ($)<input data-k="lease" type="number" inputmode="numeric" value="${b.lease||''}"></label><label>Exclusive ($)<input data-k="exclusive" type="number" inputmode="numeric" value="${b.exclusive||''}"></label></div>
+    ${b.preview?`<audio controls preload="none" style="width:100%" src="${esc(SITE.supabase.url+'/storage/v1/object/public/beat-previews/'+b.preview)}"></audio>`:''}
+    <div class="btns"><button data-bs>Save</button>${b.status==='sold'?'':`<button class="ghost" data-bh>${b.status==='live'?'Hide it':'Put it in the store'}</button><button class="ghost" data-bd>Delete</button>`}</div></details>`).join(''):'<p class="muted">Nothing on the shelf yet.</p>';
+  $('#btl').querySelectorAll('[data-b]').forEach(el=>{const b=d.beats.find(x=>x.id===el.dataset.b),vals=st=>{const v=k=>el.querySelector('[data-k='+k+']').value.trim();return {id:b.id,title:v('title'),bpm:numv(v('bpm')),musical_key:v('musical_key'),tags:v('tags'),lease:numv(v('lease')),exclusive:numv(v('exclusive')),status:st||b.status};};
+    el.querySelector('[data-bs]').onclick=async()=>{if(await BA('save',vals()))loadBeats();};const h=el.querySelector('[data-bh]');if(h)h.onclick=async()=>{if(await BA('save',vals(b.status==='live'?'hidden':'live')))loadBeats();};
+    const x=el.querySelector('[data-bd]');if(x)x.onclick=async()=>{if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Tap again to delete for good';return;}const r=await BF({action:'remove',id:b.id}).catch(()=>({error:1}));$('#btmsg').textContent=r.error?'Couldn’t delete it.':r.kept?'Somebody bought or is buying that one, so it’s hidden instead of deleted.':'Deleted.';loadBeats();};});
+  $('#btord').innerHTML=d.orders.length?d.orders.map(o=>`<div class="drop"><b>${esc(o.title)}</b> · ${esc(o.kind)} · $${o.amount}<br><span class="muted">${esc(o.email||'')} · ${new Date(o.paid_at||o.created_at).toLocaleString()}${o.state==='revoked'?' · access pulled':''}</span><div class="btns"><button class="ghost" data-ol="${o.id}">Copy their download link</button>${o.state==='paid'?`<button class="ghost" data-or="${o.id}">Pull access (refunds)</button>`:''}</div></div>`).join(''):'<p class="muted">No sales yet.</p>';
+  $('#btord').querySelectorAll('[data-ol]').forEach(q=>q.onclick=async()=>{const u='https://jonswaii.com/?order='+q.dataset.ol;try{await navigator.clipboard.writeText(u);q.textContent='Copied';}catch(e){prompt('Copy this:',u);}});
+  $('#btord').querySelectorAll('[data-or]').forEach(q=>q.onclick=async()=>{if(confirm('Pull their access? Refund them in Stripe too.')&&await BA('revoke',{id:q.dataset.or}))loadBeats();});}
+// 60 seconds, mono, made right here in the browser so the full file never goes public
+async function makePreview(file){const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();let buf;try{buf=await ac.decodeAudioData(await file.arrayBuffer());}finally{ac.close();}
+  const secs=buf.duration,len=Math.min(60,secs),SR=44100,oc=new OfflineAudioContext(1,Math.ceil(len*SR),SR),s=oc.createBufferSource(),g=oc.createGain();s.buffer=buf;s.connect(g);g.connect(oc.destination);if(secs>len){g.gain.setValueAtTime(1,len-3);g.gain.linearRampToValueAtTime(0,len);}s.start(0,0,len);
+  const f=(await oc.startRendering()).getChannelData(0),pcm=new Int16Array(f.length);for(let i=0;i<f.length;i++)pcm[i]=Math.max(-1,Math.min(1,f[i]))*32767;
+  const {Mp3Encoder}=await import('https://cdn.jsdelivr.net/npm/@breezystack/lamejs@1.2.7/+esm'),en=new Mp3Encoder(1,SR,96),out=[];
+  for(let i=0;i<pcm.length;i+=1152){const c=en.encodeBuffer(pcm.subarray(i,i+1152));if(c.length)out.push(new Uint8Array(c));if(i%(1152*200)===0)await new Promise(r=>setTimeout(r));}const e=en.flush();if(e.length)out.push(new Uint8Array(e));
+  return {secs,blob:new Blob(out,{type:'audio/mpeg'})};}
+$('#bt_f').onchange=async()=>{const inp=$('#bt_f'),files=[...inp.files],m=$('#btmsg'),lease=numv($('#bt_l').value),exclusive=numv($('#bt_e').value),bad=[];if(!files.length)return;if(!lease&&!exclusive){m.textContent='Set at least one price first.';inp.value='';return;}inp.disabled=true;let ok=0;
+  for(let i=0;i<files.length;i++){const f=files[i],n='Beat '+(i+1)+' of '+files.length+': ',ext=(f.name.match(/\.(mp3|wav|m4a)$/i)||[])[1]?.toLowerCase();
+    try{if(!ext)throw 'not a WAV, MP3 or M4A';if(f.size>52428800)throw 'over 50 MB, export it as a 320 MP3';m.textContent=n+'making the preview…';let p;try{p=await makePreview(f);}catch(e){console.error(e);throw 'couldn’t read the audio';}
+      m.textContent=n+'uploading '+f.name+'…';const u=await BF({action:'upload',ext});if(!u.token)throw 'upload was refused';
+      const a=await sb.storage.from('beat-files').uploadToSignedUrl(u.path,u.token,f,{contentType:{mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4'}[ext]});if(a.error)throw 'the upload dropped';
+      const b=await sb.storage.from('beat-previews').uploadToSignedUrl(u.preview,u.ptoken,p.blob,{contentType:'audio/mpeg'});if(b.error)throw 'the preview upload dropped';
+      const bpm=(f.name.match(/(\d{2,3})\s*bpm/i)||[])[1],title=f.name.replace(/\.[^.]+$/,'').replace(/[\[(]?\d{2,3}\s*bpm[\])]?/i,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').replace(/^[\s-]+|[\s-]+$/g,'').slice(0,80)||'Untitled';
+      if(!await BA('add',{id:u.id,title,bpm:bpm>=40&&bpm<=260?+bpm:null,secs:Math.round(p.secs*10)/10,lease,exclusive,preview:u.preview,path:u.path,ext,bytes:f.size,status:$('#bt_live').checked?'live':'hidden'}))throw 'it didn’t save';ok++;}
+    catch(e){bad.push(f.name+' ('+(typeof e==='string'?e:'something broke')+')');}}
+  inp.disabled=false;inp.value='';m.textContent=ok+' of '+files.length+' loaded.'+(bad.length?' Skipped: '+bad.join('; ')+'.':'');loadBeats();};
 
 /* song requests */
 const SG=async(a,id)=>{const {data,error}=await sb.rpc('sanctuary_tracks_admin',{p_pass:pass,p_action:a,p_id:id||null});$('#sgmsg').textContent=error?'That didn’t work. Try again.':'';return error?null:data;};
