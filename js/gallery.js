@@ -816,7 +816,10 @@ function listeningRoom(){
   // far wall: the record wall
   const far=new THREE.Mesh(new THREE.PlaneGeometry(D,LR.h),mat(lrWall(D,LR.h,(x,w,h)=>{scrawl(x,'the words are the paintbrush',w*.08,h*.93,PX*.2,-.02,'#e9dccb','Reenie Beanie',.7);})));
   far.position.set(LR.x0,LR.h/2,LRM);far.rotation.y=Math.PI/2;g.add(far);
-  const sA=new THREE.Mesh(new THREE.PlaneGeometry(W,LR.h),mat(lrWall(W,LR.h,(x,w,h)=>{face(x,w*.55,h*.42,PX*2.2,{col:'rgba(240,220,200,.35)'});})));sA.position.set(LR.x0+W/2,LR.h/2,LR.z0);g.add(sA);
+  // the vault wall: a round hole for the door
+  {const sh=new THREE.Shape([[-W/2,0],[W/2,0],[W/2,LR.h],[-W/2,LR.h]].map(q=>new THREE.Vector2(...q))),ho=new THREE.Path();ho.absarc(VLX-(LR.x0+W/2),1.3,.95,0,Math.PI*2,true);sh.holes.push(ho);
+    const geo=new THREE.ShapeGeometry(sh,40),uv=geo.attributes.uv,ps=geo.attributes.position;for(let q=0;q<uv.count;q++)uv.setXY(q,ps.getX(q)/W+.5,ps.getY(q)/LR.h);
+    const sA=new THREE.Mesh(geo,mat(lrWall(W,LR.h)));sA.position.set(LR.x0+W/2,0,LR.z0);g.add(sA);}
   const sB=new THREE.Mesh(new THREE.PlaneGeometry(W,LR.h),mat(lrWall(W,LR.h,(x,w,h)=>{scrawl(x,'turn it up.',w*.5,h*.3,PX*.32,.03,PAL.pink,'Permanent Marker',.8);})));sB.position.set(LR.x0+W/2,LR.h/2,LR.z1);sB.rotation.y=Math.PI;g.add(sB);
   const nt=lrWall(D,LR.h);const nw=(z0,z1,y0,y1)=>{const m=seg(nt,D,LR.h,z0-LR.z0,z1-LR.z0,y0,y1);m.position.set(LR.x1-.02,(y0+y1)/2,(z0+z1)/2);m.rotation.y=-Math.PI/2;g.add(m);};
   nw(LR.z0,-7.7,0,LR.h);nw(-5.3,LR.z1,0,LR.h);nw(-7.7,-5.3,3.2,LR.h);
@@ -849,9 +852,10 @@ function listeningRoom(){
   studio(g);
   beatWall(g);
   phonesTable(g);
+  vaultDoor(g);
   spDeck();
   // the room itself is a stop on the tour
-  addItem('listen',new THREE.Group(),{kind:'listen',w:3,h:2,title:'The studio',meta:'Headphones, unreleased music, the SP and the beat store. Drag to look around.',
+  addItem('listen',new THREE.Group(),{kind:'listen',w:3,h:2,title:'The studio',meta:'Beats, the Vault and the SP. Drag to look around.',
     pose:{pos:new THREE.Vector3(-7.35,1.62,LRC+.22),look:new THREE.Vector3(LR.x0,1.2,LRC+.1)}});
   // a sign by the door in the main room
   const sc=cnv(512,96),sx=sc.getContext('2d');sx.font='54px "Permanent Marker"';sx.fillStyle='#f3e7d2';sx.fillText('← THE STUDIO',10,66);
@@ -881,6 +885,26 @@ function phonesTable(g){
   addItem('phones',w,{w:.9,h:1.2,kind:'phones',center:new THREE.Vector3(HPT[0],1,HPT[1]),normal:new THREE.Vector3(1,0,0),title:'The headphones',meta:'Put them on and swipe through the beats.',
     pose:{pos:new THREE.Vector3(HPT[0]+1.5,1.5,HPT[1]),look:new THREE.Vector3(HPT[0],.98,HPT[1])}});
 }
+// The Vault: the unreleased songs. A bank door modeled and baked in Blender; opening it is the only way in
+const VLX=-10.45,VLT={door:null,wheel:null,k:0,to:0,t0:0};
+function vaultDoor(g){
+  const w=new THREE.Group();w.position.set(VLX,0,LR.z0+.02);w.userData.zone='gal';g.add(w);
+  import('three/addons/loaders/GLTFLoader.js').then(({GLTFLoader})=>new GLTFLoader().load('models/vault.glb?v=1',m=>{
+    const M=f=>{const t=loader.load('models/'+f+'.jpg?v=1');t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;return new THREE.MeshBasicMaterial({map:t,toneMapped:false});},a=M('vault_room'),b=M('vault_door');
+    m.scene.traverse(o=>{if(o.isMesh){o.material=o.name.startsWith('vault_room')?a:b;o.userData.key='vault';}});w.add(m.scene);w.updateMatrixWorld(true);
+    const d=m.scene.getObjectByName('vault_door'),wh=m.scene.getObjectByName('vault_wheel');if(d&&wh)d.attach(wh);VLT.door=d;VLT.wheel=wh;vaultPose();
+  })).catch(e=>console.error('vault',e));
+  const hit=new THREE.Mesh(new THREE.BoxGeometry(2.3,2.6,.5),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(0,1.4,.1);w.add(hit);
+  const gl=VLT.light=new THREE.PointLight('#ffb468',0,5,1.4);gl.position.set(VLX,1.4,LR.z0+.7);g.add(gl);
+  addItem('vault',w,{w:2.1,h:2.4,kind:'vault',center:new THREE.Vector3(VLX,1.4,LR.z0),normal:new THREE.Vector3(0,0,1),title:'The Vault',meta:tracks.length+' unreleased songs. Not out anywhere.',
+    pose:{pos:new THREE.Vector3(VLX+.12,1.5,LR.z0+3.45),look:new THREE.Vector3(VLX+.08,1.42,LR.z0)}});
+}
+const vEase=x=>x<0?0:x>1?1:x*x*(3-2*x);
+// 0 to .32 the wheel spins, .32 to 1 the door swings
+function vaultPose(){if(!VLT.door)return;VLT.wheel.rotation.z=-vEase(VLT.k/.34)*Math.PI*1.6;VLT.door.rotation.y=vEase((VLT.k-.3)/.7)*THREE.MathUtils.degToRad(108);if(VLT.light)VLT.light.intensity=5*vEase((VLT.k-.35)/.5);}
+function vaultTick(dt){if(VLT.k===VLT.to)return;const d=Math.min(dt,60)/(VLT.to?2300:1500);VLT.k=VLT.to?Math.min(1,VLT.k+d):Math.max(0,VLT.k-d);vaultPose();}
+function vaultOpen(){const was=VLT.k;VLT.to=1;clearTimeout(VLT.t0);if(was<.05)SND.vault&&SND.vault();VLT.t0=setTimeout(()=>{if(cur==='vault')setSheet(false);},was>.9?350:2500);}
+function vaultShut(){clearTimeout(VLT.t0);VLT.to=0;}
 function spDeck(){
   const g=new THREE.Group();g.position.set(-11.3,.785,-5.6);g.rotation.y=Math.PI/2;scene.add(g);
   const body=std({color:'#2d2f33',roughness:.55,metalness:.2}),panel_=std({color:'#1b1c1f',roughness:.5}),knob=std({color:'#111',roughness:.4});
@@ -933,7 +957,7 @@ function studio(g){
   // the chair
   const ch=new THREE.Group();ch.position.set(-10.75,0,C);g.add(ch);cyl(.3,.3,.03,blk,[0,.05,0],ch,5);cyl(.03,.03,.4,alu,[0,.25,0],ch,12);
   box(.5,.08,.5,std({color:'#2b2b2e',roughness:.9}),[0,.48,0],ch);box(.08,.55,.48,std({color:'#2b2b2e',roughness:.9}),[.24,.8,0],ch);
-  addItem('rec',bd,{w:1.4,h:.8,kind:'rec',center:new THREE.Vector3(-11.55,.95,C),normal:new THREE.Vector3(1,0,0),title:'The board',meta:'Unreleased. Tap a track to run it.',
+  addItem('rec',bd,{w:1.4,h:.8,kind:'rec',center:new THREE.Vector3(-11.55,.95,C),normal:new THREE.Vector3(1,0,0),title:'The board',meta:'Where it all gets made.',
     pose:{pos:new THREE.Vector3(-9.85,1.55,C),look:new THREE.Vector3(-11.7,.95,C)}});
   // the work on the wall over the couch
   const fr=std({color:'#111',roughness:.5});
@@ -1023,7 +1047,7 @@ function overviewLook(){const d=13.2;return new THREE.Vector3(OV.pos.x+Math.sin(
 // so the menu never tilts the view and the edges stay square.
 const shift={x:0,y:0,tx:0,ty:0};
 function applyShift(){camera.updateProjectionMatrix();if(!shift.x&&!shift.y)return;const e=camera.projectionMatrix.elements;e[8]-=shift.x;e[9]-=shift.y;camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();}
-function shiftTick(dt){const on=cur&&ITEMS[cur]&&ITEMS[cur].kind==='art',x=on?shift.tx:0,y=on?shift.ty:0;if(shift.x===x&&shift.y===y)return;
+function shiftTick(dt){const art=cur&&ITEMS[cur]&&ITEMS[cur].kind==='art',x=art?shift.tx:0,y=art?shift.ty:cur==='vault'&&!sheetMin&&innerWidth<900?.5:0;if(shift.x===x&&shift.y===y)return;
   const k=1-Math.exp(-Math.min(dt,80)/200);shift.x+=(x-shift.x)*k;shift.y+=(y-shift.y)*k;if(Math.abs(x-shift.x)+Math.abs(y-shift.y)<.0008){shift.x=x;shift.y=y;}applyShift();}
 function artPose(it){
   const W=canvas.clientWidth||innerWidth,H=canvas.clientHeight||innerHeight,side=innerWidth>=900||(innerHeight<=580&&innerWidth>innerHeight);
@@ -1062,7 +1086,7 @@ function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||
 /* ---------------------------------------------------------- ui */
 const ui={panel:$('#panel'),pt:$('#pt'),pm:$('#pm'),hint:$('#hint'),scene:$('#scene')};
 const ORDER=[HERO,...WALK.map(i=>HUNG[i]),'signup'];
-const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||k==='prints'||k==='beats'||k==='phones'||!!(k&&k.startsWith&&k.startsWith('vin'));
+const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||k==='prints'||k==='beats'||k==='phones'||k==='vault'||!!(k&&k.startsWith&&k.startsWith('vin'));
 const DOOR_OUT=new THREE.Vector3(-4.4,1.65,-6.5),DOOR_IN=new THREE.Vector3(-7.3,1.63,-6.5);
 
 // zones: the auction room and theater live far away; only the room you're in is drawn and lit
@@ -1206,12 +1230,12 @@ function show(k){ensureRoom(k);if(!ITEMS[k])return;const was=cur;if(k==='rn'&&wa
   {const ts=$('#tobeats');if(ts)ts.hidden=INAU(k)||INAP(k);}
   if(it.kind==='audoor'){setTimeout(()=>show('auction'),10);return;}
   if(it.kind==='auction'){const lb_=$('#aulight');if(lb_){lb_.textContent=LIGHTS.aulot.on?'Light off':'Light on';lb_.onclick=()=>LIGHTS.aulot.set(!LIGHTS.aulot.on);}AUC.load();setTimeout(()=>AUC.ui(),30);if(au.paused&&!DM.live&&was!=='auction')setTimeout(()=>{const ok=btns.map((b,i)=>b.disabled?-1:i).filter(i=>i>=0);if(ok.length&&au.paused)play(ok[Math.floor(Math.random()*ok.length)]);},900);}
-  const kx=it.kind==='listen'||it.kind==='autt'||it.kind==='apcrate'?'rec':it.kind;
+  const kx=it.kind==='listen'?'rec':it.kind==='autt'||it.kind==='apcrate'?'vault':it.kind;
   ui.panel.className='panel k-'+it.kind;
   // walking into any room leaves the menu down so you see the room. It comes up for something you tapped,
   // and flipping from one piece to the next keeps it however you left it. A rack or stop in the store counts as a tap.
-  const room=ROOMK.has(k)&&!(k==='rn'&&show.keepRn);ui.panel.classList.toggle('room',ROOMK.has(k));ui.panel.classList.toggle('stu',k==='listen');ui.panel.classList.remove('all');if(k==='listen')stuUI();
-  setSheet(room||(!!was&&!ROOMK.has(was)&&sheetMin));
+  const room=ROOMK.has(k)&&!(k==='rn'&&show.keepRn);ui.panel.classList.toggle('room',ROOMK.has(k));ui.panel.classList.toggle('stu',k==='listen');if(k==='listen')stuUI();
+  setSheet(room||k==='vault'||(!!was&&!ROOMK.has(was)&&sheetMin));if(k==='vault'){$('#apgostudio').hidden=true;vaultOpen();}else vaultShut();
   document.querySelectorAll('.x').forEach(x=>x.hidden=x.dataset.x!==kx);
   $('.pnav').hidden=false;$('#proom').textContent=k==='lobby'?'Back outside':(k==='listen'||k==='auction'||k==='theater'||k==='apt'||k==='rn'||k==='cases'||k==='roof')?'Elevator':'Step back';{const sub=ORDER.indexOf(k)<0;$('#pprev').hidden=sub;$('#pnext').hidden=sub;}ui.panel.hidden=false;
   history.replaceState&&history.replaceState(null,'','#'+k);}
@@ -1220,14 +1244,14 @@ function back(){const was=cur;if(was==='lobby'){cur=null;ui.panel.hidden=true;ui
   if(was==='listen'||was==='auction'||was==='theater'||was==='apt'||was==='rn'||was==='cases'||was==='roof')return ELV.open();
   if(typeof was==='string'&&was.startsWith('case_'))return show('cases');
   if(was==='apbio'||was==='apbook'||was==='apcrate'||was==='aptv'||was==='apeasel')return show('apt');
-  if(was==='rec'||was==='sp'||was==='prints'||was==='beats'||was==='phones')return show('listen');
+  if(was==='rec'||was==='sp'||was==='prints'||was==='beats'||was==='phones'||was==='vault')return show('listen');
   if(was==='autt'||was==='ausold'||was==='aucase'||was==='aubook')return show('auction');
-  cur=null;wayfinding();ui.scene.classList.remove('focus');ui.panel.hidden=true;SND.deep(false);
+  vaultShut();cur=null;wayfinding();ui.scene.classList.remove('focus');ui.panel.hidden=true;SND.deep(false);
   route(was,{pos:OV.pos,look:overviewLook()});history.replaceState&&history.replaceState(null,'',location.pathname);}
 function step(n){let i=ORDER.indexOf(cur);if(i<0)i=0;show(ORDER[(i+n+ORDER.length)%ORDER.length]);}
 // the menu is a sheet: drop it to see the room, pull it back up when you want it
 let sheetMin=false;
-// the Studio menu: three things, and everything else one tap further
+// the Studio menu
 const stuUI=()=>{try{BEATS.warm();BEATS.kit.info().then(i=>{const b=$('#tosession');if(b)b.textContent=i.in?'🔔 Jon’s in. Call Swaii':'Request a session with Jon';b.dataset.in=i.in?1:'';});}catch(e){}};
 try{new ResizeObserver(()=>refit()).observe(ui.panel);}catch(e){}
 const ROOMK=new Set(['lobby','listen','auction','theater','apt','rn','cases','roof']);
@@ -1291,6 +1315,7 @@ function onPick(k){if(!k)return;const it=ITEMS[k]||{};
   if(it.kind==='theater'&&cur==='theater'){THV.playing?thStop():thPlay();return;}
   if(it.kind==='autt'&&cur==='autt'){toggleDeck();return;}
   if(cur!==k){show(k);return;}
+  if(it.kind==='vault'){setSheet(false);return;}
   if(it.kind==='art'){openArtwork(k);}
   else if(it.kind==='rec')toggleDeck();else if(it.kind==='paint'){}else if(it.kind==='deep'){wheelKick=1;SND.creak&&SND.creak();}else if(it.kind==='radio')tune();else if(it.kind==='tv')tvPlay();}
 $('#lbx').onclick=()=>$('#lb').close();$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')e.target.close();});
@@ -1301,6 +1326,9 @@ const tracks=(SITE.unreleased||[]).slice();let ct=-1;const btns=[];const vl=null
 tracks.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
   b.innerHTML=`<span class="cv"></span><b></b><span class="st"></span>`;b.querySelector('b').textContent=t.title;b.onclick=()=>play(i);(t.vault&&vl?vl:sl).appendChild(b);btns.push(b);
   fetch(t.file,{method:'HEAD'}).then(r=>{if(!r.ok)throw 0;}).catch(()=>{b.disabled=true;b.querySelector('.st').textContent='not pressed yet';});});
+// one more, locked until they find all seven faces
+{const b=document.createElement('button');b.type='button';b.className='vlock';b.innerHTML='<span aria-hidden="true">🔒</span><b>One more</b><span class="st"></span>';sl.appendChild(b);
+  const lab=()=>{if(!FACES.got)return;const n=FACES.got.size,t=FACES.spots.length;b.querySelector('.st').textContent=n>=t?'Open it':'Find the faces · '+n+' of '+t;};b.onclick=()=>{if(FACES.got.size>=FACES.spots.length)FACES.unlock();else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');lab();}};setTimeout(lab,0);addEventListener('pointerup',()=>setTimeout(lab,400));}
 function paintNow(){const on=!au.paused;if(bplay)bplay.textContent=on?'❚❚ Pause':'▶ Play';ui.scene.classList.toggle('playing',on);btns.forEach((b,i)=>b.setAttribute('aria-pressed',i===ct&&on?'true':'false'));
   now.hidden=ct<0;if(ct>=0)nowt.textContent=(on?'Now playing · ':'Paused · ')+tracks[ct].title;nowbtn.textContent=on?'❚❚':'▶';nowbtn.setAttribute('aria-label',on?'Pause':'Play');}
 function play(i){TRACK.add('play',tracks[i]&&tracks[i].title);if(i!==ct){ct=i;au.src=tracks[i].file;setLabel(i);pulled=i;pullT=performance.now();chops=null;}au.play().catch(()=>{});}
@@ -1382,6 +1410,12 @@ const SND={ctx:null,out:null,on:true,duck:false,
       g.gain.setValueAtTime(.25,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.2);o.connect(g).connect(this.out);o.start();o.stop(c.currentTime+.25);}},
   deep(on){const c=this.ctx;if(!c)return;this.rumble.gain.setTargetAtTime(on?.55:0,c.currentTime,.8);this.tone.gain.setTargetAtTime(on?.015:.05,c.currentTime,.8);
     clearInterval(this.cT);if(on)this.cT=setInterval(()=>this.creak(),5200);},
+  // bolts, wheel, then a heavy door
+  vault(){const c=this.ctx;if(!c)return;const t=c.currentTime,o=this.out;
+    const hit=(at,f,v,d)=>{const s=c.createOscillator(),g=c.createGain();s.type='triangle';s.frequency.setValueAtTime(f,t+at);s.frequency.exponentialRampToValueAtTime(f*.45,t+at+d);g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+d);s.connect(g).connect(o);s.start(t+at);s.stop(t+at+d+.02);};
+    for(let i=0;i<7;i++)hit(.05+i*.09,900+i%2*260,.05,.05);hit(.72,95,.5,.32);hit(.75,310,.12,.16);
+    const n=c.createBuffer(1,c.sampleRate*1.6,c.sampleRate),d=n.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.03*(Math.random()*2-1))/1.03;d[i]=l*3*Math.sin(Math.PI*i/d.length);}
+    const s=c.createBufferSource(),g=c.createGain();s.buffer=n;g.gain.value=.5;s.connect(g).connect(o);s.start(t+.78);hit(2.25,70,.3,.3);},
   creak(){const c=this.ctx;if(!c)return;const o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),g=c.createGain(),t=c.currentTime;
     o.type='sawtooth';o.frequency.setValueAtTime(95,t);o.frequency.linearRampToValueAtTime(62,t+1.6);l.frequency.value=7;lg.gain.value=6;l.connect(lg).connect(o.frequency);
     const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=500;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.3);g.gain.linearRampToValueAtTime(0,t+1.7);
@@ -2495,7 +2529,7 @@ function loop(t){
   if(document.hidden){last=t;return;}
   if(!ui.scene.classList.contains('in')){if(loop.once){last=t;return;}loop.once=true;}else loop.once=false;
   if(anim){const k=Math.min(1,(t-anim.t0)/anim.ms),e=ease(k);camPos.lerpVectors(anim.p0,anim.p1,e);camLook.lerpVectors(anim.l0,anim.l1,e);if(k>=1){const q=anim.queue||[];anim=null;if(q.length)tweenTo(q[0],1100,q.slice(1));}}
-  camera.position.copy(camPos);camera.lookAt(camLook);dimTick();shiftTick(t-last);
+  camera.position.copy(camPos);camera.lookAt(camLook);dimTick();shiftTick(t-last);vaultTick(t-last);
   const playing=!au.paused;
   if(record&&playing&&!scratching)record.rotation.y-=0.035*(au.playbackRate||1)*((t-last)/16.7||1);
   if(pvin&&playing&&!scratching){pAng+=0.035*(au.playbackRate||1)*((t-last)/16.7||1);pvin.style.transform=`rotate(${pAng}rad)`;}
@@ -2535,10 +2569,10 @@ window.enterGallery=function(){SND.start();setTimeout(()=>DM.start(),600);TRACK.
     const ts=$('#tixsave');if(ts)ts.onclick=()=>{const a=document.createElement('a');a.download='jon-swaii-ticket.png';a.href=$('#tixc').toDataURL('image/png');a.click();};}const bf=$('#aubookf');if(bf)bf.addEventListener('submit',e=>AUX.sign(e));const pl=$('#aupill');if(pl)pl.onclick=()=>show('auction');}
 window.__swaii={FACES,PARTY,PHONE,AUC};window.__inq=(p,k)=>INQ.open(p,k);
 window.__rn={go:id=>rnGo(id),flip:d=>rnFlip(d),open:()=>rnOpenCur()};
-window.galleryDeep=function(k){if(k==='lobby')return;if(k==='gallery'){setTimeout(()=>{if(ui.scene.classList.contains('in')&&cur==='lobby'&&!ELV.open_)goFloor('2');},1500);return;}if(ITEMS[k]||INROOF(k)||INCF(k)||INLB(k)||INAU(k)||INTH(k)||INAP(k)||INRN(k))setTimeout(()=>show(k),1500);};
+window.galleryDeep=function(k,now){if(k==='lobby')return;if(now&&ITEMS[k]){show(k);return;}if(k==='gallery'){setTimeout(()=>{if(ui.scene.classList.contains('in')&&cur==='lobby'&&!ELV.open_)goFloor('2');},1500);return;}if(ITEMS[k]||INROOF(k)||INCF(k)||INLB(k)||INAU(k)||INTH(k)||INAP(k)||INRN(k))setTimeout(()=>show(k),1500);};
 ELV.bind();
 {const a=$('#gallery-browse'),b=$('#gallery-prints');if(a)a.onclick=()=>show(ORDER.find(k=>ITEMS[k]&&ITEMS[k].kind==='art')||'u1');if(b)b.onclick=()=>{if(!window.PSHOP||!PSHOP.open())show('prints');};}
-{const b=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f;};b('aptvbig',()=>ELV.open(['4']));b('aptvoff',()=>{APS.tv.set(!APS.tvOn);$('#aptvoff').textContent=APS.tvOn?'Turn it off':'Turn it on';});b('apezauc',()=>ELV.open(['PH']));b('apezlist',()=>ELV.open(['2','signup']));b('apgostudio',()=>ELV.open(['3']));b('apgobio',()=>show('apbio'));b('ap-roof',()=>ELV.open(['R']));b('apgobook',()=>show('apbook'));b('apgocrate',()=>show('apcrate'));b('apbio2book',()=>show('apbook'));b('apch2',()=>ELV.open(['2','signup']));}
+{const b=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f;};b('aptvbig',()=>ELV.open(['4']));b('aptvoff',()=>{APS.tv.set(!APS.tvOn);$('#aptvoff').textContent=APS.tvOn?'Turn it off':'Turn it on';});b('apezauc',()=>ELV.open(['PH']));b('apezlist',()=>ELV.open(['2','signup']));b('apgostudio',()=>ELV.open(['3','vault']));b('apgobio',()=>show('apbio'));b('ap-roof',()=>ELV.open(['R']));b('apgobook',()=>show('apbook'));b('apgocrate',()=>show('apcrate'));b('apbio2book',()=>show('apbook'));b('apch2',()=>ELV.open(['2','signup']));}
 try{
  expansion=installExpansion({$,site:SITE,tracks,audio:au,show:k=>{if(k==='gallery')goFloor('2');else show(k);},go:goFloor,signup:()=>show('signup'),auction:AUC,cases:CC,track:TRACK,play,currentTrack:()=>ct,start:()=>SND.start(),bins:()=>SND.bins,eq:(b,v)=>{if(SND.eq?.[b])SND.eq[b].gain.setTargetAtTime(v,SND.ctx.currentTime,.035);},stemContext:()=>{SND.start();return SND.ctx;},stemOut:()=>SND.out,stopRoomAudio:()=>{DM.stop();if(THV.playing)thStop();}});
 }catch(e){console.error('Resident expansion',e);}

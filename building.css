@@ -745,7 +745,10 @@ dialog.sx::backdrop{background:rgba(5,6,10,.66)}
 .ss .ps-chips{margin:7px 0 0}.ss .ps-buy{margin-top:18px}.ss-c{display:block;box-sizing:border-box;width:100%;margin-top:24px;padding:16px;border:0;border-radius:14px;background:#151311;color:#fff;text-align:left;font-family:Inter,system-ui,sans-serif;cursor:pointer}.ss-c b{display:block;font-size:17px}.ss-c span{display:block;font-size:14px;line-height:1.4;margin-top:3px;color:#e0d9cd}
 
 /* the Studio menu */
-#tophones,#stumore,#tosession{display:none}.panel.stu #tophones,.panel.stu #stumore,.panel.stu #tosession{display:flex;align-items:center;justify-content:center}.panel.stu.all #stumore{display:none}.panel.stu:not(.all) .x[data-x=rec]>:not(#tophones):not(#tobeats):not(#tosession):not(#stumore){display:none!important}
+#tophones,#tosession{display:none}.panel.stu #tophones,.panel.stu #tosession,#tovault{display:flex;align-items:center;justify-content:center}
+@media (max-width:699px){.panel.k-vault .sleeves{max-height:none;overflow:visible}}
+.panel .sleeves button{width:100%;box-sizing:border-box}.panel [data-x=vault] .ptools{align-items:center;margin-top:0}.panel [data-x=vault] .ptools .pbtn{height:44px;margin:0}
+.sleeves .vlock .st{white-space:nowrap}.sleeves .vlock.no{animation:vno .35s}@keyframes vno{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}@media (prefers-reduced-motion:reduce){.sleeves .vlock.no{animation:none}}
 /* swiping through beats */
 .cr{overflow:hidden}.cr-w{box-sizing:border-box;max-width:460px;height:100%;margin:0 auto;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top,0px)) 20px calc(14px + env(safe-area-inset-bottom,0px))}
 .hp .cr-top{flex:none}.cr-sw{justify-self:center;display:flex;background:rgba(0,0,0,.35);border-radius:22px;padding:3px}.hp .cr-sw button{min-height:40px;padding:0 20px;border-radius:20px;font-size:15px;font-weight:600}.hp .cr-sw .on{background:#f7efe2;color:#1c120b}
