@@ -50,11 +50,12 @@ img.thumb{width:64px;height:85px;object-fit:cover;border-radius:6px;float:right;
 <h2>The booth</h2>
 <section class="card"><p class="muted">Parts people dropped in the studio. Play them, download them, then mark each one. "Used" plus a song title puts the finished song in their pickup window. "Cooked" tells them it didn't fit.</p><div class="btns"><button class="ghost" id="boothload">Refresh</button></div><div id="boothlist"></div></section>
 <h2>Beat store</h2>
-<section class="card"><b>Load beats in</b><p class="muted">Pick as many as you want. WAV or MP3, up to 50 MB each. Put the BPM in the file name (like "Night Shift 142bpm") and it fills in by itself. Shoppers only hear a 60 second preview.</p>
+<section class="card"><b>Load beats in</b><p class="muted">Pick as many as you want: beats or finished songs, WAV, MP3, M4A, AIFF or FLAC. Put the BPM in the file name (like "Night Shift 142bpm") and it fills in by itself. Shoppers only hear a 60 second preview.</p>
 <div class="row"><div><label for="bt_l">Lease price ($)</label><input id="bt_l" type="number" min="1" inputmode="numeric" value="30"></div><div><label for="bt_e">Exclusive price ($)</label><input id="bt_e" type="number" min="1" inputmode="numeric" value="300"></div></div>
-<p class="muted">Leave a price blank to not offer it. These apply to the beats you’re about to add.</p>
+<p class="muted">These apply to the batch you’re about to add. Leave both blank for finished songs and anything that’s just for listening.</p>
+<label><input type="checkbox" id="bt_sq" checked style="width:auto"> Save space: turn big files into 320 MP3s (fits way more)</label>
 <label><input type="checkbox" id="bt_live" checked style="width:auto"> Put them in the store right away</label>
-<label for="bt_f">Beats</label><input id="bt_f" type="file" multiple accept=".mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/mp4"><div class="msg" id="btmsg" role="status"></div></section>
+<label for="bt_f">Beats</label><input id="bt_f" type="file" multiple accept=".mp3,.wav,.m4a,.aif,.aiff,.flac,audio/*"><div class="msg" id="btmsg" role="status"></div></section>
 <section class="card"><b>On the shelf</b><p class="muted" id="bt_use"></p><div id="btl"></div></section>
 <section class="card"><b>Beat tapes</b><p class="muted">Two kinds. A public tape goes on the shelf for anybody to buy. A personal tape is for one person, and only opens from its private link.</p><div id="tpl"></div><div class="btns"><button id="tp_new">Make a tape</button></div>
 <div id="tpf" hidden><label for="tp_k">Kind</label><select id="tp_k"><option value="album">Public beat tape</option><option value="personal">Personal tape for one person</option></select>
@@ -150,7 +151,7 @@ async function loadBeats(){let ready=false;try{ready=(await BF({action:'sync'}))
   BEATS_=d.beats;TAPES_=d.tapes||[];drawTapes();
   $('#bt_ready').textContent=ready?'Card checkout is on.':'Card checkout is off until the Stripe key is added in Supabase. Shoppers see “Ask Jon for this one”.';
   const mb=d.beats.reduce((n,b)=>n+(b.bytes||0),0)/1048576;$('#bt_use').textContent=d.beats.length+(d.beats.length===1?' beat':' beats')+' · '+Math.round(mb)+' MB used. The free plan holds about 1,000 MB total.';
-  $('#btl').innerHTML=d.beats.length?d.beats.map(b=>`<details class="drop" data-b="${b.id}"><summary><b>${esc(b.title)}</b> <span class="muted">${[b.bpm?b.bpm+' BPM':'',b.lease?'$'+b.lease+' lease':'',b.exclusive?'$'+b.exclusive+' exclusive':'',{live:'in the store',hidden:'hidden',sold:'sold'}[b.status]].filter(Boolean).join(' · ')}</span></summary>
+  $('#btl').innerHTML=d.beats.length?d.beats.map(b=>`<details class="drop" data-b="${b.id}"><summary><b>${esc(b.title)}</b> <span class="muted">${[b.bpm?b.bpm+' BPM':'',b.lease?'$'+b.lease+' lease':'',b.exclusive?'$'+b.exclusive+' exclusive':'',b.lease||b.exclusive?'':'listening only',{live:'in the store',hidden:'hidden',sold:'sold'}[b.status]].filter(Boolean).join(' · ')}</span></summary>
     <label>Title<input data-k="title" maxlength="80" value="${esc(b.title)}"></label><div class="row"><label>BPM<input data-k="bpm" type="number" inputmode="numeric" value="${b.bpm||''}"></label><label>Key<input data-k="musical_key" maxlength="20" placeholder="C# minor" value="${esc(b.musical_key||'')}"></label></div><label>Vibe<input data-k="tags" maxlength="120" placeholder="dark, soul, drill" value="${esc(b.tags||'')}"></label>
     <div class="row"><label>Lease ($)<input data-k="lease" type="number" inputmode="numeric" value="${b.lease||''}"></label><label>Exclusive ($)<input data-k="exclusive" type="number" inputmode="numeric" value="${b.exclusive||''}"></label></div>
     ${b.preview?`<audio controls preload="none" style="width:100%" src="${esc(SITE.supabase.url+'/storage/v1/object/public/beat-previews/'+b.preview)}"></audio>`:''}
@@ -194,17 +195,22 @@ async function mp3(buf,ch,kbps,len){const SR=44100,full=buf.duration,oc=new Offl
   for(let i=0;i<pcm[0].length;i+=1152){const c=en.encodeBuffer(...pcm.map(p=>p.subarray(i,i+1152)));if(c.length)out.push(new Uint8Array(c));if(i%(1152*200)===0)await new Promise(r=>setTimeout(r));}const e=en.flush();if(e.length)out.push(new Uint8Array(e));return new Blob(out,{type:'audio/mpeg'});}
 const listenCopy=async ab=>{const b=await decode(ab);return mp3(b,2,192,b.duration);};
 // WAVs also get a full-length MP3 for listeners, so the WAV itself only ever goes to artists who lease it
-async function makePreview(file,ext){const buf=await decode(await file.arrayBuffer()),secs=buf.duration;return {secs,blob:await mp3(buf,1,96,Math.min(60,secs)),listen:ext==='wav'?await mp3(buf,2,192,secs):null};}
-$('#bt_f').onchange=async()=>{const inp=$('#bt_f'),files=[...inp.files],m=$('#btmsg'),lease=numv($('#bt_l').value),exclusive=numv($('#bt_e').value),bad=[];if(!files.length)return;if(!lease&&!exclusive){m.textContent='Set at least one price first.';inp.value='';return;}inp.disabled=true;let ok=0;
-  for(let i=0;i<files.length;i++){const f=files[i],n='Beat '+(i+1)+' of '+files.length+': ',ext=(f.name.match(/\.(mp3|wav|m4a)$/i)||[])[1]?.toLowerCase();
-    try{if(!ext)throw 'not a WAV, MP3 or M4A';if(f.size>52428800)throw 'over 50 MB, export it as a 320 MP3';m.textContent=n+'making the preview…';let p;try{p=await makePreview(f,ext);}catch(e){console.error(e);throw 'couldn’t read the audio';}
+async function makePreview(file,ext,squeeze){const buf=await decode(await file.arrayBuffer()),secs=buf.duration;return {secs,blob:await mp3(buf,1,96,Math.min(60,secs)),master:squeeze?await mp3(buf,2,320,secs):null,listen:!squeeze&&ext==='wav'?await mp3(buf,2,192,secs):null};}
+const nameOf=f=>{const bpm=+(f.name.match(/(\d{2,3})\s*bpm/i)||[])[1];return {bpm:bpm>=40&&bpm<=260?bpm:null,title:f.name.replace(/\.[^.]+$/,'').replace(/[\[(]?\d{2,3}\s*bpm[\])]?/i,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').replace(/^[\s-]+|[\s-]+$/g,'').slice(0,80)||'Untitled'};};
+let LOADING=false;addEventListener('beforeunload',e=>{if(LOADING){e.preventDefault();e.returnValue='';}});
+$('#bt_f').onchange=async()=>{const inp=$('#bt_f'),files=[...inp.files],m=$('#btmsg'),lease=numv($('#bt_l').value),exclusive=numv($('#bt_e').value),sq=$('#bt_sq').checked,bad=[];if(!files.length)return;inp.disabled=true;LOADING=true;let ok=0,dup=0,full=0;
+  const have=new Set(BEATS_.map(b=>b.title.toLowerCase()+'|'+Math.round(b.secs||0)));let used=BEATS_.reduce((n,b)=>n+(b.bytes||0),0);
+  for(let i=0;i<files.length;i++){const f=files[i],n=(i+1)+' of '+files.length+': ',src=(f.name.match(/\.(mp3|wav|m4a|aiff?|flac)$/i)||[])[1]?.toLowerCase(),{title,bpm}=nameOf(f);
+    try{if(!src)throw 'not an audio file it can use';const odd=!['mp3','wav','m4a'].includes(src),squeeze=odd||(sq&&src!=='mp3')||(sq&&f.size>15728640);if(!squeeze&&f.size>52428800)throw 'over 50 MB, turn on Save space';
+      m.textContent=n+'converting '+f.name+'…';let p;try{p=await makePreview(f,src,squeeze);}catch(e){console.error(e);throw src.startsWith('aif')?'this browser can’t open AIFF, try Safari':'couldn’t read the audio';}
+      const key=title.toLowerCase()+'|'+Math.round(p.secs);if(have.has(key)){dup++;continue;}
+      const body=p.master||f,ext=p.master?'mp3':src,bytes=body.size+p.blob.size+(p.listen?p.listen.size:0);if(body.size>52428800)throw 'too long to fit';if(used+bytes>1020054733){full=files.length-i;break;}
       m.textContent=n+'uploading '+f.name+'…';const u=await BF({action:'upload',ext});if(!u.token)throw 'upload was refused';
-      const a=await sb.storage.from('beat-files').uploadToSignedUrl(u.path,u.token,f,{contentType:{mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4'}[ext]});if(a.error)throw 'the upload dropped';
-      const b=await sb.storage.from('beat-previews').uploadToSignedUrl(u.preview,u.ptoken,p.blob,{contentType:'audio/mpeg'});if(b.error)throw 'the preview upload dropped';if(p.listen){const l=await sb.storage.from('beat-files').uploadToSignedUrl(u.listen,u.ltoken,p.listen,{contentType:'audio/mpeg'});if(l.error)throw 'the listener copy dropped';}
-      const bpm=(f.name.match(/(\d{2,3})\s*bpm/i)||[])[1],title=f.name.replace(/\.[^.]+$/,'').replace(/[\[(]?\d{2,3}\s*bpm[\])]?/i,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').replace(/^[\s-]+|[\s-]+$/g,'').slice(0,80)||'Untitled';
-      if(!await BA('add',{id:u.id,title,bpm:bpm>=40&&bpm<=260?+bpm:null,secs:Math.round(p.secs*10)/10,lease,exclusive,preview:u.preview,path:u.path,listen:p.listen?u.listen:'',ext,bytes:f.size+(p.listen?p.listen.size:0),status:$('#bt_live').checked?'live':'hidden'}))throw 'it didn’t save';ok++;}
+      const put=async(bk,path,tok,data,ty,why)=>{for(let k=0;;k++){const x=await sb.storage.from(bk).uploadToSignedUrl(path,tok,data,{contentType:ty});if(!x.error)return;if(k===1)throw why;await new Promise(z=>setTimeout(z,2000));}};
+      await put('beat-files',u.path,u.token,body,{mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4'}[ext],'the upload dropped');await put('beat-previews',u.preview,u.ptoken,p.blob,'audio/mpeg','the preview upload dropped');if(p.listen)await put('beat-files',u.listen,u.ltoken,p.listen,'audio/mpeg','the listener copy dropped');
+      if(!await BA('add',{id:u.id,title,bpm,secs:Math.round(p.secs*10)/10,lease,exclusive,preview:u.preview,path:u.path,listen:p.listen?u.listen:'',ext,bytes,status:$('#bt_live').checked?'live':'hidden'}))throw 'it didn’t save';ok++;used+=bytes;have.add(key);}
     catch(e){bad.push(f.name+' ('+(typeof e==='string'?e:'something broke')+')');}}
-  inp.disabled=false;inp.value='';m.textContent=ok+' of '+files.length+' loaded.'+(bad.length?' Skipped: '+bad.join('; ')+'.':'');loadBeats();};
+  inp.disabled=false;inp.value='';LOADING=false;m.textContent=ok+' of '+files.length+' loaded.'+(dup?' '+dup+' already in there.':'')+(full?' Storage is full, so the last '+full+' didn’t go in.':'')+(bad.length?' Skipped: '+bad.join('; ')+'.':'');loadBeats();};
 
 /* song requests */
 const SG=async(a,id)=>{const {data,error}=await sb.rpc('sanctuary_tracks_admin',{p_pass:pass,p_action:a,p_id:id||null});$('#sgmsg').textContent=error?'That didn’t work. Try again.':'';return error?null:data;};
