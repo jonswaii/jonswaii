@@ -35,3 +35,4 @@
 - `shop_state` (`in`, `deals`, `vapid`), `shop_codes`, `shop_calls`, `shop_push`: service role only. `/?code=NAME` saves a referral code.
 - Doorbell: `ring` -> web push to Jon -> `/?answer=<call>.<token>` -> `answer` makes a personal tape -> both land in `js/live.js`. Every ring is also saved in `inquiries`. Works only while `in.until` is in the future.
 - Alerts: `sw.js` (push only, no caching) and `door.webmanifest`, turned on from `admin.html` after adding it to the home screen. Also sent for session requests and sales.
+- Referral reward: every 3 paid sales on a code earns one free lease. Jon makes it in admin (`gift_make`), sends `/?gift=<id>`, works once (`shop_gifts`). Shows up as a $0 lease order.

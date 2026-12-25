@@ -37,6 +37,12 @@ const token=async()=>{try{if(!localStorage.getItem('swaii-resident-auth-v1'))ret
 const perks=async()=>({...(ref?{code:ref.code}:{}),...(tenant?{auth:await token()}:{})});
 const getInfo=async force=>{if(!info||force)info=await call({action:'info'}).catch(()=>info||({ready:false,license:{}}));if(info.deals&&info.deals.tenant&&!getInfo.t){getInfo.t=1;const a=await token();if(a)try{tenant=!!(await call({action:'tenant',auth:a})).tenant;}catch(e){}}return info;};
 const prep=async()=>{await Promise.all([list&&list.length&&!prep.old?0:load(),getInfo(true)]);prep.old=0;};
+// a free lease earned with a referral code: /?gift=<id>, good once
+let gift='';try{const x=localStorage.getItem('swaii-gift');if(/^[0-9a-f-]{36}$/i.test(x||''))gift=x;}catch(e){}
+const setGift=v=>{gift=v||'';try{v?localStorage.setItem('swaii-gift',v):localStorage.removeItem('swaii-gift');}catch(e){}};
+async function giftIn(id){if(!el)build();el.hidden=false;document.documentElement.classList.add('ps-open');const B=$('.bt-body');B.innerHTML='<p class="bt-empty">Checking your link…</p>';warm();let r;try{r=await call({action:'gift',gift:id});}catch(e){r={};}
+  const back=()=>{history.replaceState(null,'',location.pathname+location.hash);close();};if(!r.ok){if(r.error==='gone')setGift('');B.innerHTML='<p class="bt-empty">'+(r.error==='gone'?'That free lease was already used.':'It didn’t load. Check your signal and open the link again.')+'</p><button type="button" class="ps-buy">Look around</button>';$('.ps-buy').onclick=back;return;}
+  setGift(id);B.innerHTML='<h3 class="tp-h">You earned a free lease.</h3><p class="tp-s">You sent me people, so pick a beat. This one’s on me.</p><button type="button" class="ps-buy">🎧 Pick your beat</button><p class="ps-note">Heart the one you want, then open your crate. It’s good for one beat.</p>';$('.ps-buy').onclick=()=>{back();phonesOn();};}
 const saves=q=>q.off?' (you save '+usd(q.off)+')':'';
 const SOON='Card checkout is about to open. Until then, message Jon and he’ll sort you out.';
 const meta=b=>[b.bpm&&b.category!=='song'?b.bpm+' BPM':'',b.musical_key,b.tags].filter(Boolean).map(esc).join(' · ');
@@ -145,7 +151,7 @@ async function sit(id){const st=document.createElement('div');st.className='sit'
     q('[data-l]').onclick=leave;}
   door();}
 // the headphones on the table
-const crateJS=()=>lazy('js/crate.js?v=1','CRATE');
+const crateJS=()=>lazy('js/crate.js?v=2','CRATE');
 const phonesOn=m=>{if(window.CRATE)return window.CRATE.open(m);crateJS().then(()=>window.CRATE.open(m)).catch(()=>open());};
 const warm=()=>{if(warm.on)return;warm.on=1;crateJS().catch(()=>{});phones().catch(()=>{});load().catch(()=>{});getInfo().catch(()=>{});};
 // play a tape straight through without stopping at the shelf
@@ -156,10 +162,10 @@ async function answer(v){const [id,token]=v.split('.');if(!el)build();el.hidden=
   const ago=Math.max(1,Math.round((Date.now()-Date.parse(c.since))/60000)),em=c.contact.includes('@');
   B.innerHTML='<div class="ss"><h3 class="tp-h">'+esc(c.name)+(c.waiting?' is at the door.':' already left.')+'</h3><p class="tp-s">'+(c.waiting?'Ready to lease.':'Rang '+ago+(ago===1?' minute':' minutes')+' ago. Set up the room, then send the link.')+' Kept '+esc(c.beats.join(', '))+'.</p><button type="button" class="ps-buy bt-go">'+(c.waiting?'Let '+esc(c.name)+' in':'Set up the room')+'</button><a class="ps-back" style="text-align:center;line-height:44px;text-decoration:none" href="'+(em?'mailto:':'sms:')+esc(em?c.contact:c.contact.replace(/[^+\d]/g,''))+'">'+(em?'Email ':'Text ')+esc(c.contact)+'</a><p class="ps-note bt-msg" role="status"></p></div>';
   $('.bt-go').onclick=async()=>{const g=$('.bt-go');g.disabled=true;let r;try{r=await call({action:'answer',id,token});}catch(e){r={};}if(!r.tape){g.disabled=false;$('.bt-msg').textContent='The door stuck. Try again.';return;}location.href='/?live='+r.tape+'&host=1#listen';};}
-window.BEATS={open,close,session,answer,warm,phones:phonesOn,play:playTape,deliver,sit,tape:t=>open(null,t),kit:{call,esc,usd,cas,meta,hue,licBox,pay,spin,held,quote,useCode,dropCode,perks,prep,reload:load,list:()=>list||[],tapes:()=>tapes,join:()=>/^https:/.test((S.sanctuary||{}).tenancyLink||''),state:()=>({ready:!!(info&&info.ready),get in(){return !!(info&&info.in);},set in(v){if(info)info.in=v;},deals:info&&info.deals||{},ref,tenant}),ready:()=>!!(info&&info.ready),info:getInfo}};
+window.BEATS={open,close,session,answer,warm,phones:phonesOn,play:playTape,deliver,sit,tape:t=>open(null,t),kit:{call,esc,usd,cas,meta,hue,licBox,pay,spin,held,quote,useCode,dropCode,perks,prep,reload:load,list:()=>list||[],tapes:()=>tapes,join:()=>/^https:/.test((S.sanctuary||{}).tenancyLink||''),state:()=>({ready:!!(info&&info.ready),get in(){return !!(info&&info.in);},set in(v){if(info)info.in=v;},deals:info&&info.deals||{},ref,tenant,gift}),setGift,ready:()=>!!(info&&info.ready),info:getInfo}};
 const live=(id,host)=>{const s=document.createElement('script');s.src='js/live.js?v=2';s.onload=()=>window.LIVE(id,host);s.onerror=()=>location.reload();document.body.append(s);};
 const P_=new URLSearchParams(location.search);if(/^[A-Z0-9]{3,20}$/i.test(P_.get('code')||''))go0(()=>useCode(P_.get('code')));
 function go0(f){setTimeout(()=>f().catch(()=>{}),1500);}
 const ok_=k=>{const v=P_.get(k);return v&&/^[0-9a-f-]{36}$/i.test(v)?v:null;},go_=f=>document.readyState==='complete'?f():addEventListener('load',f);
-if(ok_('order'))go_(()=>deliver(ok_('order')));else if(ok_('tape'))go_(()=>sit(ok_('tape')));else if(ok_('live'))live(ok_('live'),P_.get('host')==='1');else if(/^[0-9a-f-]{36}\.[0-9a-f-]{36}$/i.test(P_.get('answer')||''))go_(()=>answer(P_.get('answer')));else if(P_.has('session'))go_(()=>session());else if(ok_('listen'))go_(()=>open(null,ok_('listen')));
+if(ok_('order'))go_(()=>deliver(ok_('order')));else if(ok_('tape'))go_(()=>sit(ok_('tape')));else if(ok_('live'))live(ok_('live'),P_.get('host')==='1');else if(/^[0-9a-f-]{36}\.[0-9a-f-]{36}$/i.test(P_.get('answer')||''))go_(()=>answer(P_.get('answer')));else if(ok_('gift'))go_(()=>giftIn(ok_('gift')));else if(P_.has('session'))go_(()=>session());else if(ok_('listen'))go_(()=>open(null,ok_('listen')));
 })();
