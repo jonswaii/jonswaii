@@ -22,3 +22,9 @@
 - `js/live.js`, opened by `/?live=<personal tape id>#listen` (Jon's side adds `&host=1`, which only picks the name and the clock; it grants nothing).
 - Two browsers share a flat key map over the Realtime channel `sit-<tape id>`, newest timestamp wins. Kept beats, notes, marks and next moves are saved in `tapes.live` through `beat-store` `live_save` -> `tape_live_merge()` (service role only). Migration `live_sit_down`.
 - Playback: each side loads the beat, works out where it should be from a shared clock, and nudges speed or seeks to stay there. The private link is the key, so treat it like one.
+
+## Headphones, backing and session requests
+- `js/phones.js` (`PHONES.open`): one `<audio>` element plus Media Session, next track starts inside `ended`, so a locked phone keeps going. Closing the tab stops it.
+- `tapes.stream` (checkbox in `admin.html`): `beat-store` `stream` hands out 6 hour links to the listener copies of a public tape. Never for singles, never WAVs.
+- `beat_orders.tip/backer/note`: extra support on top of the locked price, sent as its own Stripe line. Backer names on paid orders show on the tape; "Take the name down" in admin clears one.
+- `/?session=1` opens the session request. It lands in `inquiries` as "Session request: ...", and admin has a "Set up their room" button.
