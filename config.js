@@ -70,6 +70,7 @@ var SITE = {
     tagline: "The world is waiting.",
     oneofone: "Hand-painted guitars, Nobody Clogs and more. One of each, made by me, shipped from my place when it sells. The first ones land here soon."
   },
+  hero: 'u4', // the painting on the front wall of the Gallery. Swap in any key from art below (u1 to u8); the rest re-hang themselves.
   art: {
     u1: { title: "The Belt or the Whip, I’m Numb Either Way", img: "art/07.jpg", voice: "", year: "2026", medium: "Oil, spray paint, oil pastel, and fire on plywood", size: "36\" × 48\"",
           desc: "“This hurts me more than it hurts you” swings the hand that learned it from a whip. Told you tears were weakness till you stopped making any. “The belt or the whip, I’m numb either way” shrugs the kid who made it through. Believe me, what you get used to still leaves a mark.",
