@@ -1432,7 +1432,8 @@ const TRACK={q:[],t0:Date.now(),seen:new Set(),
   setInterval(()=>TRACK.flush(),6000);
   addEventListener('pagehide',()=>{TRACK.add('leave',null,{seconds:Math.round((Date.now()-TRACK.t0)/1000),faces:FACES.got.size});TRACK.beacon();});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){TRACK.add('away',null,{seconds:Math.round((Date.now()-TRACK.t0)/1000)});TRACK.beacon();}});}
-const INQ={piece:null,open(piece,kind){this.piece=piece||null;$('#inqpiece').textContent=piece?'About: '+piece:'Commissions, prints, originals';
+const INQ={piece:null,open(piece,kind){this.piece=piece||null;const mus=kind==='music';if(mus)kind='other';$('#inqpiece').textContent=mus?piece:piece?'About: '+piece:'Commissions, prints, originals';
+    $('#inq .kinds').hidden=mus;$('#inq h2').textContent=mus?'Want this one?':'Let’s talk.';$('#inqmsg').placeholder=mus?'Anything you want to tell me? (optional)':'Anything I should know? (size, budget, timeline)';$('#inqdone p').textContent=mus?'Got it. I’ll hit you back about how to get it.':'Got it. I’ll hit you back personally.';
     document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===(kind||'original')?'true':'false'));
     try{const n=localStorage.getItem('swaii-name');if(n&&!$('#inqname').value)$('#inqname').value=n;}catch(e){}
     $('#inqst').textContent='';$('#inqform').hidden=false;$('#inqdone').hidden=true;$('#inq').showModal();TRACK.add('inquire_open',piece||'general');},

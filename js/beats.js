@@ -52,7 +52,7 @@ function tape(id){const t=tapes.find(x=>x.id===id);if(!t)return shelf();view=nul
       '<button type="button" class="ps-back tp-b">← All tapes</button>';
     wire();el.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{side=b.dataset.side;draw();$('.cas').classList.add('flip');});el.querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{const lic=$('.bt-lic').open,ok=$('.bt-ok input').checked;c.checked?pick.add(c.dataset.c):pick.delete(c.dataset.c);draw();$('.bt-lic').open=lic;$('.bt-ok input').checked=ok;});
     const m=$('.tp-m');if(m)m.onclick=()=>{mode=mode==='listen'?'make':'listen';draw();};$('.tp-b').onclick=()=>{tab='tapes';shelf();};
-    const g=$('.bt-go');if(g)g.onclick=()=>{const w=$('.bt-msg');if(!info.ready){close();try{window.__inq('Beat tape: '+t.title,'other');}catch(e){}return;}if(!$('.bt-ok input').checked){w.textContent='Check the box first.';return;}
+    const g=$('.bt-go');if(g)g.onclick=()=>{const w=$('.bt-msg');if(!info.ready){close();try{window.__inq('Beat tape: '+t.title,'music');}catch(e){}return;}if(!$('.bt-ok input').checked){w.textContent='Check the box first.';return;}
       pay(w,g,mode==='listen'?{kind:'listen',tape:t.id,expect:t.price_listen}:{kind:'cart',tape:t.id,beats:[...pick],project:'',expect:total()});};};
   draw();}
 function buy(id,msg){const b=list.find(x=>x.id===id);if(!b)return shelf();view=id;const free=b.status!=='sold'&&!held(b);let kind=b.own?'listen':b.lease&&free?'lease':'exclusive';const B=$('.bt-body');
@@ -62,7 +62,7 @@ function buy(id,msg){const b=list.find(x=>x.id===id);if(!b)return shelf();view=i
     '<details class="bt-lic"><summary>Read the license</summary><pre></pre></details><label class="bt-ok"><input type="checkbox"> I read the license and I agree</label><button type="button" class="ps-buy bt-go">'+(info.ready?'Pay and download':'Ask Jon for this one')+'</button><p class="ps-note bt-msg" role="status">'+esc(msg||(info.ready?'':'Card checkout is about to open. Until then, message Jon and he’ll sort you out.'))+'</p><button type="button" class="ps-back">← Back</button>';
   const lic=()=>{$('.bt-lic pre').textContent=(info.license||{})[kind]||'';};lic();el.querySelectorAll('[name=bt-k]').forEach(r=>r.onchange=()=>{kind=r.value;lic();});
   $('.bt-ok').hidden=!info.ready;$('.ps-back').onclick=shelf;wire();
-  $('.bt-go').onclick=async()=>{const m=$('.bt-msg'),g=$('.bt-go');if(!info.ready){close();try{window.__inq((b.category==='song'?'Song: ':'Beat: ')+b.title+' ('+kind+')','other');}catch(e){}return;}
+  $('.bt-go').onclick=async()=>{const m=$('.bt-msg'),g=$('.bt-go');if(!info.ready){close();try{window.__inq((b.category==='song'?'Song: ':'Beat: ')+b.title+' · '+(kind==='listen'?usd(b.own)+' to own':usd(b[kind])+' '+kind),'music');}catch(e){}return;}
     if(!$('.bt-ok input').checked){m.textContent='Check the box first. It says what you can do with it.';return;}
     const r=await pay(m,g,kind==='listen'?{kind,tape:b.ownTape,expect:b.own}:{beat:b.id,kind,expect:b[kind],...(b.tape?{tape:b.tape}:{})});if(r&&r.error==='sold')await load().catch(()=>{});};}
 async function deliver(order){if(!el)build();el.hidden=false;document.documentElement.classList.add('ps-open');const B=$('.bt-body');B.innerHTML='<p class="bt-empty">Getting your beat…</p>';
@@ -72,7 +72,7 @@ async function deliver(order){if(!el)build();el.hidden=false;document.documentEl
       el.querySelectorAll('[data-own]').forEach(b=>b.onclick=()=>{const n=+b.dataset.own;if(n===cur){au.pause();cur=-1;spin(false);paint();}else own(n);});
       $('.bt-ldl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.license],{type:'text/plain'}));a.download=r.title.replace(/[^\w -]/g,'')+' license.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);};$('.bt-all').onclick=()=>open();return;}
     if(!r.pending)break;await new Promise(y=>setTimeout(y,2500));}
-  B.innerHTML='<p class="bt-empty">That order isn’t showing as paid. If you were charged, message Jon with this number and he’ll fix it: <br><code>'+esc(order)+'</code></p><button type="button" class="ps-buy">Message Jon</button>';$('.ps-buy').onclick=()=>{close();try{window.__inq('Beat order '+order,'other');}catch(e){}};}
+  B.innerHTML='<p class="bt-empty">That order isn’t showing as paid. If you were charged, message Jon with this number and he’ll fix it: <br><code>'+esc(order)+'</code></p><button type="button" class="ps-buy">Message Jon</button>';$('.ps-buy').onclick=()=>{close();try{window.__inq('Beat order '+order,'music');}catch(e){}};}
 async function open(id,tp){if(!el)build();el.hidden=false;document.documentElement.classList.add('ps-open');$('.bt-body').innerHTML='<p class="bt-empty">Loading the shelf…</p>';
   try{const [,i]=await Promise.all([load(),info?info:call({action:'info'}).catch(()=>({ready:false,license:{}}))]);info=i;tp?tape(tp):id?buy(id):shelf();}catch(e){$('.bt-body').innerHTML='<p class="bt-empty">The shelf didn’t load. Try again in a minute.</p>';}return true;}
 function close(){stop();if(el)el.hidden=true;document.documentElement.classList.remove('ps-open');}
@@ -106,7 +106,7 @@ async function sit(id){const st=document.createElement('div');st.className='sit'
     I.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;mem.keep.splice(i-1,0,mem.keep.splice(i,1)[0]);save();table();});I.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{mem.keep=mem.keep.filter(x=>x!==b.dataset.out);save();table();});I.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{mem.keep.push(b.dataset.in);save();table();});
     I.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=by(b.dataset.ex);quiet();if(!el)build();el.hidden=false;list=[{...x,lease:null,status:'live',tape:T.id}];buy(x.id);$('.ps-back').onclick=()=>{el.hidden=true;list=null;};$('.ps-back').textContent='← Back to your tape';});
     const h=q('[data-h]');if(h)h.onclick=async()=>{h.disabled=true;let r;try{r=await call({action:'hold',tape:T.id,beats:mem.keep});}catch(e){r={};}if(r.until){T.can_hold=false;mem.keep.forEach(i=>by(i).held_until=r.until);table();}else{h.disabled=false;q('.bt-msg').textContent=r.error==='used'?'You already used your hold on this tape.':'The hold didn’t go through. Try again.';}};
-    const g=q('.bt-go');if(g)g.onclick=()=>{if(!info.ready){const w='Tape for '+T.for_name+(mem.name?' ('+mem.name+')':'')+': '+K.map(b=>b.title).join(', ');leave();try{window.__inq(w.slice(0,120),'other');}catch(e){}return;}if(!q('.bt-ok input').checked){q('.bt-msg').textContent='Check the box first. It says what you can do with the beats.';return;}
+    const g=q('.bt-go');if(g)g.onclick=()=>{if(!info.ready){const w='Tape for '+T.for_name+(mem.name?' ('+mem.name+')':'')+': '+K.map(b=>b.title).join(', ');leave();try{window.__inq(w.slice(0,120),'music');}catch(e){}return;}if(!q('.bt-ok input').checked){q('.bt-msg').textContent='Check the box first. It says what you can do with the beats.';return;}
       pay(q('.bt-msg'),g,{kind:'cart',tape:T.id,beats:ls.map(b=>b.id),project:mem.name||'',expect:total()});};
     q('[data-l]').onclick=leave;}
   door();}
