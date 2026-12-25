@@ -1,7 +1,7 @@
 // JON SWAII — the inside of his head. A loft gallery in real 3D.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { installExpansion } from './expansion.js?v=resident3';
+import { installExpansion } from './expansion.js?v=resident4';
 
 const $ = (s) => document.querySelector(s);
 const SITE = window.SITE || {};
@@ -858,7 +858,7 @@ function listeningRoom(){
   phonesTable(g);
   spDeck();
   // the room itself is a stop on the tour
-  addItem('listen',new THREE.Group(),{kind:'listen',w:3,h:2,title:'The studio',meta:'Unreleased music, the booth, the SP and the beat store. Drag to look around.',
+  addItem('listen',new THREE.Group(),{kind:'listen',w:3,h:2,title:'The studio',meta:'Headphones, unreleased music, the SP and the beat store. Drag to look around.',
     pose:{pos:new THREE.Vector3(-7.35,1.62,LRC+.22),look:new THREE.Vector3(LR.x0,1.2,LRC+.1)}});
   // a sign by the door in the main room
   const sc=cnv(512,96),sx=sc.getContext('2d');sx.font='54px "Permanent Marker"';sx.fillStyle=PAL.black;sx.fillText('← THE STUDIO',10,66);
@@ -942,28 +942,6 @@ function studio(g){
   box(.5,.08,.5,std({color:'#2b2b2e',roughness:.9}),[0,.48,0],ch);box(.08,.55,.48,std({color:'#2b2b2e',roughness:.9}),[.24,.8,0],ch);
   addItem('rec',bd,{w:1.4,h:.8,kind:'rec',center:new THREE.Vector3(-11.55,.95,C),normal:new THREE.Vector3(1,0,0),title:'The board',meta:'Unreleased. Tap a track to run it.',
     pose:{pos:new THREE.Vector3(-9.85,1.55,C),look:new THREE.Vector3(-11.7,.95,C)}});
-  // the booth: mic, pop filter, cans, lyric stand, foam behind
-  const BX=-11.2,BZ=-8.95;foam(BX,1.9,LR.z0+.03,1.8,1.5,0,g);
-  const rug2=new THREE.Mesh(new THREE.CircleGeometry(.75,40),std({color:'#151515',roughness:1}));rug2.rotation.x=-Math.PI/2;rug2.position.set(BX,.007,BZ+.35);g.add(rug2);
-  const mic=new THREE.Group();mic.position.set(BX,0,BZ+.45);g.add(mic);
-  for(let k=0;k<3;k++){const leg=cyl(.012,.012,.42,blk,[Math.cos(k*2.1)*.17,.09,Math.sin(k*2.1)*.17],mic,8);leg.rotation.set(Math.sin(k*2.1)*1.1,0,-Math.cos(k*2.1)*1.1);}
-  cyl(.014,.014,1.45,blk,[0,.85,0],mic,12);
-  const body_=cyl(.036,.036,.17,std({color:'#c9a227',metalness:.9,roughness:.25}),[0,1.6,0],mic,32);
-  const grille=new THREE.Mesh(new THREE.SphereGeometry(.04,24,16),std({color:'#d8d4c8',metalness:.9,roughness:.45,wireframe:false}));grille.position.set(0,1.7,0);mic.add(grille);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(.065,.006,8,32),blk);ring.position.set(0,1.64,0);ring.rotation.x=Math.PI/2;mic.add(ring);
-  const pop=new THREE.Mesh(new THREE.CircleGeometry(.09,32),std({color:'#111',transparent:true,opacity:.55,side:THREE.DoubleSide,roughness:1}));pop.position.set(0,1.68,.16);mic.add(pop);
-  const prim=new THREE.Mesh(new THREE.TorusGeometry(.09,.006,8,32),blk);prim.position.copy(pop.position);mic.add(prim);
-  const cans=new THREE.Mesh(new THREE.TorusGeometry(.08,.012,8,24,Math.PI),blk);cans.position.set(.03,1.42,.02);cans.rotation.y=Math.PI/2;mic.add(cans);
-  for(const s of [-1,1])cyl(.035,.035,.03,blk,[.03,1.42,.02+s*.08],mic,20).rotation.x=Math.PI/2;
-  // lyric stand
-  const ls=new THREE.Group();ls.position.set(BX+.55,0,BZ+.75);ls.rotation.y=-.6;g.add(ls);cyl(.01,.01,1.1,blk,[0,.55,0],ls,8);
-  const lc=cnv(512,640),lx=lc.getContext('2d');lx.fillStyle='#f3efe6';lx.fillRect(0,0,512,640);
-  ['the words are','the paintbrush.','','bleed on the paper,','say it raw,','say it twice.'].forEach((s,i)=>scrawl(lx,s,40,90+i*80,40,-.02,'#1d1d1f','Reenie Beanie',.9));
-  const sheet=new THREE.Mesh(new THREE.PlaneGeometry(.3,.38),std({map:tex(lc),roughness:.9}));sheet.position.set(0,1.18,.02);sheet.rotation.x=-.35;ls.add(sheet);
-  box(.32,.02,.04,blk,[0,1.0,.06],ls);
-  const bl=new THREE.SpotLight('#ffe9c9',10,4,.5,.7,1.4);bl.position.set(BX+.3,3.6,BZ+1.4);bl.target.position.set(BX,1.4,BZ+.4);g.add(bl,bl.target);
-  addItem('mic',mic,{w:1.2,h:1.9,kind:'booth',center:new THREE.Vector3(BX,1.3,BZ+.45),normal:new THREE.Vector3(.4,0,1).normalize(),title:'The booth',meta:'Drop a part. If it fits, you’re on the song.',
-    pose:{pos:new THREE.Vector3(BX+1.5,1.6,BZ+2.6),look:new THREE.Vector3(BX,1.35,BZ+.3)}});
   // the work on the wall over the couch
   const fr=std({color:'#111',roughness:.5});
   [['art/07.jpg',-9.95],['art/09.jpg',-9.0],['art/08.jpg',-8.05]].forEach(([src,x])=>{const t=loader.load(src);t.colorSpace=THREE.SRGBColorSpace;
@@ -1073,7 +1051,7 @@ function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||
 /* ---------------------------------------------------------- ui */
 const ui={panel:$('#panel'),pt:$('#pt'),pm:$('#pm'),hint:$('#hint'),scene:$('#scene')};
 const ORDER=['u1','u3','u2','u8','u4','u5','u6','u7','signup'];
-const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||k==='mic'||k==='prints'||k==='beats'||k==='phones'||!!(k&&k.startsWith&&k.startsWith('vin'));
+const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||k==='prints'||k==='beats'||k==='phones'||!!(k&&k.startsWith&&k.startsWith('vin'));
 const DOOR_OUT=new THREE.Vector3(-4.4,1.65,-6.5),DOOR_IN=new THREE.Vector3(-7.3,1.63,-6.5);
 
 // zones: the auction room and theater live far away; only the room you're in is drawn and lit
@@ -1197,12 +1175,11 @@ function show(k){ensureRoom(k);if(!ITEMS[k])return;const was=cur;if(k==='rn'&&wa
   if(it.kind==='autt'&&ct<0){const ok=btns.map((b,i)=>b.disabled?-1:i).filter(i=>i>=0);if(ok.length)play(ok[0]);}
   if(it.kind==='thdoor'){setTimeout(()=>show('theater'),10);return;}
   if(it.kind==='theater')setTimeout(thUI,30);
-  if(it.kind==='booth')BOOTH.open();
   if(it.kind==='lbdrops'||it.kind==='lobby')LBD.panel();
   if(it.kind==='cases')CC.panel();
   if(it.kind==='case')CC.file(it.caseId);
   if(INAP(k))apUI(k);
-  {const tb=$('#tobooth');if(tb)tb.hidden=INAU(k)||INAP(k);const ts=$('#tobeats');if(ts)ts.hidden=INAU(k)||INAP(k);}
+  {const ts=$('#tobeats');if(ts)ts.hidden=INAU(k)||INAP(k);}
   if(it.kind==='audoor'){setTimeout(()=>show('auction'),10);return;}
   if(it.kind==='auction'){const lb_=$('#aulight');if(lb_){lb_.textContent=LIGHTS.aulot.on?'Light off':'Light on';lb_.onclick=()=>LIGHTS.aulot.set(!LIGHTS.aulot.on);}AUC.load();setTimeout(()=>AUC.ui(),30);if(au.paused&&!DM.live&&was!=='auction')setTimeout(()=>{const ok=btns.map((b,i)=>b.disabled?-1:i).filter(i=>i>=0);if(ok.length&&au.paused)play(ok[Math.floor(Math.random()*ok.length)]);},900);}
   const kx=it.kind==='listen'||it.kind==='autt'||it.kind==='apcrate'?'rec':it.kind;
@@ -1219,7 +1196,7 @@ function back(){const was=cur;if(was==='lobby'){cur=null;ui.panel.hidden=true;ui
   if(was==='listen'||was==='auction'||was==='theater'||was==='apt'||was==='rn'||was==='cases'||was==='roof')return ELV.open();
   if(typeof was==='string'&&was.startsWith('case_'))return show('cases');
   if(was==='apbio'||was==='apbook'||was==='apcrate'||was==='aptv'||was==='apeasel')return show('apt');
-  if(was==='rec'||was==='sp'||was==='mic'||was==='prints'||was==='beats'||was==='phones')return show('listen');
+  if(was==='rec'||was==='sp'||was==='prints'||was==='beats'||was==='phones')return show('listen');
   if(was==='autt'||was==='ausold'||was==='aucase'||was==='aubook')return show('auction');
   cur=null;wayfinding();ui.scene.classList.remove('focus');ui.panel.hidden=true;SND.deep(false);
   route(was,{pos:OV.pos,look:overviewLook()});history.replaceState&&history.replaceState(null,'',location.pathname);}
@@ -1309,7 +1286,7 @@ function toggleDeck(){if(ct<0)play(firstOk());else if(au.paused){braking=false;s
 let scratching=false,pvin=null,pAng=0,braking=false;function setRate(){}
 const bplay=$('#bplay'),bnext=$('#bnext');
 function nextTrack(){let n=ct;for(let k=1;k<=btns.length;k++){const j=((ct<0?-1:ct)+k+btns.length)%btns.length;if(!btns[j].disabled){n=j;break;}}play(n);}
-if(bplay)bplay.onclick=()=>toggleDeck();if(bnext)bnext.onclick=()=>nextTrack();
+const bsc=$('#bscrub')&&window.SCRUB($('#bscrub'),{pos:()=>au.currentTime||0,dur:()=>ct>=0?au.duration:0,seek:t=>{if(au.duration)au.currentTime=t;}});if(bsc)['timeupdate','loadedmetadata','emptied'].forEach(n=>au.addEventListener(n,()=>bsc.paint()));if(bplay)bplay.onclick=()=>toggleDeck();if(bnext)bnext.onclick=()=>nextTrack();
 nowbtn.onclick=()=>au.paused?au.play():au.pause();
 // SP-404: 0-7 drums, 8-15 chops of whatever record is on
 let chopLoading=false;
@@ -2228,69 +2205,6 @@ function goFloor(f,key){const k=key||(f==='B'?'cases':f==='L'?'lobby':f==='5'?'r
   camPos.copy(OV.pos);camLook.copy(overviewLook());camera.position.copy(camPos);camera.lookAt(camLook);history.replaceState&&history.replaceState(null,'',location.pathname);}
 
 
-/* ---------------------------------------------------- THE BOOTH: record or drop files, get a claim ticket, check the pickup window */
-const BOOTH={takes:[],rec:null,chunks:[],t0:0,timer:null,MAX:180,
-  open(){this.tab(localStorage.getItem('swaii-ticket')&&this.done?'pick':'drop');try{const t=localStorage.getItem('swaii-ticket');if(t)$('#bptk').value=t;const c=localStorage.getItem('swaii-bidc');if(c&&!$('#bcontact').value)$('#bcontact').value=c;const n=localStorage.getItem('swaii-bidtag');if(n&&!$('#bname').value)$('#bname').value=n;}catch(e){}},
-  tab(t){document.querySelectorAll('.btabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bt===t?'true':'false'));$('#bpick').hidden=t!=='pick';$('#bdrop').hidden=t!=='drop'||this.done;$('#bdone').hidden=t!=='drop'||!this.done;},
-  fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');},
-  async record(){const st=$('#bst');if(this.rec){this.rec.stop();return;}
-    if(!navigator.mediaDevices||!window.MediaRecorder){st.textContent='This browser can’t record. Upload a file instead.';return;}
-    let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}catch(e){st.textContent='Mic blocked. Allow the mic and try again.';return;}
-    const type=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
-    const r=this.rec=new MediaRecorder(stream,type?{mimeType:type}:undefined);this.chunks=[];
-    if(!au.paused)au.pause();DM.stop();
-    r.ondataavailable=e=>{if(e.data&&e.data.size)this.chunks.push(e.data);};
-    r.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(this.timer);const bt=(r.mimeType||type||'audio/webm').split(';')[0];const blob=new Blob(this.chunks,{type:bt});this.rec=null;
-      $('#brec').textContent='● Record';$('#brec').classList.remove('live');document.body.classList.remove('recording');
-      if(blob.size>2000)this.add(blob,'Take '+(this.takes.filter(t=>t.take).length+1)+' ('+this.fmt((performance.now()-this.t0)/1000)+')',true);};
-    r.start(500);this.t0=performance.now();$('#brec').textContent='■ Stop';$('#brec').classList.add('live');document.body.classList.add('recording');st.textContent='';
-    this.timer=setInterval(()=>{const s=(performance.now()-this.t0)/1000;$('#btime').textContent=this.fmt(s);if(s>=this.MAX)r.stop();},250);TRACK.add('booth','record');},
-  add(blob,label,take=false){if(this.takes.length>=6){$('#bst').textContent='Six files max per drop.';return;}if(blob.size>50*1024*1024){$('#bst').textContent=label+' is over 50 MB. Send a smaller file or an MP3.';return;}
-    this.takes.push({blob,label,take,url:URL.createObjectURL(blob)});this.list();},
-  list(){const el=$('#btakes');el.innerHTML='';this.takes.forEach((t,i)=>{const row=document.createElement('div');row.className='btake';const a=document.createElement('audio');a.controls=true;a.src=t.url;a.preload='metadata';
-    const nm=document.createElement('span');nm.textContent=t.label;const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','Remove '+t.label);x.onclick=()=>{URL.revokeObjectURL(t.url);this.takes.splice(i,1);this.list();};
-    row.append(nm,x,a);el.appendChild(row);});},
-  ext(b,label){const m={'audio/webm':'webm','video/webm':'webm','audio/mp4':'m4a','video/mp4':'m4a','audio/x-m4a':'m4a','audio/mpeg':'mp3','audio/wav':'wav','audio/x-wav':'wav','audio/wave':'wav','audio/aiff':'aiff','audio/x-aiff':'aiff','audio/flac':'flac','audio/ogg':'ogg','audio/aac':'aac'};
-    const fromName=(label.match(/\.([a-z0-9]{2,4})$/i)||[])[1];return (fromName||m[b.type]||'webm').toLowerCase();},
-  ctype(b,ext){const m={webm:'audio/webm',m4a:'audio/mp4',mp3:'audio/mpeg',wav:'audio/wav',aiff:'audio/aiff',aif:'audio/aiff',flac:'audio/flac',ogg:'audio/ogg',aac:'audio/aac'};return b.type&&b.type.startsWith('audio/')?b.type:(m[ext]||'audio/mpeg');},
-  async send(){const st=$('#bst'),c=$('#bcontact').value.trim();
-    if(!this.takes.length){st.textContent='Record a take or upload a file first.';return;}
-    if(!(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)||/^[+\d][\d\s().-]{8,}$/.test(c))){st.textContent='Drop a real number or email so Jon can reach you.';return;}
-    if(!$('#bagree').checked){st.textContent='Check the deal box first.';return;}
-    if(!NET.ready){st.textContent='The booth is offline right now. Try again in a minute.';return;}
-    $('#bsend').disabled=true;const files=[];const stamp=Date.now().toString(36),me=(NET.me||'anon').replace(/[^a-z0-9]/gi,'').slice(0,24)||'anon';
-    try{for(let i=0;i<this.takes.length;i++){const t=this.takes[i];const ext=this.ext(t.blob,t.label);const path=`drops/${me}/${stamp}-${i}-${Math.random().toString(36).slice(2,10)}.${ext}`;
-        st.textContent=`Uploading ${i+1} of ${this.takes.length}…`;
-        const {error}=await NET.sb.storage.from('booth').upload(path,t.blob,{contentType:this.ctype(t.blob,ext),upsert:false});if(error)throw error;
-        files.push({path,label:t.label.slice(0,80),size:t.blob.size,type:this.ctype(t.blob,ext)});}
-      st.textContent='Getting your ticket…';
-      const {data,error}=await NET.sb.rpc('booth_drop',{p_name:$('#bname').value,p_contact:c,p_socials:$('#bsoc').value,p_note:$('#bnote').value,p_files:files,p_agree:true,p_visitor:NET.me||null});
-      if(error)throw error;
-      try{localStorage.setItem('swaii-ticket',data);localStorage.setItem('swaii-bidc',c);if($('#bname').value.trim())localStorage.setItem('swaii-bidtag',$('#bname').value.trim());}catch(e){}
-      $('#btk').textContent=data;$('#bptk').value=data;this.done=true;this.takes.forEach(t=>URL.revokeObjectURL(t.url));this.takes=[];this.list();$('#bnote').value='';$('#bagree').checked=false;st.textContent='';this.tab('drop');
-      TRACK.add('booth','drop');FACES.chime&&FACES.chime(false);}
-    catch(e){const m=String(e&&e.message||e);st.textContent=/slow down/.test(m)?'That’s a lot of drops. Give it an hour.':/mime|type/i.test(m)?'That file type won’t go through. Try WAV, MP3 or M4A.':/size|large|exceed/i.test(m)?'A file is too big. 50 MB max each.':'Didn’t go through. Try again.';}
-    $('#bsend').disabled=false;},
-  async check(){const t=$('#bptk').value.trim().toUpperCase(),out=$('#bpres');out.innerHTML='';if(!/^SWAII-[A-Z0-9]{5}$/.test(t)){out.textContent='Tickets look like SWAII-AB3CD.';return;}
-    if(!NET.ready){out.textContent='Pickup window’s offline. Try again in a minute.';return;}
-    $('#bpgo').disabled=true;const {data,error}=await NET.sb.rpc('booth_claim',{p_ticket:t});$('#bpgo').disabled=false;
-    if(error||!data){out.textContent='Couldn’t check right now.';return;}
-    const p=document.createElement('p');p.className='story';
-    if(data.status==='none')p.textContent='No ticket like that. Check the letters.';
-    else if(data.status==='new')p.textContent='It’s in the stack. Jon hasn’t gotten to it yet. Check back.';
-    else if(data.status==='passed')p.textContent='Didn’t fit this one. It’s cooked. Come back and drop something new.';
-    else if(data.status==='used'){p.textContent=data.song?'You made it on a song.':'Your part made the cut. The song isn’t out yet. Check back.';}
-    out.appendChild(p);
-    if(data.status==='used'&&data.song){const s=data.song;const h=document.createElement('p');h.className='autitle';h.textContent=s.title;out.appendChild(h);
-      if(s.credits){const cr=document.createElement('p');cr.className='aumeta';cr.textContent=s.credits;out.appendChild(cr);}
-      if(s.url&&/\.(mp3|m4a|wav|ogg)(\?|$)/i.test(s.url)){const a=document.createElement('audio');a.controls=true;a.src=s.url;a.style.width='100%';out.appendChild(a);}
-      else if(s.url&&/^https:\/\//.test(s.url)){const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener';a.className='pbtn wide tagit';a.textContent='Hear the finished song →';out.appendChild(a);}
-      TRACK.add('booth','pickup');}},
-  bind(){$('#brec').onclick=()=>this.record();$('#bfile').onchange=e=>{[...e.target.files].forEach(f=>this.add(f,f.name));e.target.value='';};
-    $('#bsend').onclick=()=>this.send();$('#bpgo').onclick=()=>this.check();$('#bagain').onclick=()=>{this.done=false;this.tab('drop');};
-    document.querySelectorAll('.btabs button').forEach(b=>b.onclick=()=>this.tab(b.dataset.bt));
-    const tb=$('#tobooth');if(tb)tb.onclick=()=>show('mic');}};
-
 /* ---------------------------------------------------- FLOOR 6: JON'S APARTMENT (bio, the book, the room) */
 const AP={x:0,z:-40,w:7,d:6,h:3};const AX0=AP.x-AP.w/2,AX1=AP.x+AP.w/2,AZ0=AP.z-AP.d/2,AZ1=AP.z+AP.d/2;
 const INAP=k=>k==='apt'||k==='apbio'||k==='apbook'||k==='apcrate'||k==='aptv'||k==='apeasel';
@@ -2519,7 +2433,7 @@ function apAct(kind,it){
   if(kind==='apvm'){APS.vmPlay();return true;}
   if(kind==='apsketch'){APS.skPage++;if(APS.skPage>3){APS.skPage=0;ELV.open(['2']);}else{APS.drawSketch(APS.skPage);apToast(APS.skPage===3?'Tap again to go see them.':'Page '+(APS.skPage+1)+'.');}return true;}
   if(kind==='aprack'){apToast('It’s on 5.');setTimeout(()=>ELV.open(['5']),700);return true;}
-  if(kind==='apmic'){apToast('Your turn.');setTimeout(()=>ELV.open(['3','mic']),600);return true;}
+  if(kind==='apmic'){apToast('Your turn.');setTimeout(()=>ELV.open(['3']),600);return true;}
   if(kind==='apwin'){apToast('See you outside.');setTimeout(()=>{SNAP=true;show('lobby');setTimeout(()=>back(),60);},600);return true;}
   if(kind==='apsleeve'){play(it.track);show('apcrate');return true;}
   return false;}
@@ -2604,7 +2518,7 @@ window.enterGallery=function(){SND.start();setTimeout(()=>DM.start(),600);TRACK.
 window.__swaii={FACES,PARTY,PHONE,AUC};window.__inq=(p,k)=>INQ.open(p,k);
 window.__rn={go:id=>rnGo(id),flip:d=>rnFlip(d),open:()=>rnOpenCur()};
 window.galleryDeep=function(k){if(k==='lobby')return;if(k==='gallery'){setTimeout(()=>{if(ui.scene.classList.contains('in')&&cur==='lobby'&&!ELV.open_)goFloor('2');},1500);return;}if(ITEMS[k]||INROOF(k)||INCF(k)||INLB(k)||INAU(k)||INTH(k)||INAP(k)||INRN(k))setTimeout(()=>show(k),1500);};
-ELV.bind();BOOTH.bind();
+ELV.bind();
 {const a=$('#gallery-browse'),b=$('#gallery-prints');if(a)a.onclick=()=>show(ORDER.find(k=>ITEMS[k]&&ITEMS[k].kind==='art')||'u1');if(b)b.onclick=()=>{if(!window.PSHOP||!PSHOP.open())show('prints');};}
 {const b=(id,f)=>{const e=$('#'+id);if(e)e.onclick=f;};b('aptvbig',()=>ELV.open(['4']));b('aptvoff',()=>{APS.tv.set(!APS.tvOn);$('#aptvoff').textContent=APS.tvOn?'Turn it off':'Turn it on';});b('apezauc',()=>ELV.open(['PH']));b('apezlist',()=>ELV.open(['2','signup']));b('apgostudio',()=>ELV.open(['3']));b('apgobio',()=>show('apbio'));b('ap-roof',()=>ELV.open(['R']));b('apgobook',()=>show('apbook'));b('apgocrate',()=>show('apcrate'));b('apbio2book',()=>show('apbook'));b('apch2',()=>ELV.open(['2','signup']));}
 try{

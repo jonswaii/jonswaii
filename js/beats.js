@@ -25,7 +25,7 @@ const backWire=(m,upd)=>{const F=el.querySelector('.bk');if(!F)return;const o=F.
   o.oninput=()=>{m.tip=Math.min(500,Math.max(0,Math.floor(+o.value)||0));upd();};F.querySelector('[data-bn]').oninput=e=>m.backer=e.target.value;F.querySelector('[data-bm]').oninput=e=>m.note=e.target.value;};
 const extra=m=>({tip:m.tip||0,backer:m.backer||'',note:m.note||''});
 const lazy=(src,name)=>window[name]?Promise.resolve():new Promise((y,n)=>{const s=document.createElement('script');s.src=src;s.onload=y;s.onerror=n;document.body.append(s);});
-const phones=()=>lazy('js/phones.js?v=1','PHONES');
+const phones=()=>lazy('js/phones.js?v=2','PHONES');
 // what somebody pays for leases. The server does the same math and has the last word
 let ref=null,tenant=false,ten=null;try{const x=JSON.parse(localStorage.getItem('swaii-ref'));if(x&&/^[A-Z0-9]{3,20}$/.test(x.code)&&x.pct>0&&x.pct<=50)ref=x;}catch(e){}
 const pct=()=>Math.max(ref?ref.pct:0,tenant&&info&&info.deals?info.deals.tenant||0:0);
@@ -125,15 +125,15 @@ async function sit(id){const st=document.createElement('div');st.className='sit'
   try{[D,info]=await Promise.all([call({action:'tape',tape:id}),getInfo()]);}catch(e){D={error:'busy'};}
   if(!D.tape){I.innerHTML='<h2>'+(D.error==='gone'?'This tape isn’t here anymore.':'The tape didn’t load.')+'</h2><p class="sit-n">'+(D.error==='gone'?'Ask Jon for a new link.':'Give it a minute and try again.')+'</p><button type="button" class="sit-go">Look around the building</button>';q('.sit-go').onclick=leave;return;}
   const T=D.tape,BT=D.beats,col=hue(T.id),live=b=>!b.gone,by=i=>BT.find(b=>b.id===i);mem.keep=(mem.keep||[]).filter(i=>by(i)&&live(by(i)));mem.seen=(mem.seen||[]).filter(by);
-  const play=(src,then,t)=>{quiet();if(!src)return then();A.src=src;A.onended=then;A.onerror=then;if(t)A.ontimeupdate=()=>{const u=q('.sit-bar u');if(u)u.style.width=A.currentTime/(A.duration||1)*100+'%';};spin(true);A.play().catch(()=>{spin(false);const p=q('.sit-p');if(p)p.textContent='▶';});};
+  const play=(src,then,t)=>{quiet();if(!src)return then();A.src=src;A.onended=then;A.onerror=then;A.ontimeupdate=A.onloadedmetadata=t?()=>{const b=q('.sit-bar');if(b&&b.sc)b.sc.paint();}:null;spin(true);A.play().catch(()=>{spin(false);const p=q('.sit-p');if(p)p.textContent='▶';});};
   const cass=(side)=>cas(mem.name||'For '+T.for_name,side||'A',col,mem.name?'for '+T.for_name:'from Jon Swaii');
   function door(){quiet();const back=mem.seen.length>0;I.innerHTML='<div class="sit-t">'+cass()+'</div><h2>'+esc(T.for_name)+', I made you a tape.</h2>'+(T.story?'<p class="sit-s">'+esc(T.story)+'</p>':'')+'<button type="button" class="sit-go">'+(back?'Pick up where you left off':'Sit down and listen')+'</button>'+(back?'<button type="button" class="sit-x">Start over</button>':'')+'<p class="sit-n">'+BT.filter(live).length+' beats. Headphones if you got them.</p>';
     q('.sit-go').onclick=()=>{window.dispatchEvent(new Event('swaii-hush'));T.intro&&!back?talk(T.intro,next):next();};const x=q('.sit-x');if(x)x.onclick=()=>{mem={keep:[],seen:[]};save();door();};}
   function talk(src,then){I.innerHTML='<div class="sit-t">'+cass()+'</div><h2 class="sit-j">Jon’s talking…</h2><button type="button" class="sit-x">Skip to the beat</button>';let done=0;const go=()=>{if(!done){done=1;then();}};q('.sit-x').onclick=go;play(src,go);}
   function next(){const b=BT.find(x=>live(x)&&!mem.seen.includes(x.id));if(!b)return table();b.voice?talk(b.voice,()=>beat(b)):beat(b);}
-  function beat(b){const L=BT.filter(live),n=L.indexOf(b)+1;I.innerHTML='<div class="sit-t">'+cass(b.side)+'</div><p class="sit-c">'+L.map((x,i)=>'<i class="'+(mem.keep.includes(x.id)?'k':mem.seen.includes(x.id)?'s':i===n-1?'n':'')+'"></i>').join('')+'</p>'+(b.note?'<p class="sit-s">“'+esc(b.note)+'”</p>':'')+'<div class="sit-r"><button type="button" class="sit-p" aria-label="Play or pause">❚❚</button><div class="sit-bar"><u></u></div></div><div class="sit-kp"><button type="button" data-k="0">Pass</button><button type="button" data-k="1">Keep it</button></div><p class="sit-n">Beat '+n+' of '+L.length+'. Just listen. Names and prices come after.</p>';
+  function beat(b){const L=BT.filter(live),n=L.indexOf(b)+1;I.innerHTML='<div class="sit-t">'+cass(b.side)+'</div><p class="sit-c">'+L.map((x,i)=>'<i class="'+(mem.keep.includes(x.id)?'k':mem.seen.includes(x.id)?'s':i===n-1?'n':'')+'"></i>').join('')+'</p>'+(b.note?'<p class="sit-s">“'+esc(b.note)+'”</p>':'')+'<div class="sit-r"><button type="button" class="sit-p" aria-label="Play or pause">❚❚</button><div class="sit-bar"></div></div><div class="sit-kp"><button type="button" data-k="0">Pass</button><button type="button" data-k="1">Keep it</button></div><p class="sit-n">Beat '+n+' of '+L.length+'. Just listen. Names and prices come after.</p>';
     play(b.url,()=>{spin(false);q('.sit-p').textContent='▶';},1);q('.sit-p').onclick=()=>{if(A.paused){A.play();spin(true);q('.sit-p').textContent='❚❚';}else{A.pause();spin(false);q('.sit-p').textContent='▶';}};
-    q('.sit-bar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();if(A.duration)A.currentTime=(e.clientX-r.left)/r.width*A.duration;};
+    q('.sit-bar').sc=window.SCRUB(q('.sit-bar'),{pos:()=>A.currentTime||0,dur:()=>A.duration||0,seek:t=>{if(A.duration)A.currentTime=t;}});
     I.querySelectorAll('[data-k]').forEach(k=>k.onclick=()=>{mem.seen.push(b.id);if(k.dataset.k==='1')mem.keep.push(b.id);save();const t=q('.sit-t');t.classList.add(k.dataset.k==='1'?'keep':'pass');I.querySelectorAll('button').forEach(x=>x.disabled=true);setTimeout(next,480);});}
   const total=()=>{const L=mem.keep.map(by).filter(b=>b.lease);return quote(L.map(b=>b.lease),T.price_project&&L.length>1&&L.length===BT.length?T.price_project:null).total;};
   function table(msg){quiet();const K=mem.keep.map(by),P=BT.filter(b=>!mem.keep.includes(b.id)),until=BT.map(b=>b.held_until).find(h=>h&&Date.parse(h)>Date.now()),ls=K.filter(b=>b.lease);
@@ -151,7 +151,7 @@ async function sit(id){const st=document.createElement('div');st.className='sit'
     q('[data-l]').onclick=leave;}
   door();}
 // the headphones on the table
-const crateJS=()=>lazy('js/crate.js?v=2','CRATE');
+const crateJS=()=>lazy('js/crate.js?v=3','CRATE');
 const phonesOn=m=>{if(window.CRATE)return window.CRATE.open(m);crateJS().then(()=>window.CRATE.open(m)).catch(()=>open());};
 const warm=()=>{if(warm.on)return;warm.on=1;crateJS().catch(()=>{});phones().catch(()=>{});load().catch(()=>{});getInfo().catch(()=>{});};
 // play a tape straight through without stopping at the shelf
@@ -163,7 +163,7 @@ async function answer(v){const [id,token]=v.split('.');if(!el)build();el.hidden=
   B.innerHTML='<div class="ss"><h3 class="tp-h">'+esc(c.name)+(c.waiting?' is at the door.':' already left.')+'</h3><p class="tp-s">'+(c.waiting?'Ready to lease.':'Rang '+ago+(ago===1?' minute':' minutes')+' ago. Set up the room, then send the link.')+' Kept '+esc(c.beats.join(', '))+'.</p><button type="button" class="ps-buy bt-go">'+(c.waiting?'Let '+esc(c.name)+' in':'Set up the room')+'</button><a class="ps-back" style="text-align:center;line-height:44px;text-decoration:none" href="'+(em?'mailto:':'sms:')+esc(em?c.contact:c.contact.replace(/[^+\d]/g,''))+'">'+(em?'Email ':'Text ')+esc(c.contact)+'</a><p class="ps-note bt-msg" role="status"></p></div>';
   $('.bt-go').onclick=async()=>{const g=$('.bt-go');g.disabled=true;let r;try{r=await call({action:'answer',id,token});}catch(e){r={};}if(!r.tape){g.disabled=false;$('.bt-msg').textContent='The door stuck. Try again.';return;}location.href='/?live='+r.tape+'&host=1#listen';};}
 window.BEATS={open,close,session,answer,warm,phones:phonesOn,play:playTape,deliver,sit,tape:t=>open(null,t),kit:{call,esc,usd,cas,meta,hue,licBox,pay,spin,held,quote,useCode,dropCode,perks,prep,reload:load,list:()=>list||[],tapes:()=>tapes,join:()=>/^https:/.test((S.sanctuary||{}).tenancyLink||''),state:()=>({ready:!!(info&&info.ready),get in(){return !!(info&&info.in);},set in(v){if(info)info.in=v;},deals:info&&info.deals||{},ref,tenant,gift}),setGift,ready:()=>!!(info&&info.ready),info:getInfo}};
-const live=(id,host)=>{const s=document.createElement('script');s.src='js/live.js?v=2';s.onload=()=>window.LIVE(id,host);s.onerror=()=>location.reload();document.body.append(s);};
+const live=(id,host)=>{const s=document.createElement('script');s.src='js/live.js?v=3';s.onload=()=>window.LIVE(id,host);s.onerror=()=>location.reload();document.body.append(s);};
 const P_=new URLSearchParams(location.search);if(/^[A-Z0-9]{3,20}$/i.test(P_.get('code')||''))go0(()=>useCode(P_.get('code')));
 function go0(f){setTimeout(()=>f().catch(()=>{}),1500);}
 const ok_=k=>{const v=P_.get(k);return v&&/^[0-9a-f-]{36}$/i.test(v)?v:null;},go_=f=>document.readyState==='complete'?f():addEventListener('load',f);

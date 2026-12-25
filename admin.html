@@ -57,8 +57,6 @@ img.thumb{width:64px;height:85px;object-fit:cover;border-radius:6px;float:right;
 <section class="card"><div class="stats"><div><b id="v7">–</b><span class="muted">visitors, last 7 days</span></div><div><b id="vall">–</b><span class="muted">visitors, all time</span></div><div><b id="nl">–</b><span class="muted">on the Nobody List</span></div><div><b id="inqn">–</b><span class="muted">inquiries</span></div></div></section>
 <section class="card"><b>The Nobody List</b><div class="btns"><button class="ghost" id="copynl">Copy all contacts</button></div><div id="nltable"></div></section>
 <section class="card"><b>Inquiries</b><div id="inqtable"></div></section>
-<h2>The booth</h2>
-<section class="card"><p class="muted">Parts people dropped in the studio. Play them, download them, then mark each one. "Used" plus a song title puts the finished song in their pickup window. "Cooked" tells them it didn't fit.</p><div class="btns"><button class="ghost" id="boothload">Refresh</button></div><div id="boothlist"></div></section>
 <h2 id="beats">Songs, beats and tapes</h2>
 <div class="fold" id="fold" role="tablist"><button type="button" data-f="song">Songs</button><button type="button" data-f="sale">Beats for sale</button><button type="button" data-f="vibe">Beats for vibes</button></div>
 <section class="card" id="bt_drop"><b id="bt_h"></b><p class="muted" id="bt_d"></p>
@@ -118,7 +116,7 @@ $('#piece').onchange=()=>{$('#start').value=Math.round(priceOf($('#piece').value
 async function unlock(){const p=$('#pass').value.trim()||pass;if(!p)return;$('#go').disabled=true;$('#gmsg').textContent='Checking…';
   const {data,error}=await sb.rpc('admin_check',{p_pass:p});$('#go').disabled=false;
   if(error||!data){$('#gmsg').textContent='Wrong passcode.';$('#gmsg').className='msg err';sessionStorage.removeItem('swaii-admin');return;}
-  pass=p;sessionStorage.setItem('swaii-admin',p);$('#gate').hidden=true;$('#app').hidden=false;loadAuction();loadPeople();loadBooth();loadSanc();loadCourses();loadSongs();loadBeats();loadDoor();
+  pass=p;sessionStorage.setItem('swaii-admin',p);$('#gate').hidden=true;$('#app').hidden=false;loadAuction();loadPeople();loadSanc();loadCourses();loadSongs();loadBeats();loadDoor();
   sb.channel('admin-auctions').on('postgres_changes',{event:'*',schema:'public',table:'auctions'},()=>loadAuction()).subscribe();}
 $('#go').onclick=unlock;$('#pass').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});if(pass){$('#pass').value=pass;unlock();}
 async function loadAuction(){const {data}=await sb.from('auctions').select('*').order('created_at',{ascending:false}).limit(1);A=data&&data[0];render();
@@ -272,7 +270,7 @@ async function loadIn(files){if(LOADING||!files.length)return;const m=$('#btmsg'
 
 /* song requests */
 const SG=async(a,id)=>{const {data,error}=await sb.rpc('sanctuary_tracks_admin',{p_pass:pass,p_action:a,p_id:id||null});$('#sgmsg').textContent=error?'That didn’t work. Try again.':'';return error?null:data;};
-async function loadSongs(){const l=await SG('list');if(!l){$('#sgl').innerHTML='<p class="muted">Couldn’t load.</p>';return;}let urls={};if(l.length)try{urls=(await(await fetch(SBURL+'/functions/v1/sanctuary-song-sign',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pass,paths:l.map(x=>x.path)})})).json()).urls||{};}catch(e){}
+async function loadSongs(){const l=await SG('list');if(!l){$('#sgl').innerHTML='<p class="muted">Couldn’t load.</p>';return;}let urls={};if(l.length)try{urls=(await(await fetch(SITE.supabase.url+'/functions/v1/sanctuary-song-sign',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pass,paths:l.map(x=>x.path)})})).json()).urls||{};}catch(e){}
   $('#sgl').innerHTML=l.length?l.map(x=>`<div class="drop"><b>${esc(x.title)}</b> · ${esc(x.artist)}<br><span class="muted">${x.status==='approved'?'Up · played '+x.spins+'x':'Taken down'}</span>${urls[x.path]?`<audio controls preload="none" style="width:100%" src="${esc(urls[x.path])}"></audio>`:''}<div class="btns">${x.status!=='approved'?`<button data-sg="approved" data-id="${x.id}">Put it back</button>`:''}${x.status!=='declined'?`<button class="ghost" data-sg="declined" data-id="${x.id}">Take it down</button>`:''}</div></div>`).join(''):'<p class="muted">No songs yet.</p>';
   document.querySelectorAll('[data-sg]').forEach(b=>b.onclick=async()=>{await SG(b.dataset.sg,b.dataset.id);loadSongs();});}
 $('#sg_stop').onclick=async()=>{if(await SG('stop'))$('#sgmsg').textContent='Stopped.';};
@@ -302,20 +300,5 @@ async function loadSanc(){const [r,a,b,e]=await Promise.all(['reports','apps','b
 $('#se_go').onclick=async()=>{if(!$('#se_t').value||!$('#se_s').value||!$('#se_e').value){$('#sxmsg').textContent='Title, start and end are needed.';return;}if(await SX('add_event',null,JSON.stringify({title:$('#se_t').value,kind:$('#se_k').value,starts_at:new Date($('#se_s').value).toISOString(),ends_at:new Date($('#se_e').value).toISOString(),host:$('#se_h').value,description:$('#se_d').value,stream_url:$('#se_u').value})))loadSanc();};
 $('#sv_go').onclick=async()=>{if(!$('#sv_t').value)return;if(await SX('add_vault',null,JSON.stringify({kind:$('#sv_k').value,title:$('#sv_t').value,body:$('#sv_b').value,url:$('#sv_u').value})))$('#sxmsg').textContent='Added.';};
 
-/* the booth */
-const SBURL=SITE.supabase.url;let BD=[];
-async function loadBooth(){const {data,error}=await sb.rpc('admin_booth',{p_pass:pass});if(error){$('#boothlist').textContent='Couldn’t load the booth.';return;}BD=data||[];
-  const paths=BD.flatMap(d=>(d.files||[]).map(f=>f.path));let urls={};
-  if(paths.length){try{const r=await fetch(SBURL+'/functions/v1/booth-sign',{method:'POST',headers:{'content-type':'application/json','apikey':SITE.supabase.key},body:JSON.stringify({pass,paths})});const j=await r.json();(j.urls||[]).forEach(u=>{if(u.signedUrl)urls[u.path]=u.signedUrl;});}catch(e){}}
-  renderBooth(urls);}
-function renderBooth(urls){const el=$('#boothlist');if(!BD.length){el.innerHTML='<p class="muted">No drops yet.</p>';return;}
-  el.innerHTML=BD.map(d=>`<div class="drop" data-id="${d.id}"><div><b>${esc(d.name||'No name')}</b> <span class="pill g">${esc(d.ticket)}</span> <span class="pill ${d.status==='new'?'':'g'}">${d.status==='new'?'New':d.status==='used'?'Used':'Cooked'}</span></div>
-   <div class="muted">${esc(d.contact)}${d.socials?' · '+esc(d.socials):''} · ${new Date(d.created_at).toLocaleString()}</div>${d.note?`<p>${esc(d.note)}</p>`:''}
-   ${(d.files||[]).map(f=>urls[f.path]?`<div class="f"><span>${esc(f.label)}</span><audio controls preload="none" src="${urls[f.path]}"></audio><a href="${urls[f.path]}" target="_blank" rel="noopener">Download</a></div>`:`<div class="f muted">${esc(f.label)} (link expired, hit Refresh)</div>`).join('')}
-   ${d.song_title?`<p class="muted">On: <b>${esc(d.song_title)}</b>${d.song_url?' · '+esc(d.song_url):''}</p>`:''}
-   <div class="btns"><button class="ghost" data-act="used">Used it</button><button class="ghost" data-act="passed">Cooked</button><button class="ghost" data-act="new">Back to new</button></div></div>`).join('');
-  el.querySelectorAll('.drop button').forEach(b=>b.onclick=async()=>{const id=b.closest('.drop').dataset.id,act=b.dataset.act;let t=null,u=null,c=null;
-    if(act==='used'){t=prompt('Song title it\'s on (leave blank if the song isn\'t done yet):')||null;if(t){u=prompt('Link to the finished song (MP3, Spotify, YouTube). Blank to add later:')||null;c=prompt('Credits line (e.g. "Jon Swaii feat. Their Name"):')||null;}}
-    const {error}=await sb.rpc('admin_booth_set',{p_pass:pass,p_id:id,p_status:act,p_song_title:t,p_song_url:u,p_credits:c});if(error){alert('Didn’t save.');return;}loadBooth();});}
-$('#boothload').onclick=loadBooth;
+
 </script></body></html>
