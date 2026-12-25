@@ -41,6 +41,9 @@ img.thumb{width:64px;height:85px;object-fit:cover;border-radius:6px;float:right;
 <label for="dl_t">Tenant discount on leases (%)</label><input id="dl_t" type="number" min="0" max="50" inputmode="numeric"><div class="btns"><button type="button" id="dl_s">Save deals</button></div>
 <p class="muted">Codes and the tenant discount don’t stack. People get whichever is better, on top of the free beat.</p><div id="cd_l"></div>
 <div class="row"><div><label for="cd_c">New code</label><input id="cd_c" maxlength="20" autocapitalize="characters" placeholder="MARCUS"></div><div><label for="cd_p">Percent off</label><input id="cd_p" type="number" min="1" max="50" inputmode="numeric" value="10"></div></div><label for="cd_o">Whose code is it?</label><input id="cd_o" maxlength="60" placeholder="So you know who to thank"><div class="btns"><button type="button" id="cd_s">Make the code</button></div><div class="msg" id="dlmsg" role="status"></div></section>
+<h2>Originals</h2>
+<section class="card"><b>Paintings</b><p class="muted">The price here is what the Gallery charges. Leave it blank and people have to ask. Sold one in person? Mark it sold and the site stops selling it.</p><div id="orl"></div><p class="tip" id="ormsg" role="status"></p></section>
+<section class="card"><b>Painting orders</b><div id="oro"></div></section>
 <h2>Auction</h2>
 <section class="card" id="curcard"><div id="cur">Loading…</div></section>
 
@@ -116,7 +119,7 @@ $('#piece').onchange=()=>{$('#start').value=Math.round(priceOf($('#piece').value
 async function unlock(){const p=$('#pass').value.trim()||pass;if(!p)return;$('#go').disabled=true;$('#gmsg').textContent='Checking…';
   const {data,error}=await sb.rpc('admin_check',{p_pass:p});$('#go').disabled=false;
   if(error||!data){$('#gmsg').textContent='Wrong passcode.';$('#gmsg').className='msg err';sessionStorage.removeItem('swaii-admin');return;}
-  pass=p;sessionStorage.setItem('swaii-admin',p);$('#gate').hidden=true;$('#app').hidden=false;loadAuction();loadPeople();loadSanc();loadCourses();loadSongs();loadBeats();loadDoor();
+  pass=p;sessionStorage.setItem('swaii-admin',p);$('#gate').hidden=true;$('#app').hidden=false;loadAuction();loadPeople();loadSanc();loadCourses();loadSongs();loadBeats();loadDoor();loadArt();
   sb.channel('admin-auctions').on('postgres_changes',{event:'*',schema:'public',table:'auctions'},()=>loadAuction()).subscribe();}
 $('#go').onclick=unlock;$('#pass').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});if(pass){$('#pass').value=pass;unlock();}
 async function loadAuction(){const {data}=await sb.from('auctions').select('*').order('created_at',{ascending:false}).limit(1);A=data&&data[0];render();
@@ -173,6 +176,16 @@ function drawShelf(){
     el.querySelector('[data-bs]').onclick=async()=>{if(await BA('save',vals()))loadBeats();};const h=el.querySelector('[data-bh]');if(h)h.onclick=async()=>{if(await BA('save',vals(b.status==='live'?'hidden':'live')))loadBeats();};
     const x=el.querySelector('[data-bd]');if(x)x.onclick=async()=>{if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Tap again to delete for good';return;}if(TAPES_.some(t=>t.beats.some(y=>y.beat_id===b.id))){$('#btmsg').textContent='That’s on a tape. Take it off the tape first.';return;}if(b.single)await BA('save',{...vals(),single:null});let r=await BF({action:'remove',id:b.id}).catch(()=>({error:1}));if(r.tape){await BA('save',vals('hidden'));r={kept:true};}$('#btmsg').textContent=r.error?'Couldn’t delete it.':r.tape?'That beat is on a tape. Take it off the tape first.':r.kept?'Somebody bought or is buying that one, so it’s hidden instead of deleted.':'Deleted.';loadBeats();};});
 }
+/* originals */
+const OF=async b=>(await fetch(SITE.supabase.url+'/functions/v1/art-store',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pass,...b})})).json();
+async function loadArt(){let d;try{d=await OF({action:'admin_list'});}catch(e){}if(!d||!d.pieces){$('#orl').innerHTML='<p class="muted">Couldn’t load.</p>';return;}
+  $('#orl').innerHTML=d.pieces.map(p=>`<div class="drop" data-op="${esc(p.id)}"><b>${esc(p.title)}</b><label>Price ($)<input inputmode="numeric" data-pr value="${p.price??''}" placeholder="Ask me"></label><label>Status<select data-st>${[['live','For sale'],['sold','Sold'],['hidden','Not for sale']].map(([v,t])=>`<option value="${v}"${v===p.status?' selected':''}>${t}</option>`).join('')}</select></label><div class="btns"><button data-os>Save</button></div></div>`).join('');
+  $('#orl').querySelectorAll('[data-op]').forEach(w=>w.querySelector('[data-os]').onclick=async()=>{const v=w.querySelector('[data-pr]').value.replace(/[$,\s]/g,''),m=$('#ormsg');if(v&&!(/^\d+$/.test(v)&&+v>=50&&+v<=50000)){m.textContent='Price has to be a whole number from $50 to $50,000.';return;}
+    let r;try{r=await OF({action:'piece_save',id:w.dataset.op,price:v?+v:null,status:w.querySelector('[data-st]').value});}catch(e){r={error:1};}
+    m.textContent=r.ok?'Saved. It’s live on the site.':r.error==='held'?'Somebody’s in checkout with that one right now. Try again in 30 minutes.':r.error==='paid'?'That one’s paid for. Refund the order first if you want to sell it again.':'Didn’t save. Try again.';});
+  $('#oro').innerHTML=d.orders.length?d.orders.map(o=>{const b=o.buyer||{},a=b.address;return `<div class="drop"><b>${esc(o.title)}</b> · $${Number(o.amount).toLocaleString()} · ${{open:'in checkout right now',paid:o.done?'handed off':'PAID',refunded:'refunded'}[o.state]}<br>${o.how==='ship'?'Ship it: send them the shipping price':'Picking up in Richmond'}${o.state==='open'?'':`<br>${esc(b.name||'')}<br>${esc([b.phone,b.email].filter(Boolean).join(' · '))}${a?'<br>'+esc([a.line1,a.line2,a.city,a.state,a.postal_code].filter(Boolean).join(', ')):''}`}<br><span class="muted">${new Date(o.paid_at||o.created_at).toLocaleString()}</span>${o.state==='paid'?`<div class="btns"><button class="ghost" data-od="${o.id}" data-v="${o.done?'':1}">${o.done?'Not handed off yet':'Mark handed off'}</button><button class="ghost" data-ox="${o.id}">I refunded this</button></div>`:''}</div>`;}).join(''):'<p class="muted">No painting orders yet.</p>';
+  $('#oro').querySelectorAll('[data-od]').forEach(q=>q.onclick=async()=>{await OF({action:'order_done',id:q.dataset.od,done:!!q.dataset.v}).catch(()=>{});loadArt();});
+  $('#oro').querySelectorAll('[data-ox]').forEach(q=>q.onclick=async()=>{if(!confirm('This puts the painting back up for sale. Do the refund in Stripe first. Done that?'))return;await OF({action:'order_refunded',id:q.dataset.ox}).catch(()=>{});loadArt();});}
 async function loadBeats(){let ready=false;try{ready=(await BF({action:'sync'})).ready;}catch(e){}const d=await BA('list');if(!d){$('#btl').innerHTML='<p class="muted">Couldn’t load.</p>';return;}
   BEATS_=d.beats;TAPES_=d.tapes||[];drawTapes();drawLD();
   $('#bt_ready').textContent=ready?'Card checkout is on.':'Card checkout is off until the Stripe key is added in Supabase. Shoppers see “Ask Jon for this one”.';

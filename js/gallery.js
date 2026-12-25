@@ -273,9 +273,9 @@ function hang(key,src,wM,hM,pos,rotY,info){
   if(a.desc||a.medium){lc=new THREE.Vector3(-(wM/2+gap),-.3,0);
     const lw=.44,lh=.48,sm=new THREE.MeshBasicMaterial({color:'#8d8478'}),lbl=new THREE.Mesh(new THREE.BoxGeometry(lw,lh,.008),[sm,sm,sm,sm,new THREE.MeshBasicMaterial({map:labelTex(info.title,a),color:'#d8d0c4',toneMapped:false}),sm]);
     lbl.position.set(lc.x,lc.y,.008);g.add(lbl);}
-  g.updateMatrixWorld(true);const ctr=g.localToWorld(new THREE.Vector3(lc?-.3:0,0,0));
+  g.updateMatrixWorld(true);const ctr=g.localToWorld(new THREE.Vector3(0,0,.03+depth));
   const ma=[wM,hM,g.localToWorld(new THREE.Vector3(0,0,.03+depth)),rotY,front];NIGHT.arts.push(ma);mirrorArt(ma);
-  addItem(key,g,Object.assign({w:wM+(lc?.95:0),h:hM,kind:'art',src,center:ctr,normal:new THREE.Vector3(0,0,1).applyAxisAngle(new THREE.Vector3(0,1,0),rotY)},info));
+  addItem(key,g,Object.assign({w:wM+(lc?.95:0),h:hM,kind:'art',src,box:{w:wM,h:hM,label:lc?gap+.24:0},center:ctr,normal:new THREE.Vector3(0,0,1).applyAxisAngle(new THREE.Vector3(0,1,0),rotY)},info));
 }
 /* The hang. One piece gets the front wall (SITE.hero in config.js); the rest fill the other spots in order. */
 const PIECES={
@@ -1019,7 +1019,26 @@ const OV={pos:new THREE.Vector3(0,1.7,.9),look:new THREE.Vector3(0,1.75,-10)};
 let yaw=0,pitch=0,cur=null,anim=null;
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();
 function overviewLook(){const d=13.2;return new THREE.Vector3(OV.pos.x+Math.sin(yaw)*d,OV.pos.y+Math.tan(pitch)*d+.05,OV.pos.z-Math.cos(yaw)*d);}
+// Paintings are looked at dead on. The camera stands level with the middle of the piece and the lens shifts it into the open part of the screen,
+// so the menu never tilts the view and the edges stay square.
+const shift={x:0,y:0,tx:0,ty:0};
+function applyShift(){camera.updateProjectionMatrix();if(!shift.x&&!shift.y)return;const e=camera.projectionMatrix.elements;e[8]-=shift.x;e[9]-=shift.y;camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();}
+function shiftTick(dt){const on=cur&&ITEMS[cur]&&ITEMS[cur].kind==='art',x=on?shift.tx:0,y=on?shift.ty:0;if(shift.x===x&&shift.y===y)return;
+  const k=1-Math.exp(-Math.min(dt,80)/200);shift.x+=(x-shift.x)*k;shift.y+=(y-shift.y)*k;if(Math.abs(x-shift.x)+Math.abs(y-shift.y)<.0008){shift.x=x;shift.y=y;}applyShift();}
+function artPose(it){
+  const W=canvas.clientWidth||innerWidth,H=canvas.clientHeight||innerHeight,side=innerWidth>=900||(innerHeight<=580&&innerWidth>innerHeight);
+  const P=ui.panel,pr=P.hidden||!P.offsetHeight?null:{left:P.offsetLeft,top:P.offsetTop,width:P.offsetWidth,height:P.offsetHeight},chip=$('#elbtn')?.getBoundingClientRect(),snd=document.querySelector('.snd')?.getBoundingClientRect();
+  const L=side?28:18,R=side?(pr&&pr.width&&pr.left>W*.3?pr.left:W*.68)-28:W-18,T=side?28:Math.max(chip?chip.bottom:0,snd?snd.bottom:0,60)+12,B=side?H-28:(pr&&pr.height?pr.top:H*.42)-16;
+  const xl=it.box.w/2+(side?it.box.label:0),xr=it.box.w/2,h=it.box.h,f=2*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2);
+  let sc=Math.max(20,Math.min((R-L)/(xl+xr),Math.max(60,B-T)/h)),d=Math.min(4.5,Math.max(1.2,H/(f*sc)));sc=H/(f*d);
+  shift.tx=((L+R)/2+(xl-xr)/2*sc)/W*2-1;shift.ty=1-(T+B)/2/H*2;
+  return {pos:it.center.clone().addScaledVector(it.normal,d),look:it.center.clone()};}
+// the menu opened, closed or filled in: step to the right distance again
+function refit(){if(jumping||!cur||!ITEMS[cur]||ITEMS[cur].kind!=='art')return;const p=focusPose(ITEMS[cur]);
+  if(anim){const q=anim.queue&&anim.queue.length?anim.queue[anim.queue.length-1]:null;if(q){q.pos.copy(p.pos);q.look.copy(p.look);}else{anim.p1.copy(p.pos);anim.l1.copy(p.look);}}
+  else if(camPos.distanceTo(p.pos)>.01)tweenTo(p,450);}
 function focusPose(it){
+  if(it.kind==='art'&&it.box)return artPose(it);
   if(it.pose){const lk=it.pose.look.clone();if(innerWidth<700)lk.y-=(it.kind==='listen'?.4:it.kind==='lobby'?.2:it.kind==='roof'?.45:it.kind==='rn'&&RNS.at!=='door'?.45:ROOMK.has(it.kind)?.18:.45);return {pos:it.pose.pos.clone(),look:lk};}
   const vfov=THREE.MathUtils.degToRad(camera.fov),aspect=camera.aspect;
   const sidePanel=innerWidth>=900||(innerHeight<=580&&innerWidth>innerHeight);
@@ -1037,7 +1056,7 @@ function focusPose(it){
 function tweenTo(pose,ms=1300,queue=[]){const p0=camPos.clone(),l0=camLook.clone(),t0=performance.now();anim={p0,l0,p1:pose.pos.clone(),l1:pose.look.clone(),t0,ms,queue};}
 function tweenPath(poses,ms){tweenTo(poses[0],ms,poses.slice(1));}
 function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
-function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;const ratio=renderPixelRatio();if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<700?74:58;camera.updateProjectionMatrix();
+function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;const ratio=renderPixelRatio();if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<700?74:58;applyShift();
   if(!anim){const p=cur?focusPose(ITEMS[cur]):{pos:OV.pos,look:overviewLook()};camPos.copy(p.pos);camLook.copy(p.look);}}
 
 /* ---------------------------------------------------------- ui */
@@ -1057,7 +1076,8 @@ let dim=1;function dimTick(){const t=ZONE==='gal'&&camPos.x>-6?0:1;if(dim===t)re
 function setZone(z){ZONE=z;scene.background=z==='roof'?ROOF_SKY:z==='gal'?GAL_SKY:ROOM_SKY;const ghosts=new Set(GHOSTS.pool);scene.children.forEach(o=>{if(o===camera||ghosts.has(o)||o.isDirectionalLight||o.isHemisphereLight||o.isAmbientLight||o.userData.always)return;
   const oz=zoneOf(o);o.visible=oz===z;});}
 function zoneFor(k){return INROOF(k)?'roof':INCF(k)?'cf':INRN(k)?'rn':INAP(k)?'ap':INLB(k)?'lb':INAU(k)?'au':INTH(k)?'th':'gal';}
-function fadeJump(target){const f=$('#fade');f.classList.add('on');setTimeout(()=>{anim=null;setZone(zoneFor(cur));camPos.copy(target.pos);camLook.copy(target.look);camera.position.copy(camPos);camera.lookAt(camLook);setTimeout(()=>f.classList.remove('on'),120);},380);}
+let jumping=0;
+function fadeJump(target){const f=$('#fade');f.classList.add('on');jumping++;setTimeout(()=>{jumping--;anim=null;if(cur&&ITEMS[cur]&&ITEMS[cur].kind==='art')target=focusPose(ITEMS[cur]);setZone(zoneFor(cur));camPos.copy(target.pos);camLook.copy(target.look);camera.position.copy(camPos);camera.lookAt(camLook);setTimeout(()=>f.classList.remove('on'),120);},380);}
 // the plank wall stands in the room, so walk around it
 function aroundWall(t){const P=(x,z)=>new THREE.Vector3(x,1.75,z),W=P(-2.6,-5.2),E=P(2.6,-5.2),B=P(0,-7.3);
   const thru=(a,b)=>{for(let i=0;i<=40;i++){const k=i/40,x=a.x+(b.x-a.x)*k,z=a.z+(b.z-a.z)*k;if(Math.abs(x)<1.6&&z>-5.5&&z<-4.9)return true;}return false;};
@@ -1165,7 +1185,9 @@ function show(k){ensureRoom(k);if(!ITEMS[k])return;const was=cur;if(k==='rn'&&wa
     const bits=[];if(a.original)bits.push('Original '+a.original);if(a.prints)bits.push('Prints '+a.prints);
     pr.textContent=bits.join(' · ');pr.hidden=!bits.length;
     {const pb=$('#pprint');if(pb){const ok=window.PSHOP&&PSHOP.has(k);pb.hidden=!ok;pb.onclick=()=>PSHOP.open(k);}}
-    $('#pinq').textContent=a.original&&/sold/i.test(a.original)?'Ask about prints':'I want this piece';$('#pinq').onclick=()=>INQ.open(it.title,/sold/i.test(a.original||'')?'print':'original');const full=$('#pfull');if(full)full.onclick=()=>openArtwork(k);}
+    {const ask=sold=>INQ.open(it.title,sold?'print':'original'),pq=$('#pinq'),kinds=(sold,buy)=>{pq.textContent=sold?'Ask about prints':buy?'Ask me about it':'I want this piece';pq.onclick=()=>ask(sold);};kinds(/sold/i.test(a.original||''),false);
+      if(window.ORIG)ORIG.button(k,$('#pbuy'),pr,()=>ask(false),kinds);}
+    const full=$('#pfull');if(full)full.onclick=()=>openArtwork(k);}
   if(it.kind==='prints')fillPrints();
   if(it.kind==='rn')setTimeout(rnUI,0);
   if(it.kind==='art')voiceBtn(k);
@@ -1207,6 +1229,7 @@ function step(n){let i=ORDER.indexOf(cur);if(i<0)i=0;show(ORDER[(i+n+ORDER.lengt
 let sheetMin=false;
 // the Studio menu: three things, and everything else one tap further
 const stuUI=()=>{try{BEATS.warm();BEATS.kit.info().then(i=>{const b=$('#tosession');if(b)b.textContent=i.in?'🔔 Jon’s in. Call Swaii':'Request a session with Jon';b.dataset.in=i.in?1:'';});}catch(e){}};
+try{new ResizeObserver(()=>refit()).observe(ui.panel);}catch(e){}
 const ROOMK=new Set(['lobby','listen','auction','theater','apt','rn','cases','roof']);
 function setSheet(min){sheetMin=min;ui.panel.classList.toggle('min',min);const b=$('#pmin');b.setAttribute('aria-expanded',min?'false':'true');b.setAttribute('aria-label',min?'Bring the menu back':'Drop the menu');}
 $('#pmin').onclick=()=>setSheet(!sheetMin);
@@ -2472,7 +2495,7 @@ function loop(t){
   if(document.hidden){last=t;return;}
   if(!ui.scene.classList.contains('in')){if(loop.once){last=t;return;}loop.once=true;}else loop.once=false;
   if(anim){const k=Math.min(1,(t-anim.t0)/anim.ms),e=ease(k);camPos.lerpVectors(anim.p0,anim.p1,e);camLook.lerpVectors(anim.l0,anim.l1,e);if(k>=1){const q=anim.queue||[];anim=null;if(q.length)tweenTo(q[0],1100,q.slice(1));}}
-  camera.position.copy(camPos);camera.lookAt(camLook);dimTick();
+  camera.position.copy(camPos);camera.lookAt(camLook);dimTick();shiftTick(t-last);
   const playing=!au.paused;
   if(record&&playing&&!scratching)record.rotation.y-=0.035*(au.playbackRate||1)*((t-last)/16.7||1);
   if(pvin&&playing&&!scratching){pAng+=0.035*(au.playbackRate||1)*((t-last)/16.7||1);pvin.style.transform=`rotate(${pAng}rad)`;}

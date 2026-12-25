@@ -769,3 +769,22 @@ dialog.sx::backdrop{background:rgba(5,6,10,.66)}
 .scrub .sc-l b{position:absolute;left:0;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--sc);transition:transform .12s}.scrub.sc-on .sc-l b{transform:scale(1.5)}.scrub .sc-t,.scrub .sc-d{position:absolute;bottom:0;left:0;font:13px/1.2 "IBM Plex Mono",monospace;opacity:.85}.scrub .sc-d{left:auto;right:0}.scrub:focus-visible{outline:2px solid #f3c56b;outline-offset:3px}
 .cr-bar.scrub{flex:none;overflow:visible;background:none;margin-top:8px}.lv-bar.scrub{height:44px;--sc:#f3c56b}.lv-bar.scrub .sc-l{top:19px}#bscrub{margin:12px 4px 4px}.cr-c button:disabled{opacity:.35}
 .sit-bar{flex:1}
+
+/* buying an original */
+#pbuy:not([hidden])+#pprint{background:#efe7d8;color:#27221d;border-color:#d8cdb9}
+#orig{border:0;border-radius:9px;background:#f7f3ea;color:#24201b;padding:24px 20px 18px;width:min(92vw,440px);max-height:88dvh;overflow:auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+#orig::backdrop{background:rgba(10,8,7,.72)}
+#orig .ox{all:unset;cursor:pointer;position:absolute;top:8px;right:8px;width:44px;height:44px;display:grid;place-items:center;border-radius:6px}
+#orig .ox:focus-visible,#orig .ohow button:focus-visible,#orig .oask:focus-visible{outline:2px solid #88362c;outline-offset:2px}
+#orig .otop{display:flex;gap:16px;align-items:flex-start;padding-right:34px;margin-bottom:18px}
+#orig .otop img{width:92px;height:auto;flex:none;box-shadow:0 8px 18px -8px rgba(0,0,0,.6)}
+#orig .eyebrow{margin:0 0 4px;font-size:.82rem;font-weight:600;color:#88362c}
+#orig h2{margin:0 0 6px;font:500 1.35rem/1.15 Georgia,serif}
+#orig .osize{margin:0;font-size:.82rem;line-height:1.35;color:#675d51}
+#orig .ohow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#orig .ohow button{all:unset;box-sizing:border-box;cursor:pointer;min-height:54px;padding:8px 10px;text-align:center;display:grid;place-items:center;font-size:.92rem;font-weight:600;line-height:1.2;border:1.5px solid #cfc3ae;border-radius:6px}
+#orig .ohow button[aria-checked=true]{background:#27221d;border-color:#27221d;color:#fff9ee}
+#orig .onote{margin:12px 0 14px;font-size:.92rem;line-height:1.45;color:#463e35}
+#orig .ogo{width:100%;height:50px;background:#88362c;color:#fff9ee;border-color:#88362c;font-size:1rem}
+#orig .ogo:disabled{opacity:.45}
+#orig .oask{all:unset;cursor:pointer;display:block;margin:0 auto;padding:12px;font-size:.88rem;text-decoration:underline;text-underline-offset:3px;color:#463e35}
