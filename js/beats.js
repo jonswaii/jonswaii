@@ -104,13 +104,14 @@ async function sit(id){const st=document.createElement('div');st.className='sit'
     const nm=q('.sit-l input');if(nm)nm.oninput=()=>{mem.name=nm.value.trim();save();const b=q('.cas-l b');b.textContent=mem.name||'For '+T.for_name;q('.cas-l small').textContent=mem.name?'for '+T.for_name:'from Jon Swaii';};
     let on_=null;I.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const same=on_===b;I.querySelectorAll('[data-pl]').forEach(x=>x.textContent='▶');if(same){quiet();on_=null;return;}on_=b;b.textContent='❚❚';play(by(b.dataset.pl).url,()=>{b.textContent='▶';on_=null;spin(false);});});
     I.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;mem.keep.splice(i-1,0,mem.keep.splice(i,1)[0]);save();table();});I.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{mem.keep=mem.keep.filter(x=>x!==b.dataset.out);save();table();});I.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{mem.keep.push(b.dataset.in);save();table();});
-    I.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=by(b.dataset.ex);quiet();if(!el)build();el.hidden=false;list=[{...x,lease:null,status:'live',tape:T.id}];buy(x.id);$('.ps-back').onclick=()=>{el.hidden=true;list=null;};$('.ps-back').textContent='← Back to your tape';});
+    I.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const x=by(b.dataset.ex);quiet();if(!el)build();el.hidden=false;list=[{...x,lease:null,status:'live',held_until:null,tape:T.id}];buy(x.id);$('.ps-back').onclick=()=>{el.hidden=true;list=null;};$('.ps-back').textContent='← Back to your tape';});
     const h=q('[data-h]');if(h)h.onclick=async()=>{h.disabled=true;let r;try{r=await call({action:'hold',tape:T.id,beats:mem.keep});}catch(e){r={};}if(r.until){T.can_hold=false;mem.keep.forEach(i=>by(i).held_until=r.until);table();}else{h.disabled=false;q('.bt-msg').textContent=r.error==='used'?'You already used your hold on this tape.':'The hold didn’t go through. Try again.';}};
     const g=q('.bt-go');if(g)g.onclick=()=>{if(!info.ready){const w='Tape for '+T.for_name+(mem.name?' ('+mem.name+')':'')+': '+K.map(b=>b.title).join(', ');leave();try{window.__inq(w.slice(0,120),'music');}catch(e){}return;}if(!q('.bt-ok input').checked){q('.bt-msg').textContent='Check the box first. It says what you can do with the beats.';return;}
       pay(q('.bt-msg'),g,{kind:'cart',tape:T.id,beats:ls.map(b=>b.id),project:mem.name||'',expect:total()});};
     q('[data-l]').onclick=leave;}
   door();}
-window.BEATS={open,close,deliver,sit,tape:t=>open(null,t)};
+window.BEATS={open,close,deliver,sit,tape:t=>open(null,t),kit:{call,esc,usd,cas,meta,hue,licBox,pay,spin,ready:()=>!!(info&&info.ready),info:async()=>info||(info=await call({action:'info'}).catch(()=>({ready:false,license:{}})))}};
+const live=(id,host)=>{const s=document.createElement('script');s.src='js/live.js?v=1';s.onload=()=>window.LIVE(id,host);s.onerror=()=>location.reload();document.body.append(s);};
 const P_=new URLSearchParams(location.search),ok_=k=>{const v=P_.get(k);return v&&/^[0-9a-f-]{36}$/i.test(v)?v:null;},go_=f=>document.readyState==='complete'?f():addEventListener('load',f);
-if(ok_('order'))go_(()=>deliver(ok_('order')));else if(ok_('tape'))go_(()=>sit(ok_('tape')));else if(ok_('listen'))go_(()=>open(null,ok_('listen')));
+if(ok_('order'))go_(()=>deliver(ok_('order')));else if(ok_('tape'))go_(()=>sit(ok_('tape')));else if(ok_('live'))live(ok_('live'),P_.get('host')==='1');else if(ok_('listen'))go_(()=>open(null,ok_('listen')));
 })();

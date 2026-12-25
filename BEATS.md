@@ -17,3 +17,8 @@
 - `beats.category`: `song`, `sale` (lease/exclusive) or `vibe` (listening only). Migration `beat_folders_and_singles`.
 - A single is a hidden one-track tape (`tapes.single`), managed by `_beat_single()`, bought with the normal `listen` order.
 - `js/bpm.js` estimates BPM in the browser at upload. It can land on half or double time; `admin.html` has 1/2 and x2 buttons.
+
+## Live sit-down
+- `js/live.js`, opened by `/?live=<personal tape id>#listen` (Jon's side adds `&host=1`, which only picks the name and the clock; it grants nothing).
+- Two browsers share a flat key map over the Realtime channel `sit-<tape id>`, newest timestamp wins. Kept beats, notes, marks and next moves are saved in `tapes.live` through `beat-store` `live_save` -> `tape_live_merge()` (service role only). Migration `live_sit_down`.
+- Playback: each side loads the beat, works out where it should be from a shared clock, and nudges speed or seeks to stay there. The private link is the key, so treat it like one.
