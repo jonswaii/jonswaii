@@ -1038,7 +1038,7 @@ let yaw=0,pitch=0,cur=null,anim=null;
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();
 function overviewLook(){const d=13.2;return new THREE.Vector3(OV.pos.x+Math.sin(yaw)*d,OV.pos.y+Math.tan(pitch)*d+.05,OV.pos.z-Math.cos(yaw)*d);}
 function focusPose(it){
-  if(it.pose){const lk=it.pose.look.clone();if(innerWidth<700)lk.y-=(it.kind==='listen'?1.0:it.kind==='lobby'?.67:.45);return {pos:it.pose.pos.clone(),look:lk};}
+  if(it.pose){const lk=it.pose.look.clone();if(innerWidth<700)lk.y-=(it.kind==='listen'?.4:it.kind==='lobby'?.2:it.kind==='roof'?.45:it.kind==='rn'&&RNS.at!=='door'?.45:ROOMK.has(it.kind)?.18:.45);return {pos:it.pose.pos.clone(),look:lk};}
   const vfov=THREE.MathUtils.degToRad(camera.fov),aspect=camera.aspect;
   const sidePanel=innerWidth>=900||(innerHeight<=580&&innerWidth>innerHeight);
   const fillH=!sidePanel?(it.kind==='art'?.42:.5):.62;
@@ -1046,7 +1046,7 @@ function focusPose(it){
   const d=Math.max(dH,dW,.9);
   const c=it.center||it.obj.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,0,0));
   const n=it.normal||new THREE.Vector3(0,0,1).applyQuaternion(it.obj.getWorldQuaternion(new THREE.Quaternion()));
-  const drop=Math.tan(vfov/2)*d*(!sidePanel?(it.kind==='art'?.49:.32):.18);   // look a little low so the piece sits above the panel
+  const drop=Math.tan(vfov/2)*d*(!sidePanel?(it.kind==='art'?.49:ROOMK.has(it.kind)?.1:.32):.18);   // look a little low so the piece sits above the panel
   const pos=c.clone().addScaledVector(n,d);pos.y=Math.max(1.1,Math.min(3.2,c.y+(it.kind==='rec'||it.kind==='radio'?.45:0)));
   const look=c.clone();look.y-=drop;
   if(sidePanel){const side=new THREE.Vector3().crossVectors(n,new THREE.Vector3(0,1,0)).normalize();const off=-Math.tan(vfov/2)*aspect*d*.36;look.addScaledVector(side,off);pos.addScaledVector(side,off);look.y+=drop*.9;}
@@ -1195,8 +1195,10 @@ function show(k){ensureRoom(k);if(!ITEMS[k])return;const was=cur;if(k==='rn'&&wa
   if(it.kind==='auction'){const lb_=$('#aulight');if(lb_){lb_.textContent=LIGHTS.aulot.on?'Light off':'Light on';lb_.onclick=()=>LIGHTS.aulot.set(!LIGHTS.aulot.on);}AUC.load();setTimeout(()=>AUC.ui(),30);if(au.paused&&!DM.live&&was!=='auction')setTimeout(()=>{const ok=btns.map((b,i)=>b.disabled?-1:i).filter(i=>i>=0);if(ok.length&&au.paused)play(ok[Math.floor(Math.random()*ok.length)]);},900);}
   const kx=it.kind==='listen'||it.kind==='autt'||it.kind==='apcrate'?'rec':it.kind;
   ui.panel.className='panel k-'+it.kind;
-  // the apartment is his home: the menu stays down when you walk in and only comes up for something you tapped
-  if(INAP(k)){if(!INAP(was))show.sheet=sheetMin;setSheet(k==='apt');}else{if(INAP(was)&&show.sheet!=null)sheetMin=show.sheet;show.sheet=null;setSheet(sheetMin);}
+  // walking into any room leaves the menu down so you see the room. It comes up for something you tapped,
+  // and flipping from one piece to the next keeps it however you left it. A rack or stop in the store counts as a tap.
+  const room=ROOMK.has(k)&&!(k==='rn'&&show.keepRn);ui.panel.classList.toggle('room',ROOMK.has(k));
+  setSheet(room||(!!was&&!ROOMK.has(was)&&sheetMin));
   document.querySelectorAll('.x').forEach(x=>x.hidden=x.dataset.x!==kx);
   $('.pnav').hidden=false;$('#proom').textContent=k==='lobby'?'Back outside':(k==='listen'||k==='auction'||k==='theater'||k==='apt'||k==='rn'||k==='cases'||k==='roof')?'Elevator':'Step back';{const sub=ORDER.indexOf(k)<0;$('#pprev').hidden=sub;$('#pnext').hidden=sub;}ui.panel.hidden=false;
   history.replaceState&&history.replaceState(null,'','#'+k);}
@@ -1212,6 +1214,7 @@ function back(){const was=cur;if(was==='lobby'){cur=null;ui.panel.hidden=true;ui
 function step(n){let i=ORDER.indexOf(cur);if(i<0)i=0;show(ORDER[(i+n+ORDER.length)%ORDER.length]);}
 // the menu is a sheet: drop it to see the room, pull it back up when you want it
 let sheetMin=false;
+const ROOMK=new Set(['lobby','listen','auction','theater','apt','rn','cases','roof']);
 function setSheet(min){sheetMin=min;ui.panel.classList.toggle('min',min);const b=$('#pmin');b.setAttribute('aria-expanded',min?'false':'true');b.setAttribute('aria-label',min?'Bring the menu back':'Drop the menu');}
 $('#pmin').onclick=()=>setSheet(!sheetMin);
 {let y0=null;const startDrag=e=>{y0=e.clientY;};
@@ -2127,7 +2130,7 @@ function storeRoom(){const {x:cx,z:cz,w,d,h}=RN,x0=RNX0,x1=RNX1;
 }
 function rnGo(id){const s=RNSTN[id];if(!s||!ITEMS.rn)return;RNS.at=id;ITEMS.rn.pose={pos:s.pos.clone(),look:s.look.clone()};
   const r=RNS.racks[id];if(r&&r.idx<0)r.idx=0;Object.values(RNS.racks).forEach(R=>{if(R.id!==id)R.idx=-1;});
-  if(cur!=='rn'){show.keepRn=true;show('rn');show.keepRn=false;}else tweenTo(focusPose(ITEMS.rn),1100);rnUI();try{TRACK.add('store',id);}catch(e){}}
+  if(cur!=='rn'){show.keepRn=true;show('rn');show.keepRn=false;}else{tweenTo(focusPose(ITEMS.rn),1100);setSheet(false);}rnUI();try{TRACK.add('store',id);}catch(e){}}
 function rnUI(){const bar=$('#rnstops');if(bar)bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.st===RNS.at));
   const R=RNS.racks[RNS.at],fl=$('#rnflip');if(!fl)return;fl.hidden=!R;if(!R||R.idx<0)return;const e=R.items[R.idx];
   $('#rnfn').textContent=e.it.name.replace(/ (Hoodie|Tee)$/,'');$('#rnfp').textContent=`${e.c} · ${e.it.price}`;$('#rnfi').textContent=`${R.idx+1} / ${R.items.length}`;}
@@ -2579,7 +2582,7 @@ const DM={el:$('#dmusic'),g:null,live:false,
     if(this.g&&SND.ctx){const t=SND.ctx.currentTime;this.g.gain.cancelScheduledValues(t);this.g.gain.setValueAtTime(this.g.gain.value,t);this.g.gain.linearRampToValueAtTime(0,t+1.2);setTimeout(()=>el.pause(),1300);}else el.pause();}};
 document.addEventListener('play',e=>{if(e.target!==DM.el)DM.stop();},true);
 window.enterGallery=function(){SND.start();setTimeout(()=>DM.start(),600);TRACK.once('enter','door');yaw=0;pitch=0;
-  SNAP=true;show('lobby');setSheet(false);$('#elbtn').hidden=false;camPos.z+=2.4;camera.position.copy(camPos);tweenTo({pos:LBPOSE.pos,look:LBPOSE.look.clone().setY(innerWidth<700?.95:1.62)},1700);};
+  SNAP=true;show('lobby');$('#elbtn').hidden=false;camPos.z+=2.4;camera.position.copy(camPos);tweenTo({pos:LBPOSE.pos,look:LBPOSE.look.clone().setY(innerWidth<700?1.42:1.62)},1700);};
 {const f=$('#auform');if(f)f.addEventListener('submit',e=>AUC.bid(e));try{const t=localStorage.getItem('swaii-bidtag'),c=localStorage.getItem('swaii-bidc');if(t)$('#autagin').value=t;if(c)$('#aucontact').value=c;}catch(_){}
   const nl=$('#aunl');if(nl)nl.onclick=()=>show('signup');{const tp=$('#thplay');if(tp)tp.onclick=()=>THV.playing?thStop():thPlay();const tt=$('#thtick');if(tt)tt.onclick=()=>ticket();
     const ts=$('#tixsave');if(ts)ts.onclick=()=>{const a=document.createElement('a');a.download='jon-swaii-ticket.png';a.href=$('#tixc').toDataURL('image/png');a.click();};}const bf=$('#aubookf');if(bf)bf.addEventListener('submit',e=>AUX.sign(e));const pl=$('#aupill');if(pl)pl.onclick=()=>show('auction');}

@@ -701,3 +701,11 @@ dialog.sx::backdrop{background:rgba(5,6,10,.66)}
 .panel.k-apt.min{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;min-width:0!important;max-width:none!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .panel.k-apt.min::before,.panel.k-apt.min::after,.panel.k-apt.min .pnav,.panel.k-apt.min .pht,.panel.k-apt.min .x{display:none!important}
 .panel.k-apt.min>:not(.ph){display:none!important}.panel.k-apt.min .ph{padding:0!important;margin:0!important;border:0!important}.panel.k-apt.min .pmin{width:48px;height:48px;border-radius:50%;background:rgba(20,17,15,.72);color:#fff}
+
+/* a room's menu when it's down: one small labelled pill, so you see the room */
+.panel.room.min:not(.k-apt):not(.k-roof){left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;min-width:0!important;max-width:calc(100vw - 32px)!important;padding:0!important;border:0!important;border-radius:26px!important;background:rgba(20,17,15,.78)!important;box-shadow:0 6px 20px rgba(0,0,0,.28)!important;animation-name:none!important}
+.panel.room.min:not(.k-apt):not(.k-roof)::before,.panel.room.min:not(.k-apt):not(.k-roof)::after{display:none!important}
+.panel.room.min:not(.k-apt):not(.k-roof)>:not(.ph){display:none!important}
+.panel.room.min:not(.k-apt):not(.k-roof) .ph{display:flex;align-items:center;gap:2px;padding:0 2px 0 18px!important;margin:0!important;border:0!important;cursor:pointer}
+.panel.room.min:not(.k-apt):not(.k-roof) .ph b{color:#f6f2ea;font-size:.95rem;font-weight:600}
+.panel.room.min:not(.k-apt):not(.k-roof) .pmin{background:none;color:#f6f2ea;width:44px;height:48px}
