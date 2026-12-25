@@ -28,3 +28,10 @@
 - `tapes.stream` (checkbox in `admin.html`): `beat-store` `stream` hands out 6 hour links to the listener copies of a public tape. Never for singles, never WAVs.
 - `beat_orders.tip/backer/note`: extra support on top of the locked price, sent as its own Stripe line. Backer names on paid orders show on the tape; "Take the name down" in admin clears one.
 - `/?session=1` opens the session request. It lands in `inquiries` as "Session request: ...", and admin has a "Set up their room" button.
+
+## Headphones, crate, deals and the doorbell
+- `js/crate.js` (`CRATE.open`): the headphones on the Studio table (`phonesTable()` in `js/gallery.js`, `models/phones.*`). Swipe through beat previews, heart into a crate kept in this browser (`swaii-crate`), check out.
+- Lease price = `quote()` in `js/beats.js` AND in `beat-store`; keep them the same. Every 3rd lease free (cheapest of its three), then whole-tape price if lower, then the better of code or tenant percent. Never on exclusives or listening copies.
+- `shop_state` (`in`, `deals`, `vapid`), `shop_codes`, `shop_calls`, `shop_push`: service role only. `/?code=NAME` saves a referral code.
+- Doorbell: `ring` -> web push to Jon -> `/?answer=<call>.<token>` -> `answer` makes a personal tape -> both land in `js/live.js`. Every ring is also saved in `inquiries`. Works only while `in.until` is in the future.
+- Alerts: `sw.js` (push only, no caching) and `door.webmanifest`, turned on from `admin.html` after adding it to the home screen. Also sent for session requests and sales.

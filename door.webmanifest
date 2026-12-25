@@ -1,0 +1,1 @@
+{"name": "Swaii Door", "short_name": "Swaii Door", "start_url": "/admin.html", "scope": "/", "display": "standalone", "background_color": "#0a0a0b", "theme_color": "#0a0a0b", "icons": [{"src": "/art/door-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/art/door-512.png", "sizes": "512x512", "type": "image/png"}]}

@@ -855,10 +855,11 @@ function listeningRoom(){
   // the studio: desk, board, screen, booth, prints
   studio(g);
   beatWall(g);
+  phonesTable(g);
   spDeck();
   // the room itself is a stop on the tour
   addItem('listen',new THREE.Group(),{kind:'listen',w:3,h:2,title:'The studio',meta:'Unreleased music, the booth, the SP and the beat store. Drag to look around.',
-    pose:{pos:new THREE.Vector3(-7.6,1.62,LRC),look:new THREE.Vector3(LR.x0,1.45,LRC)}});
+    pose:{pos:new THREE.Vector3(-7.35,1.62,LRC+.22),look:new THREE.Vector3(LR.x0,1.2,LRC+.1)}});
   // a sign by the door in the main room
   const sc=cnv(512,96),sx=sc.getContext('2d');sx.font='54px "Permanent Marker"';sx.fillStyle=PAL.black;sx.fillText('← THE STUDIO',10,66);
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.26),std({map:tex(sc),transparent:true,roughness:.9}));sign.position.set(ROOM.x0+.03,3.5,-6.5);sign.rotation.y=Math.PI/2;scene.add(sign);
@@ -875,6 +876,17 @@ function beatWall(g){
   const fill=new THREE.PointLight('#ffdcb4',6,9,1.3);fill.position.set(-8.6,3.4,-2.4);g.add(fill);
   const key=new THREE.PointLight('#ffe3bd',7,7,1.3);key.position.set(-9.4,3.5,LRC);g.add(key);
   const r=new THREE.Mesh(new THREE.PlaneGeometry(3,2),std({map:rugTex(),roughness:1}));r.rotation.x=-Math.PI/2;r.rotation.z=Math.PI/2;r.position.set(-10.1,.006,BTZ);r.receiveShadow=true;g.add(r);
+}
+// the headphones: the fastest way into the beats, so they sit right where you walk in. Baked in Blender like the wall
+const HPT=[-9.55,-5.95];
+function phonesTable(g){
+  const w=new THREE.Group();w.position.set(HPT[0],0,HPT[1]);w.rotation.y=Math.PI/2;g.add(w);
+  import('three/addons/loaders/GLTFLoader.js').then(({GLTFLoader})=>new GLTFLoader().load('models/phones.glb?v=1',m=>{const t=loader.load('models/phones.jpg?v=1');t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;
+    m.scene.traverse(o=>{if(o.isMesh){o.material=new THREE.MeshBasicMaterial({map:t,toneMapped:false});o.userData.key='phones';o.castShadow=false;}});w.add(m.scene);})).catch(e=>console.error('headphones',e));
+  const hit=new THREE.Mesh(new THREE.BoxGeometry(.85,1.3,.85),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(0,.65,0);w.add(hit);
+  const sh=new THREE.Mesh(new THREE.CircleGeometry(.5,40),new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.38,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.008;w.add(sh);
+  addItem('phones',w,{w:.9,h:1.2,kind:'phones',center:new THREE.Vector3(HPT[0],1,HPT[1]),normal:new THREE.Vector3(1,0,0),title:'The headphones',meta:'Put them on and swipe through the beats.',
+    pose:{pos:new THREE.Vector3(HPT[0]+1.5,1.5,HPT[1]),look:new THREE.Vector3(HPT[0],.98,HPT[1])}});
 }
 function spDeck(){
   const g=new THREE.Group();g.position.set(-11.3,.785,-5.6);g.rotation.y=Math.PI/2;scene.add(g);
@@ -1061,7 +1073,7 @@ function resize(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||
 /* ---------------------------------------------------------- ui */
 const ui={panel:$('#panel'),pt:$('#pt'),pm:$('#pm'),hint:$('#hint'),scene:$('#scene')};
 const ORDER=['u1','u3','u2','u8','u4','u5','u6','u7','signup'];
-const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||k==='mic'||k==='prints'||k==='beats'||!!(k&&k.startsWith&&k.startsWith('vin'));
+const INROOM=k=>k==='listen'||k==='rec'||k==='sp'||k==='mic'||k==='prints'||k==='beats'||k==='phones'||!!(k&&k.startsWith&&k.startsWith('vin'));
 const DOOR_OUT=new THREE.Vector3(-4.4,1.65,-6.5),DOOR_IN=new THREE.Vector3(-7.3,1.63,-6.5);
 
 // zones: the auction room and theater live far away; only the room you're in is drawn and lit
@@ -1151,7 +1163,7 @@ function roofRoom(){
 }
 
 let SANC=null;
-function loadSanctuary(){if(SANC||loadSanctuary.p)return;loadSanctuary.p=import('./sanctuary.js?v=s11').then(m=>{SANC=m.install({THREE,scene,camera,$,site:SITE,net:NET,me:NET.me,camPos,camLook,stopAnim:()=>{anim=null;},minimize:()=>setSheet(true),expand:()=>setSheet(false),soundOn:()=>SND.on,hush:()=>{if(!au.paused)au.pause();try{DM.stop();}catch(e){}},isOn:()=>INROOF(cur)&&ui.scene.classList.contains('in'),track:(a,b)=>TRACK.add(a,b)});SANC.build();scene.updateMatrixWorld(true);}).catch(e=>{console.error('sanctuary',e);const st=$('#sanctuary-status');if(st)st.textContent='The live rooftop didn’t load. Refresh to try again.';});}
+function loadSanctuary(){if(SANC||loadSanctuary.p)return;loadSanctuary.p=import('./sanctuary.js?v=s12').then(m=>{SANC=m.install({THREE,scene,camera,$,site:SITE,net:NET,me:NET.me,camPos,camLook,stopAnim:()=>{anim=null;},minimize:()=>setSheet(true),expand:()=>setSheet(false),soundOn:()=>SND.on,hush:()=>{if(!au.paused)au.pause();try{DM.stop();}catch(e){}},isOn:()=>INROOF(cur)&&ui.scene.classList.contains('in'),track:(a,b)=>TRACK.add(a,b)});SANC.build();scene.updateMatrixWorld(true);}).catch(e=>{console.error('sanctuary',e);const st=$('#sanctuary-status');if(st)st.textContent='The live rooftop didn’t load. Refresh to try again.';});}
 function ensureRoom(k){
   if(INROOF(k)&&!BUILT.roof){roofRoom();BUILT.roof=true;scene.updateMatrixWorld(true);loadSanctuary();}
   if(INAU(k)&&!BUILT.au){BUILT.au=true;try{auctionRoom();finishSafely('auction');scene.updateMatrixWorld(true);AUC.apply();drawSold(AUX.sold||[]);drawBook(AUX.book||[]);}catch(e){console.error('auction room',e);}}
@@ -1197,7 +1209,7 @@ function show(k){ensureRoom(k);if(!ITEMS[k])return;const was=cur;if(k==='rn'&&wa
   ui.panel.className='panel k-'+it.kind;
   // walking into any room leaves the menu down so you see the room. It comes up for something you tapped,
   // and flipping from one piece to the next keeps it however you left it. A rack or stop in the store counts as a tap.
-  const room=ROOMK.has(k)&&!(k==='rn'&&show.keepRn);ui.panel.classList.toggle('room',ROOMK.has(k));
+  const room=ROOMK.has(k)&&!(k==='rn'&&show.keepRn);ui.panel.classList.toggle('room',ROOMK.has(k));ui.panel.classList.toggle('stu',k==='listen');ui.panel.classList.remove('all');if(k==='listen')stuUI();
   setSheet(room||(!!was&&!ROOMK.has(was)&&sheetMin));
   document.querySelectorAll('.x').forEach(x=>x.hidden=x.dataset.x!==kx);
   $('.pnav').hidden=false;$('#proom').textContent=k==='lobby'?'Back outside':(k==='listen'||k==='auction'||k==='theater'||k==='apt'||k==='rn'||k==='cases'||k==='roof')?'Elevator':'Step back';{const sub=ORDER.indexOf(k)<0;$('#pprev').hidden=sub;$('#pnext').hidden=sub;}ui.panel.hidden=false;
@@ -1207,13 +1219,15 @@ function back(){const was=cur;if(was==='lobby'){cur=null;ui.panel.hidden=true;ui
   if(was==='listen'||was==='auction'||was==='theater'||was==='apt'||was==='rn'||was==='cases'||was==='roof')return ELV.open();
   if(typeof was==='string'&&was.startsWith('case_'))return show('cases');
   if(was==='apbio'||was==='apbook'||was==='apcrate'||was==='aptv'||was==='apeasel')return show('apt');
-  if(was==='rec'||was==='sp'||was==='mic'||was==='prints'||was==='beats')return show('listen');
+  if(was==='rec'||was==='sp'||was==='mic'||was==='prints'||was==='beats'||was==='phones')return show('listen');
   if(was==='autt'||was==='ausold'||was==='aucase'||was==='aubook')return show('auction');
   cur=null;wayfinding();ui.scene.classList.remove('focus');ui.panel.hidden=true;SND.deep(false);
   route(was,{pos:OV.pos,look:overviewLook()});history.replaceState&&history.replaceState(null,'',location.pathname);}
 function step(n){let i=ORDER.indexOf(cur);if(i<0)i=0;show(ORDER[(i+n+ORDER.length)%ORDER.length]);}
 // the menu is a sheet: drop it to see the room, pull it back up when you want it
 let sheetMin=false;
+// the Studio menu: three things, and everything else one tap further
+const stuUI=()=>{try{BEATS.warm();BEATS.kit.info().then(i=>{const b=$('#tosession');if(b)b.textContent=i.in?'🔔 Jon’s in. Call Swaii':'Request a session with Jon';b.dataset.in=i.in?1:'';});}catch(e){}};
 const ROOMK=new Set(['lobby','listen','auction','theater','apt','rn','cases','roof']);
 function setSheet(min){sheetMin=min;ui.panel.classList.toggle('min',min);const b=$('#pmin');b.setAttribute('aria-expanded',min?'false':'true');b.setAttribute('aria-label',min?'Bring the menu back':'Drop the menu');}
 $('#pmin').onclick=()=>setSheet(!sheetMin);
@@ -1245,6 +1259,7 @@ function pick(e){const rect=canvas.getBoundingClientRect();mouse.set((e.clientX-
 function openArtwork(k){const it=ITEMS[k];if(!it||it.kind!=='art')return;const lb=$('#lb'),a=(SITE.art||{})[k]||{};lb.querySelector('img').src=it.src;lb.querySelector('img').alt=it.title;lb.querySelector('.cap').textContent='Jon Swaii · '+it.title+(a.year?', '+a.year:'')+(a.medium?' · '+a.medium:'');lb.showModal();}
 addEventListener('swaii-hush',()=>{if(!au.paused)au.pause();try{DM.stop();}catch(e){}});
 function onPick(k){if(!k)return;const it=ITEMS[k]||{};
+  if(it.kind==='phones'){BEATS.phones();show('phones');return;}
   if(it.kind==='beats'&&cur==='beats'){BEATS.open();return;}
   if((it.kind==='shopbin'||it.kind==='prints')&&window.PSHOP){PSHOP.open();return;}
   if(it.kind==='rnwear'&&window.RNSHOP){RNSHOP.open(it.prod,it.color);return;}

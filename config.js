@@ -130,7 +130,7 @@ var SITE = {
       { title: "More to Life", artist: "Jon Swaii", file: "music/more-to-life.mp3", sec: 107.9 }
     ],
     tenancyLink: "",  // Stripe payment link, $10/month
-    // Courses are sold one at a time, separate from the $10 tenancy. Add price and buy when one is ready.
+    // Courses are sold one at a time. Active tenants get all of them. Add price and buy when one is ready.
     courses: [
       { id: "web", title: "Build a Crazy Website With AI", tag: "No coding", color: "#ff7a3c", blurb: "I built a whole 3D building in a month, mostly from my phone. I'll show you exactly how: the ideas, the prompts, the tools, and getting it live.", presale: "Presale: $25 for the first 20 people. $49 after that.", price: "$25", buy: "" },
       { id: "biz", title: "Turn Your Art Into a Business", tag: "LLC to getting paid", color: "#3fc1b4", blurb: "Forming the LLC, the bank account, what to charge, and how to actually get paid for what you make.", price: "", buy: "" },
