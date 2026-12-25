@@ -12,3 +12,8 @@
 - Public tape: listener copy (`listen` order, MP3s, numbered) or leases off the same tape (`cart` order). Link: `/?listen=<tape id>`.
 - Personal tape: `/?tape=<tape id>`. Never listed or readable from the browser; the function opens it. Full beats and voice notes on 3 hour links. Holds its beats for 48 hours, once.
 - WAVs get a full-length 192k MP3 (`beat-files/listen/`) so listeners never receive the WAV. Made in the admin page with `js/lame.js` (lamejs 1.2.7, LGPL).
+
+## Folders and singles
+- `beats.category`: `song`, `sale` (lease/exclusive) or `vibe` (listening only). Migration `beat_folders_and_singles`.
+- A single is a hidden one-track tape (`tapes.single`), managed by `_beat_single()`, bought with the normal `listen` order.
+- `js/bpm.js` estimates BPM in the browser at upload. It can land on half or double time; `admin.html` has 1/2 and x2 buttons.
