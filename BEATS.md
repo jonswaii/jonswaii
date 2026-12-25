@@ -6,3 +6,9 @@
 - Secret: `STRIPE_BEATS_KEY`, a restricted Stripe key with write access to Checkout Sessions only. No key, no checkout; shoppers are told to message Jon.
 - An order link is `/?order=<id>`. It only works while Stripe says the order is paid and Jon hasn't pulled access in `admin.html`.
 - Refunds: refund in Stripe, then "Pull access" in `admin.html`.
+
+## Tapes
+- Migration `beat_tapes`: `tapes`, `tape_beats`, RPC `beats_admin` actions `tape_save`/`tape_del`, `tape_hold` (service role only).
+- Public tape: listener copy (`listen` order, MP3s, numbered) or leases off the same tape (`cart` order). Link: `/?listen=<tape id>`.
+- Personal tape: `/?tape=<tape id>`. Never listed or readable from the browser; the function opens it. Full beats and voice notes on 3 hour links. Holds its beats for 48 hours, once.
+- WAVs get a full-length 192k MP3 (`beat-files/listen/`) so listeners never receive the WAV. Made in the admin page with `js/lame.js` (lamejs 1.2.7, LGPL).
