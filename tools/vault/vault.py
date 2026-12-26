@@ -27,14 +27,14 @@ for i in range(20):
 for s,p in(((2.7,.03,2.6),(0,1.9,1.35)),((2.7,1.6,.03),(0,1.13,.12)),((2.7,1.6,.03),(0,1.13,2.6)),((.03,1.6,2.6),(-1.35,1.13,1.35)),((.03,1.6,2.6),(1.35,1.13,1.35))):box(s,p,inn,0)
 box((2.7,.02,.9),(0,.345,2.6),inn,0);box((2.7,.02,.75),(0,.345,.1),inn,0)
 def reel(x,y,z,c):
-    cyl(.14,.012,(x,y,z),br if c%3 else st2,v=36);cyl(.052,.02,(x,y-.004,z),mat('hub'+cols[c%8],cols[c%8],.45),v=24);cyl(.018,.026,(x,y-.006,z),black,v=14,bev=0)
+    cyl(.125,.012,(x,y,z),br if c%3 else st2,v=36);cyl(.052,.02,(x,y-.004,z),mat('hub'+cols[c%8],cols[c%8],.45),v=24);cyl(.018,.026,(x,y-.006,z),black,v=14,bev=0)
     for k in range(3):
         a=2*math.pi*k/3+c;cyl(.03,.016,(x+math.cos(a)*.092,y-.001,z+math.sin(a)*.092),gun2,v=18,bev=0)
 n=0
-for zi,cnt in((.62,5),(1.12,5),(1.62,4)):
-    box((2.5,.42,.04),(0,1.68,zi-.02),shelf);box((2.4,.014,.014),(0,1.5,zi+.44),warm,0)
+for zi,cnt in((.52,5),(.92,5),(1.32,5),(1.72,5)):
+    box((2.5,.42,.04),(0,1.68,zi-.02),shelf);box((2.4,.014,.014),(0,1.5,zi+.355),warm,0)
     for i in range(cnt):
-        x=(i-(cnt-1)/2)*.42;box((.33,.05,.33),(x,1.72,zi+.17),mat('bx'+cols[(n*3+1)%8],cols[(n*3+1)%8],.55),.006,(-.12,0,random.uniform(-.05,.05)));reel(x,1.62,zi+.165,n);n+=1
+        x=(i-(cnt-1)/2)*.34;box((.28,.05,.28),(x,1.72,zi+.143),mat('bx'+cols[(n*3+1)%8],cols[(n*3+1)%8],.55),.006,(-.12,0,random.uniform(-.05,.05)));reel(x,1.62,zi+.14,n);n+=1
 for i in range(6):box((.32,.32,.045),(-.85+random.uniform(-.02,.02),1.2,.16+i*.048),mat('bx'+cols[(i*3)%8],cols[(i*3)%8],.55),.005,(0,0,random.uniform(-.15,.15)))
 box((.5,.4,.42),(.75,1.15,.35),gun2,.02);reel(.64,.93,.4,1);reel(.88,.93,.4,4)
 box((1.5,.05,.3),(0,-.03,2.62),gun2,.012);text('THE VAULT',(0,-.062,2.615),.21,sign,.008)
@@ -90,7 +90,7 @@ D.hide_render=Wh.hide_render=True;bake([S],'vault_room',RES)
 D.hide_render=Wh.hide_render=False;S.hide_render=True
 for l in LG[2:]:l.hide_render=True
 area((.4,2.6,1.9),(0,0,1.3),45,.8,(1,.72,.44)) # the glow on the back of the door
-bake([D,Wh],'vault_door',RES)
+pass # door light unchanged, keep vault_door.png
 for o in(S,D,Wh):
     fm=bpy.data.materials.new('baked_'+o.name);o.data.materials.clear();o.data.materials.append(fm)
     for p in o.data.polygons:p.material_index=0

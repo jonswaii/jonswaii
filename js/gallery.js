@@ -889,8 +889,8 @@ function phonesTable(g){
 const VLX=-10.45,VLT={door:null,wheel:null,k:0,to:0,t0:0};
 function vaultDoor(g){
   const w=new THREE.Group();w.position.set(VLX,0,LR.z0+.02);w.userData.zone='gal';g.add(w);
-  import('three/addons/loaders/GLTFLoader.js').then(({GLTFLoader})=>new GLTFLoader().load('models/vault.glb?v=1',m=>{
-    const M=f=>{const t=loader.load('models/'+f+'.jpg?v=1');t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;return new THREE.MeshBasicMaterial({map:t,toneMapped:false});},a=M('vault_room'),b=M('vault_door');
+  import('three/addons/loaders/GLTFLoader.js').then(({GLTFLoader})=>new GLTFLoader().load('models/vault.glb?v=2',m=>{
+    const M=f=>{const t=loader.load('models/'+f+'.jpg?v=2');t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=4;return new THREE.MeshBasicMaterial({map:t,toneMapped:false});},a=M('vault_room'),b=M('vault_door');
     m.scene.traverse(o=>{if(o.isMesh){o.material=o.name.startsWith('vault_room')?a:b;o.userData.key='vault';}});w.add(m.scene);w.updateMatrixWorld(true);
     const d=m.scene.getObjectByName('vault_door'),wh=m.scene.getObjectByName('vault_wheel');if(d&&wh)d.attach(wh);VLT.door=d;VLT.wheel=wh;vaultPose();
   })).catch(e=>console.error('vault',e));
