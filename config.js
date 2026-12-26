@@ -30,7 +30,13 @@ var SITE = {
     { title: "My Peace", note: "Unreleased · Jon Swaii", file: "music/my-peace.mp3" },
     { title: "The Shore", note: "Unreleased · Jon Swaii", file: "music/the-shore.mp3" },
     { title: "The Bounce", note: "Unreleased · Jon Swaii", file: "music/the-bounce.mp3" },
-    { title: "Still I Block", note: "Unreleased · Jon Swaii", file: "music/still-i-block.mp3" }
+    { title: "Still I Block", note: "Unreleased · Jon Swaii", file: "music/still-i-block.mp3" },
+    { title: "Ask But Don't Cry", note: "Unreleased · Jon Swaii", file: "music/ask-but-dont-cry.mp3" },
+    { title: "Pride Broken", note: "Unreleased · Jon Swaii", file: "music/pride-broken.mp3" },
+    { title: "Where We Going", note: "Unreleased · Jon Swaii", file: "music/where-we-going.mp3" },
+    { title: "Boomerang (feat. Dru Kelly, rough)", note: "Unreleased · Jon Swaii", file: "music/boomerang.mp3" },
+    { title: "Slow'Mo", note: "Unreleased · Jon Swaii", file: "music/slow-mo.mp3" },
+    { title: "Putrid", note: "Unreleased · Jon Swaii", file: "music/putrid.mp3" }
   ],
 
 
@@ -99,15 +105,9 @@ var SITE = {
           desc: "", original: "on request", prints: "$20 (8×10)", print: "one-eyed-joe-and-the-burnt-cork-art-print", printSizes: ["8×10"] }
   },
 
-  // Crush Depth vault: plays from the room through the mouth
+  // The locked song at the bottom of the Vault: people get it for finding all seven faces
   vault: [
-    { title: "I Need You to Keep It", note: "Unreleased · Jon Swaii", file: "music/i-need-you-to-keep-it.mp3" },
-    { title: "Ask But Don't Cry", note: "Unreleased · Jon Swaii", file: "music/ask-but-dont-cry.mp3" },
-    { title: "Pride Broken", note: "Unreleased · Jon Swaii", file: "music/pride-broken.mp3" },
-    { title: "Where We Going", note: "Unreleased · Jon Swaii", file: "music/where-we-going.mp3" },
-    { title: "Boomerang (feat. Dru Kelly, rough)", note: "Unreleased · Jon Swaii", file: "music/boomerang.mp3" },
-    { title: "Slow'Mo", note: "Unreleased · Jon Swaii", file: "music/slow-mo.mp3" },
-    { title: "Putrid", note: "Unreleased · Jon Swaii", file: "music/putrid.mp3" }
+    { title: "I Need You to Keep It", note: "Unreleased · Jon Swaii", file: "music/i-need-you-to-keep-it.mp3" }
   ],
 
   // Shop: art = photo in the art/ folder, link = checkout link (leave "" until ready)
