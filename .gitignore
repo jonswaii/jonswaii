@@ -1,0 +1,4 @@
+# written by tools/pages.mjs on every deploy
+/all/
+/art/*/index.html
+/sitemap.xml

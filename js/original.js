@@ -34,7 +34,7 @@ async function thanks(id){let r;for(let i=0;i<5;i++){try{r=await call({action:'o
 function button(k,btn,price,ask,kinds){const paint=()=>{const p=L&&L.pieces[k],a=art(k);if(btn.dataset.k!==k)return;const buy=!!(p&&!p.sold&&p.price&&L.ready);btn.hidden=!buy;if(buy){btn.textContent='Buy the original · '+usd(p.price);btn.onclick=()=>open(k,ask);}
     if(p){const bits=[p.sold?'Original sold':p.price?'Original '+usd(p.price):a.original?'Original '+a.original:''];if(a.prints)bits.push('Prints '+a.prints);price.textContent=bits.filter(Boolean).join(' · ');price.hidden=!price.textContent;}
     kinds(p?p.sold:/sold/i.test(a.original||''),buy);};btn.dataset.k=k;btn.hidden=true;paint();load().then(paint);}
-window.ORIG={load,open,button};
+window.ORIG={load,open,button,peek:k=>L&&L.pieces[k]&&{...L.pieces[k],price:L.ready?L.pieces[k].price:null}||null};
 const U=new URLSearchParams(location.search),clean=()=>history.replaceState(null,'',location.pathname+location.hash);
 if(U.get('art')){const id=U.get('art');thanks(id);}
 else if(U.get('artx')){const id=U.get('artx'),k=U.get('piece');clean();call({action:'release',order:id}).catch(()=>{}).then(()=>{mem.set(null);return load(true);}).then(()=>{if(k&&art(k).title)open(k);});}

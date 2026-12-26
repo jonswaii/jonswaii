@@ -52,7 +52,7 @@ function showWall(k){cur=k;const a=(S.art||{})[k]||{};$('.ps-bin').hidden=true;$
   mark('.ps-rooms',ROOMS.indexOf(room));mark('.ps-sizes',size);mark('.ps-frame',framed?1:0);buy();
   const go=()=>draw();if(imgCache[k]&&imgCache[k].complete)go();else{const im=new Image();im.onload=go;im.src=a.img;imgCache[k]=im;go();}
   try{window.__track&&window.__track('print',k);}catch(e){}}
-function buy(){const a=(S.art||{})[cur]||{};const s=SHOP.sizes[size];const b=$('.ps-buy');b.href=SHOP.base+a.print;b.textContent=`Get the ${s[0]} · $${s[3]}`;
+function buy(){const a=(S.art||{})[cur]||{};const s=SHOP.sizes[size];const b=$('.ps-buy');const vid=(a.sizes||{})[s[0]];b.href=vid?new URL('/cart/checkout?products='+vid,SHOP.base).href:SHOP.base+a.print;b.textContent=`Get the ${s[0]} · $${s[3]}`;
   b.onclick=()=>{try{window.__track&&window.__track('printbuy',cur+':'+s[0]);}catch(e){}};}
 
 /* ---------- the room, drawn at a fixed inches-to-pixels scale */

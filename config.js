@@ -66,6 +66,7 @@ var SITE = {
   doorSong: { title: "The Remarkable Nobody", file: "music/the-remarkable-nobody.mp3", volume: 0.6 },
 
   // Paintings: story, size and prices show on each piece's card in the gallery. Leave "" to hide.
+  // sizes: Fourthwall's id for each print size, so checkout opens with the size already picked
   // prints: printed to order by Fourthwall, shipped straight to the buyer
   shop: { base: "https://jonswaii-shop.fourthwall.com/products/", sizes: [["8×10", 8, 10, 20], ["11×14", 11, 14, 30], ["12×16", 12, 16, 35]] },
   // Remarkable Nobody (floor 5): made to order by Fourthwall, shipped to the buyer
@@ -78,31 +79,38 @@ var SITE = {
   },
   hero: 'u4', // the painting on the front wall of the Gallery. Swap in any key from art below (u1 to u8); the rest re-hang themselves.
   art: {
-    u1: { title: "The Belt or the Whip, I’m Numb Either Way", img: "art/07.jpg", voice: "", year: "2026", medium: "Oil, spray paint, oil pastel, and fire on plywood", size: "36\" × 48\"",
+    u1: { slug: "the-belt-or-the-whip", title: "The Belt or the Whip, I’m Numb Either Way", img: "art/07.jpg", voice: "", year: "2026", medium: "Oil, spray paint, oil pastel, and fire on plywood", size: "36\" × 48\"",
           desc: "“This hurts me more than it hurts you” swings the hand that learned it from a whip. Told you tears were weakness till you stopped making any. “The belt or the whip, I’m numb either way” shrugs the kid who made it through. Believe me, what you get used to still leaves a mark.",
-          original: "$950", prints: "from $20", print: "the-belt-or-the-whip-im-numb-either-way-art-print" },
-    u3: { title: "I Ain’t as Dumb as You Thought", img: "art/09.jpg", voice: "", year: "2026", medium: "Oil, spray paint, oil pastel, and fire on plywood", size: "36\" × 48\"",
+          original: "$950", prints: "from $20", print: "the-belt-or-the-whip-im-numb-either-way-art-print",
+          sizes: { "8×10": "6b473e5d-c7e8-4561-94c9-c921fd286acf", "11×14": "61b44cc8-7ec0-48f6-917c-e13c0d841bed", "12×16": "ce412138-8c78-498d-92c7-f24c73a20442" } },
+    u3: { slug: "i-aint-as-dumb-as-you-thought", title: "I Ain’t as Dumb as You Thought", img: "art/09.jpg", voice: "", year: "2026", medium: "Oil, spray paint, oil pastel, and fire on plywood", size: "36\" × 48\"",
           desc: "“Dumb nigga” chants the cracka who miseducated you. Told you the only difference between you and a monkey is that you are hairless. “I ain’t as dumb as you thought” mumbles the miseducated nigga. Believe me, life with a sword means you better stay protected.",
-          original: "$1,500", prints: "from $20", print: "i-aint-as-dumb-as-you-thought-art-print" },
-    u4: { title: "I Fed It Once and Now It Lives Here", img: "art/10.jpg", voice: "", year: "2026", medium: "Acrylic, oil paint, oil pastel, charcoal, and fire on plywood", size: "36\" × 48\"",
+          original: "$1,500", prints: "from $20", print: "i-aint-as-dumb-as-you-thought-art-print",
+          sizes: { "8×10": "e8dd3fb9-8da2-481b-87c4-c67de1ea8034", "11×14": "c0a09416-1980-426c-86bc-3b67781bb6e4", "12×16": "e443a8db-b624-49b0-bae7-185c3b7d22f9" } },
+    u4: { slug: "i-fed-it-once", title: "I Fed It Once and Now It Lives Here", img: "art/10.jpg", voice: "", year: "2026", medium: "Acrylic, oil paint, oil pastel, charcoal, and fire on plywood", size: "36\" × 48\"",
           desc: "“Just this once” whispers the yellow eye on your shoulder. Told you exactly what you already wanted to hear. “I fed it once and now it lives here” admits the one who opened the door. Believe me, it don’t yell, it don’t have to.",
-          original: "$1,500", prints: "from $20", print: "i-fed-it-once-and-now-it-lives-here-art-print" },
-    u5: { title: "Medusa We Love U", img: "art/11.jpg", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on a found poster and plywood", size: "48\" × 48\"",
+          original: "$1,500", prints: "from $20", print: "i-fed-it-once-and-now-it-lives-here-art-print",
+          sizes: { "8×10": "6b9fc3cd-7a23-4610-a54a-9d2279de87a1", "11×14": "e09c8659-29d9-4a67-8f68-5802e5882efc", "12×16": "27b2d775-f1e6-4211-be8a-411bd9391698" } },
+    u5: { slug: "medusa-we-love-u", title: "Medusa We Love U", img: "art/11.jpg", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on a found poster and plywood", size: "48\" × 48\"",
           desc: "“We love you” chants the crowd that put your face on every wall. Told you to smile for the camera and never look back. “Medusa we love u” reads the poster while she freezes. Believe me, everybody looked and nobody turned to stone.",
-          original: "on request", prints: "from $20", print: "medusa-we-love-u-art-print" },
-    u6: { title: "Everybody’s Happy in the Abyss", img: "art/12.jpg", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on plywood", size: "36\" × 48\"",
+          original: "on request", prints: "from $20", print: "medusa-we-love-u-art-print",
+          sizes: { "8×10": "8d856a0d-d28e-4dc0-941a-03409d1145eb", "11×14": "ca18c449-4ce9-401c-ad5c-e248845edc60", "12×16": "65922171-ddfc-4418-941b-7d6f7875a786" } },
+    u6: { slug: "everybodys-happy-in-the-abyss", title: "Everybody’s Happy in the Abyss", img: "art/12.jpg", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on plywood", size: "36\" × 48\"",
           desc: "“We’re always here for you” says every number that went quiet when you needed it. They only ever saw half your face, the half that smiles with its teeth. “Everybody’s happy in the abyss” whispers the one left dripping alone. Believe me, the loudest rooms make the coldest company.",
-          original: "on request", prints: "from $20", print: "everybodys-happy-in-the-abyss-art-print" },
-    u2: { title: "Grandma Taught Me Which Words Get You Killed", img: "art/08.jpg", voice: "", year: "2026", medium: "Mixed media, flag, and fire on plywood", size: "36\" × 48\"",
+          original: "on request", prints: "from $20", print: "everybodys-happy-in-the-abyss-art-print",
+          sizes: { "8×10": "761b7c12-aa42-4477-90bc-b3425efb0e33", "11×14": "9e2dc827-4d32-4759-8f6b-5458c2ab55bd", "12×16": "d9dd0bb3-b21c-48d1-8a3a-15b7e5970eec" } },
+    u2: { slug: "grandma-taught-me", title: "Grandma Taught Me Which Words Get You Killed", img: "art/08.jpg", voice: "", year: "2026", medium: "Mixed media, flag, and fire on plywood", size: "36\" × 48\"",
           desc: "“Keep your mouth shut out there” warns the grandma who buried too many sons. Told you the flag they handed you was a gag, not a blanket. “Grandma taught me which words get you killed” swallows the boy with a poem still in him. Believe me, the third eye sees what the mouth can’t say.",
-          original: "$1,200", prints: "from $20", print: "grandma-taught-me-which-words-get-you-killed-art-print" },
+          original: "$1,200", prints: "from $20", print: "grandma-taught-me-which-words-get-you-killed-art-print",
+          sizes: { "8×10": "7b9d9369-8e42-4dbd-82f0-64000df1303c", "11×14": "ffb772a6-1be3-4796-bd5e-4cda7ba3a85c", "12×16": "31ef9fdb-65a3-4e39-99e9-a36e634e626c" } },
 
-    u7: { title: "Work Fucking Harder", img: "art/13.svg?v=art15", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on plywood", size: "36\" × 48\"",
+    u7: { slug: "work-fucking-harder", title: "Work Fucking Harder", img: "art/13.svg?v=art15", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on plywood", size: "36\" × 48\"",
           desc: "Pieces of my body traded for hopes and dreams. I can't sleep anymore if I'm being honest. Too much on my mind if I'm being honest. Truthfully no one cares. Work fucking harder.",
           original: "$1,500" },
 
-    u8: { title: "One Eyed Joe and the Burnt Cork", img: "art/14.jpg?v=art16", voice: "", year: "2026", medium: "Oil pastel and fire on plywood",
-          desc: "", original: "on request", prints: "$20 (8×10)", print: "one-eyed-joe-and-the-burnt-cork-art-print", printSizes: ["8×10"] }
+    u8: { slug: "one-eyed-joe", title: "One Eyed Joe and the Burnt Cork", img: "art/14.jpg?v=art16", voice: "", year: "2026", medium: "Oil pastel and fire on plywood",
+          desc: "", original: "on request", prints: "$20 (8×10)", print: "one-eyed-joe-and-the-burnt-cork-art-print",
+          sizes: { "8×10": "398ae8e3-ebf2-4377-afe0-3e8585e7056b" }, printSizes: ["8×10"] }
   },
 
   // The locked song at the bottom of the Vault: people get it for finding all seven faces
