@@ -25,7 +25,7 @@ function open(k,ask){
     st.textContent={held:'Somebody’s checking out with this one right now. If they don’t finish, it opens back up in about 30 minutes.',sold:'Damn. Somebody just got it.',ask:'This one doesn’t have a price yet. Ask me about it.',limit:'Too many tries. Give it a little while.',notready:'Card checkout is off right now. Ask me about it.'}[r.error]||'Checkout didn’t open. Try again.';
     if(r.error==='sold')load(true);};
   const q=el('button','oask','Got a question first? Ask me');q.type='button';q.onclick=()=>{d.close();(ask||(()=>window.__inq&&window.__inq(art(k).title,'original')))();};
-  d.append(pick,note,go,st,q);
+  d.append(el('p','onote ow','Framed, ready to hang, signed, and it comes with a signed certificate.'),pick,note,go,st,q);
 }
 async function thanks(id){let r;for(let i=0;i<5;i++){try{r=await call({action:'order',order:id});}catch(e){r=null;}if(r&&(r.state==='paid'||r.error))break;await new Promise(z=>setTimeout(z,1800));}
   if(!r||r.error||r.state!=='paid'){const d=frame('','Your order','Still checking.');d.append(el('p','onote','If you paid, you’re good. Stripe has your receipt and I’ll see the order on my end. Refresh in a minute to check again.'));return;}

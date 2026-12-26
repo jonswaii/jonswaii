@@ -814,3 +814,4 @@ dialog.sx::backdrop{background:rgba(5,6,10,.66)}
 .entry-skip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font:600 .92rem Inter,sans-serif;color:#151311;text-underline-offset:5px}
 .edir{all:unset;box-sizing:border-box;cursor:pointer;color:#e8e4da;font:600 .9rem Inter,sans-serif;text-decoration:underline;text-underline-offset:4px;padding:10px 14px}
 .panel #pstory{margin-top:16px}
+#orig .ow{margin:0 0 14px}

@@ -93,11 +93,11 @@ var SITE = {
           sizes: { "8×10": "6b9fc3cd-7a23-4610-a54a-9d2279de87a1", "11×14": "e09c8659-29d9-4a67-8f68-5802e5882efc", "12×16": "27b2d775-f1e6-4211-be8a-411bd9391698" } },
     u5: { slug: "medusa-we-love-u", title: "Medusa We Love U", img: "art/11.jpg", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on a found poster and plywood", size: "48\" × 48\"",
           desc: "“We love you” chants the crowd that put your face on every wall. Told you to smile for the camera and never look back. “Medusa we love u” reads the poster while she freezes. Believe me, everybody looked and nobody turned to stone.",
-          original: "on request", prints: "from $20", print: "medusa-we-love-u-art-print",
+          original: "$1,500", prints: "from $20", print: "medusa-we-love-u-art-print",
           sizes: { "8×10": "8d856a0d-d28e-4dc0-941a-03409d1145eb", "11×14": "ca18c449-4ce9-401c-ad5c-e248845edc60", "12×16": "65922171-ddfc-4418-941b-7d6f7875a786" } },
     u6: { slug: "everybodys-happy-in-the-abyss", title: "Everybody’s Happy in the Abyss", img: "art/12.jpg", voice: "", year: "2026", medium: "Oil pastel, acrylic, and fire on plywood", size: "36\" × 48\"",
           desc: "“We’re always here for you” says every number that went quiet when you needed it. They only ever saw half your face, the half that smiles with its teeth. “Everybody’s happy in the abyss” whispers the one left dripping alone. Believe me, the loudest rooms make the coldest company.",
-          original: "on request", prints: "from $20", print: "everybodys-happy-in-the-abyss-art-print",
+          original: "$2,000", prints: "from $20", print: "everybodys-happy-in-the-abyss-art-print",
           sizes: { "8×10": "761b7c12-aa42-4477-90bc-b3425efb0e33", "11×14": "9e2dc827-4d32-4759-8f6b-5458c2ab55bd", "12×16": "d9dd0bb3-b21c-48d1-8a3a-15b7e5970eec" } },
     u2: { slug: "grandma-taught-me", title: "Grandma Taught Me Which Words Get You Killed", img: "art/08.jpg", voice: "", year: "2026", medium: "Mixed media, flag, and fire on plywood", size: "36\" × 48\"",
           desc: "“Keep your mouth shut out there” warns the grandma who buried too many sons. Told you the flag they handed you was a gag, not a blanket. “Grandma taught me which words get you killed” swallows the boy with a poem still in him. Believe me, the third eye sees what the mouth can’t say.",
@@ -109,7 +109,7 @@ var SITE = {
           original: "$1,500" },
 
     u8: { slug: "one-eyed-joe", title: "One Eyed Joe and the Burnt Cork", img: "art/14.jpg?v=art16", voice: "", year: "2026", medium: "Oil pastel and fire on plywood",
-          desc: "", original: "on request", prints: "$20 (8×10)", print: "one-eyed-joe-and-the-burnt-cork-art-print",
+          desc: "Burnt cork covers the cracka who plays only himself. The monster, the thief, the liar, all parts of a truth that burnt cork can’t hide.", original: "$650", prints: "$20 (8×10)", print: "one-eyed-joe-and-the-burnt-cork-art-print",
           sizes: { "8×10": "398ae8e3-ebf2-4377-afe0-3e8585e7056b" }, printSizes: ["8×10"] }
   },
 

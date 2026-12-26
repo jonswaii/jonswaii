@@ -33,7 +33,7 @@ const vids=[...(S.videos||[])].filter(v=>vid(v.link));
 out('all/index.html',page({title:'Jon Swaii: everything on one page',desc:'Paintings, prints, beats, unreleased music, clothes and videos by Jon Swaii. No walking, just the list.',url:'/all/',img:B+'/og.jpg',cls:'f-all',body:`${head()}
 <nav class="f-jump" aria-label="On this page">${[['art','Paintings'],['prints','Prints'],['beats','Beats'],['vault','The Vault'],['clothes','Clothes'],['videos','Videos'],['rooms','Rooms'],['talk','Talk to me']].map(([i,n])=>`<a href="/all/#${i}">${n}</a>`).join('')}</nav>
 <main>
-<section id="art"><h1>Paintings</h1><p class="f-sub">Originals. One of one, made with fire on plywood.</p><ul class="f-grid">${keys.map(card).join('')}</ul></section>
+<section id="art"><h1>Paintings</h1><p class="f-sub">Originals. One of one, made with fire on plywood. Framed, signed and ready to hang.</p><ul class="f-grid">${keys.map(card).join('')}</ul></section>
 <section id="prints" class="f-row"><div><h2>Prints</h2><p>Printed to order and shipped to your door. From ${lo}.</p></div><button type="button" class="f-btn" data-do="print">Pick a print</button></section>
 <section id="beats" class="f-row"><div><h2>Beats</h2><p>Hear them, lease them, or get in a session with me.</p></div><div class="f-btns"><button type="button" class="f-btn" data-do="beats">Hear the beats</button><button type="button" class="f-btn quiet" data-do="session">Request a session</button></div></section>
 <section id="vault"><h2>The Vault</h2><p class="f-sub">${S.unreleased.length} unreleased songs. Not out anywhere.</p><div class="f-vault" id="vlist"></div></section>
@@ -52,7 +52,7 @@ body:`${head('#'+k)}
 <div class="f-info"><h1>${e(a.title)}</h1><p class="f-price">${price(k)}</p>
 <button type="button" class="f-btn hot" id="buy" data-k="${k}" ${buy?'data-do="ask"':'data-do="ask"'} data-kind="original" data-p="${e(a.title)}">${buy?'Buy the original · '+e(a.original):'Ask for the price'}</button>
 ${a.print?`<button type="button" class="f-btn quiet" data-do="print" data-k="${k}">See a print on your wall · ${e(a.printSizes?a.prints:'from '+lo)}</button>`:''}
-<dl><div><dt>Made with</dt><dd>${e(a.medium)}</dd></div>${a.size?`<div><dt>Size</dt><dd>${e(a.size)}</dd></div>`:''}<div><dt>Year</dt><dd>${e(a.year)}</dd></div><div><dt>How many</dt><dd>One. This is it.</dd></div></dl>
+<dl><div><dt>Made with</dt><dd>${e(a.medium)}</dd></div>${a.size?`<div><dt>Size</dt><dd>${e(a.size)}</dd></div>`:''}<div><dt>Year</dt><dd>${e(a.year)}</dd></div><div><dt>How many</dt><dd>One. This is it.</dd></div><div><dt>Comes with</dt><dd>Framed and ready to hang. Signed by me, with a signed certificate you can check on this site.</dd></div></dl>
 ${a.desc?`<p class="f-story">${e(a.desc)}</p>`:''}
 <details><summary>Pickup, shipping and payment</summary><p>Pay by card. Stripe handles it, I never see your number.</p><p>Pick it up from me in Richmond, or I ship it anywhere in the US. Shipping isn’t in the price. I send you the cost before it goes out, and if it doesn’t work for you, you get your money back.</p></details>
 <div class="f-links"><button type="button" data-do="ask" data-kind="original" data-p="${e(a.title)}">Ask me about it</button><button type="button" id="copy" data-u="${B}${url}">Share it</button><a href="/#${k}">See it on the wall</a></div></div></main>

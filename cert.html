@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Certificate</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@page{size:11in 8.5in;margin:0}
+*{box-sizing:border-box}body{margin:0;background:#cfc7ba;font-family:Inter,sans-serif;color:#1b1612}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:14px 18px;background:#1b1612;color:#f5eee2;font-size:.95rem}.bar button{all:unset;cursor:pointer;background:#a03f32;color:#fff;font-weight:600;padding:12px 22px;border-radius:6px}.bar button:focus-visible{outline:2px solid #fff;outline-offset:2px}.bar p{margin:0;max-width:62ch;line-height:1.45}
+.wrap{overflow:auto;padding:18px}
+.c{position:relative;width:11in;height:8.5in;margin:auto;background:#fdfbf6;padding:.6in;display:grid;grid-template-columns:3.95in 1fr;gap:.6in;overflow:hidden}
+.c>img{width:3.95in;height:5.267in;object-fit:cover;align-self:start;display:block}
+.under{position:absolute;left:.6in;bottom:.6in;display:flex;gap:.18in;align-items:end}.qr{width:1.12in;height:1.12in}.qr svg{width:100%;height:100%;display:block}.under p{margin:0;font-size:9.5pt;line-height:1.45;max-width:2.5in}.under b{font:500 10.5pt "IBM Plex Mono",monospace;display:block;margin-top:3pt}
+.r{display:flex;flex-direction:column;min-height:0}.who{font-weight:700;font-size:21pt;letter-spacing:-.045em;margin:0}.k{margin:3pt 0 0;font-size:10.5pt;color:#5b5147}
+h1{font:500 30pt/1.06 Georgia,serif;letter-spacing:-.02em;margin:.42in 0 .24in;text-wrap:balance}
+dl{margin:0}dl div{display:grid;grid-template-columns:1.15in 1fr;padding:6.5pt 0;border-top:.75pt solid #cbbfae;font-size:11pt;line-height:1.35}dt{color:#5b5147}dd{margin:0}
+.s{margin:.2in 0 0;font-size:11pt;line-height:1.5;max-width:4.9in}
+.sig{margin-top:auto;display:grid;grid-template-columns:1fr 1.25in 1.15in;gap:.25in;align-items:end}.sig div{border-top:1pt solid #1b1612;padding-top:5pt;font-size:9.5pt;color:#5b5147}.sig .th{border:1pt dashed #b3a694;height:1.15in;display:grid;place-items:center;text-align:center;padding:4pt;font-size:8.5pt}
+@media print{body{background:none}.bar{display:none}.wrap{padding:0;overflow:visible}.c{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<div class="bar"><button type="button" onclick="print()">Print it</button><p>Landscape, letter size, 100%, margins off. Use heavy cotton paper. Sign it in ink and press your thumb in paint in the box.</p></div>
+<div class="wrap" id="w"></div>
+<script src="config.js?v=coa1"></script><script src="js/qr.js"></script>
+<script>
+(()=>{let c;try{c=JSON.parse(decodeURIComponent(location.hash.slice(1)));}catch(e){}const a=c&&(SITE.art||{})[c.piece],w=document.getElementById('w');if(!a){w.textContent='Open this from the Originals section in admin.';return;}
+const el=(t,k,x)=>{const e=document.createElement(t);if(k)e.className=k;if(x!=null)e.textContent=x;return e;},no=String(c.id).padStart(3,'0'),code=c.code.slice(0,5)+'-'+c.code.slice(5);document.title='Certificate '+no+' '+c.title;
+const p=el('div','c'),im=el('img');im.src=a.img;im.alt='';const r=el('div','r');r.append(el('p','who','Jon Swaii'),el('p','k','Certificate of authenticity No. '+no),el('h1','',c.title));
+const dl=el('dl');[['Made with',a.medium],['Size',a.size||'                '],['Year',a.year],['Edition','One of one']].forEach(([k,v])=>{const d=el('div');d.append(el('dt','',k),el('dd','',v));dl.append(d);});
+r.append(dl,el('p','s','I made this by hand in Richmond, Virginia. It’s the original and the only one. Any print of it is a print, and this paper doesn’t go with those.'));
+const g=el('div','sig');g.append(el('div','','Jon Swaii'),el('div','','Date'),el('div','th','Thumb'));r.append(g);
+const u=el('div','under'),q=el('div','qr'),t=el('p','','Scan it to check it’s real, or go to jonswaii.com/real');t.append(el('b','',code));u.append(q,t);p.append(im,r,u);w.append(p);
+{const z=qrcode(0,'M');z.addData('https://jonswaii.com/real/?c='+c.code);z.make();q.innerHTML=z.createSvgTag({cellSize:4,margin:0,scalable:true});}
+})();
+</script></body></html>
