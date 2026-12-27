@@ -12,7 +12,7 @@ function build(){el=document.createElement('div');el.className='pshop rnshop';el
       <div class="ps-chips rn-cols"></div>
       <p class="rn-blurb"></p>
       <p class="rn-meta"></p>
-      <a class="ps-buy rn-buy" target="_blank" rel="noopener"></a>
+      <a class="ps-buy rn-buy" aria-live="polite" aria-atomic="true" style="text-align:center;padding:8px 12px;box-sizing:border-box" target="_blank" rel="noopener"></a>
       <p class="rn-note"></p>
     </section>
     <section class="rn-look" hidden><div class="rn-lstrip"></div><p class="rn-tag"></p><button type="button" class="ps-buy rn-lshop">Shop the floor</button></section>
@@ -36,14 +36,30 @@ function img(){const it=item(cur);if(!it)return;const pics=it.colors[color]||[];
   $('.rn-flip').hidden=pics.length<2;$('.rn-flip').textContent=view?'Back to the front ↻':(it.type==='hoodie'?'See the back ↻':'Up close ↻');}
 function open(k,c){if(!el)build();const it=item(k);if(!it)return false;cur=k;view=0;color=(c&&it.colors[c])?c:Object.keys(it.colors)[0];
   $('.rn-prod').hidden=false;$('.rn-one').hidden=true;$('.rn-all').hidden=true;$('.rn-look').hidden=true;$('#rn-h').textContent=it.name;
-  const cols=$('.rn-cols');cols.innerHTML='';Object.keys(it.colors).forEach(cn=>{const b=document.createElement('button');b.type='button';b.textContent=cn;b.className=cn===color?'on':'';
-    b.onclick=()=>{color=cn;cols.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));img();};cols.appendChild(b);});
+  const cols=$('.rn-cols'),a=$('.rn-buy');
+  function selectColor(cn){
+    color=cn;
+    for(const button of cols.children){
+      const selected=button.textContent===color;
+      button.classList.toggle('on',selected);
+      button.setAttribute('aria-pressed',String(selected));
+    }
+    a.textContent=`Choose ${color} and size on Fourthwall · ${it.price}`;
+    img();
+  }
+  cols.replaceChildren();
+  for(const cn of Object.keys(it.colors)){
+    const b=document.createElement('button');
+    b.type='button';b.textContent=cn;
+    b.onclick=()=>selectColor(cn);
+    cols.appendChild(b);
+  }
   $('.rn-blurb').textContent=it.blurb||'';$('.rn-meta').textContent=`${it.price} · sizes ${it.sizes||''}`;
-  const a=$('.rn-buy');a.href=BASE+it.slug;a.textContent=`Get it · ${it.price}`;a.onclick=()=>{try{window.__track&&window.__track('storebuy',k+':'+color);}catch(e){}};
+  a.href=BASE+it.slug;a.onclick=()=>{try{window.__track&&window.__track('storebuy',k+':'+color);}catch(e){}};
   $('.rn-note').textContent=ST.note||'';
   // preload the other angles so flipping is instant
   Object.values(it.colors).flat().forEach(u=>{const i=new Image();i.src=u;});
-  img();show();try{window.__track&&window.__track('store',k);}catch(e){}return true;}
+  selectColor(color);show();try{window.__track&&window.__track('store',k);}catch(e){}return true;}
 function one(){if(!el)build();$('.rn-prod').hidden=true;$('.rn-all').hidden=true;$('.rn-look').hidden=true;$('.rn-one').hidden=false;$('#rn-h').textContent='The 1 of 1 case';$('.rn-onetext').textContent=ST.oneofone||'';show();
   try{window.__track&&window.__track('store','case');}catch(e){}}
 function all(tab){if(!el)build();$('.rn-prod').hidden=true;$('.rn-one').hidden=true;$('.rn-look').hidden=true;$('.rn-all').hidden=false;$('#rn-h').textContent='Everything on the floor';
