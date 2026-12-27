@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><style>
+/* credit card size, upright: 2.125 x 3.375in, plus .125in bleed on every side */
+@page{size:2.375in 3.625in;margin:0}*{box-sizing:border-box;margin:0}.p{position:relative;width:2.375in;height:3.625in;overflow:hidden;break-after:page;font-family:Inter}
+.f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:44% 0}
+.b{background:#0f0c0a;color:#f6eee1}.b .w{position:absolute;inset:0;background:url(../../models/gallery/char.jpg) 0 0/2.375in auto;opacity:.75}.b .d{position:absolute;inset:0;background:#0f0c0a;opacity:.34}
+.t{position:absolute;left:.33in;right:.33in}.n{top:.36in;font-weight:700;font-size:26pt;letter-spacing:-.055em;line-height:.9}.s{top:1.27in;font-size:8pt;line-height:1.4;font-weight:500}
+.q{position:absolute;left:.33in;bottom:.35in;width:.86in;height:.86in;background:#f6eee1;padding:.065in}.q svg{display:block;width:100%;height:100%}.u{position:absolute;left:1.29in;right:.26in;bottom:.35in;font-size:7pt;line-height:1.35;font-weight:600}
+</style><div class="p f"><img src="../../art/10.jpg"></div><div class="p b"><div class="w"></div><div class="d"></div><p class="t n">Jon<br>Swaii</p><p class="t s">I paint with fire<br>and make music.<br>Tap this on your phone.</p><div class="q" id="q"></div><p class="u">Or scan it.<br>jonswaii<br>.com/tap</p></div>
+<script src="../../js/qr.js"></script><script>const z=qrcode(0,'M');z.addData('https://jonswaii.com/tap/?q');z.make();document.getElementById('q').innerHTML=z.createSvgTag({cellSize:4,margin:0,scalable:true});</script>

@@ -57,5 +57,14 @@ ${a.desc?`<p class="f-story">${e(a.desc)}</p>`:''}
 <details><summary>Pickup, shipping and payment</summary><p>Pay by card. Stripe handles it, I never see your number.</p><p>Pick it up from me in Richmond, or I ship it anywhere in the US. Shipping isn’t in the price. I send you the cost before it goes out, and if it doesn’t work for you, you get your money back.</p></details>
 <div class="f-links"><button type="button" data-do="ask" data-kind="original" data-p="${e(a.title)}">Ask me about it</button><button type="button" id="copy" data-u="${B}${url}">Share it</button><a href="/#${k}">See it on the wall</a></div></div></main>
 <nav class="f-next" aria-label="More paintings"><a href="/all/#art">All paintings</a><a href="art/${n.slug}/">Next: ${e(n.title)}</a></nav>`}));});
+// the page behind Jon's NFC card. The card only ever points at /tap/, so change this and every card changes.
+{const T=S.tap||{},k=S.art[T.piece]?T.piece:S.hero,a=S.art[k],t=S.unreleased.find(x=>x.title===T.song)||S.unreleased[0],more=keys.filter(q=>q!==k).slice(0,3);
+out('tap/index.html',page({title:'Jon Swaii',desc:'I paint with fire and make music. Richmond, VA.',url:'/tap/',img:og(a),cls:'f-tap',body:`<main>
+<a class="t-pic" href="art/${a.slug}/"><img src="${e(a.img)}" alt="${e(a.title)}, painting by Jon Swaii" width="1200" height="1600"></a>
+<div class="t-in"><h1>Jon Swaii</h1><p>I paint with fire and make music in Richmond.</p>
+<div class="t-two"><a class="f-btn hot" id="tsave" href="tap/jon-swaii.vcf">Save my contact</a><button type="button" class="f-btn" data-do="ask" data-p="Met you, tapped your card">Leave me yours</button></div>
+<button type="button" class="t-play" id="tplay" data-src="${e(t.file)}" data-t="${e(t.title)}"><i aria-hidden="true">▶</i><span><b>${e(t.title)}</b>Not out anywhere. Play it.</span></button>
+<h2>The paintings</h2><ul class="f-grid">${[k,...more].map(card).join('')}</ul>
+<nav class="t-links" aria-label="More"><a href="/all/#art">Every painting</a><a href="/all/#vault">${S.unreleased.length} unreleased songs</a><a href="https://www.instagram.com/jonswaii/">Instagram</a><a href="/">Walk the building</a></nav></div></main>`}));}
 fs.writeFileSync('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/','/all/',...keys.map(k=>`/art/${S.art[k].slug}/`),'/drops/'].map(u=>`<url><loc>${B}${u}</loc></url>`).join('')}</urlset>\n`);
 console.log('pages:',keys.length+1);

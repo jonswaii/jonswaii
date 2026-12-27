@@ -77,6 +77,8 @@ var SITE = {
     tagline: "The world is waiting.",
     oneofone: "Hand-painted guitars, Nobody Clogs and more. One of each, made by me, shipped from my place when it sells. The first ones land here soon."
   },
+  // What Jon's NFC card opens (jonswaii.com/tap): the painting on top and the song they can play
+  tap: { piece: 'u4', song: 'The Remarkable Nobody' },
   hero: 'u4', // the painting on the front wall of the Gallery. Swap in any key from art below (u1 to u8); the rest re-hang themselves.
   art: {
     u1: { slug: "the-belt-or-the-whip", title: "The Belt or the Whip, I’m Numb Either Way", img: "art/07.jpg", voice: "", year: "2026", medium: "Oil, spray paint, oil pastel, and fire on plywood", size: "36\" × 48\"",

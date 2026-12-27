@@ -42,3 +42,12 @@ html:has(.flat).ps-open{overflow:hidden}
 #ask .f-about{margin:0 40px 4px 0;font-size:.88rem;color:#88362c;font-weight:600}#ask form{display:grid;gap:14px;margin-top:16px}#ask form[hidden]{display:none}#ask label{display:grid;gap:6px;font-size:.9rem;font-weight:600}
 #ask input,#ask textarea{font:400 1rem Inter,sans-serif;color:inherit;background:#fffdf8;border:1px solid #b9ac99;border-radius:5px;padding:12px;width:100%;box-sizing:border-box}.f-st{min-height:1.4em;font-size:.9rem}
 .f-x{all:unset;cursor:pointer;position:absolute;top:6px;right:6px;width:46px;height:46px;display:grid;place-items:center}
+
+/* /tap/: what the NFC card opens */
+.f-tap{background:#14100d;color:#f5ede0}html:has(.f-tap){background:#14100d}.f-tap main{padding:0;max-width:560px}
+.t-pic{display:block;position:relative}.t-pic img{display:block;width:100%;height:62svh;object-fit:cover;object-position:50% 22%}.t-pic::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#14100d)}
+.t-in{position:relative;margin-top:-74px;padding:0 18px 30px}.f-tap h1{font-size:clamp(3rem,15vw,4.4rem);line-height:.95;letter-spacing:-.06em}.t-in>p{margin:10px 0 0;font-size:1.05rem;color:#d3c7b6}
+.t-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.t-two .f-btn{padding:14px 10px;min-height:54px;display:grid;place-items:center}.f-tap .t-two .f-btn:not(.hot){background:#f5ede0;color:#14100d}.f-tap .f-btn.hot{background:#a03f32;color:#fff9ee}
+.t-play{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:12px 14px;border-radius:6px;background:#292019;color:#d3c7b6;font-size:.9rem;line-height:1.35}.t-play i{flex:none;font-style:normal;width:44px;height:44px;border-radius:50%;background:#f5ede0;color:#14100d;display:grid;place-items:center}.t-play b{display:block;color:#f5ede0;font-size:1rem}
+.f-tap h2{margin-top:36px;font-size:1.5rem}.f-tap .f-grid{margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.f-tap .f-meta,.f-tap .f-meta [data-price]{color:#d3c7b6}.flat.f-tap .sold{color:#e58c77}
+.t-links{display:grid;margin-top:30px}.t-links a{padding:15px 0;border-top:1px solid #3a2f26;text-decoration:none;font-weight:600}.f-tap :focus-visible{outline-color:#f5ede0}.f-tap .f-foot{border-color:#3a2f26;color:#a99c8a}
