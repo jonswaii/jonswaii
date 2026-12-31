@@ -62,7 +62,7 @@ ${a.desc?`<p class="f-story">${e(a.desc)}</p>`:''}
 out('tap/index.html',page({title:'Jon Swaii',desc:'I paint with fire and make music. Richmond, VA.',url:'/tap/',img:og(a),cls:'f-tap',body:`<main>
 <a class="t-pic" href="art/${a.slug}/"><img src="${e(a.img)}" alt="${e(a.title)}, painting by Jon Swaii" width="1200" height="1600"></a>
 <div class="t-in"><h1>Jon Swaii</h1><p>I paint with fire and make music in Richmond.</p>
-<div class="t-two"><a class="f-btn hot" id="tsave" href="tap/jon-swaii.vcf">Save my contact</a><button type="button" class="f-btn" data-do="ask" data-p="Met you, tapped your card">Leave me yours</button></div>
+<div class="t-two"><a class="f-btn hot" id="tsave" href="tap/jon-swaii.vcf?v=2">Save my contact</a><button type="button" class="f-btn" data-do="ask" data-p="Met you, tapped your card">Leave me yours</button></div>
 <button type="button" class="t-play" id="tplay" data-src="${e(t.file)}" data-t="${e(t.title)}"><i aria-hidden="true">▶</i><span><b>${e(t.title)}</b>Not out anywhere. Play it.</span></button>
 <h2>The paintings</h2><ul class="f-grid">${[k,...more].map(card).join('')}</ul>
 <nav class="t-links" aria-label="More"><a href="/all/#art">Every painting</a><a href="/all/#vault">${S.unreleased.length} unreleased songs</a><a href="https://www.instagram.com/jonswaii/">Instagram</a><a href="/">Walk the building</a></nav></div></main>`}));}
