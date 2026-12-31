@@ -21,7 +21,7 @@ ${body}
 <footer class="f-foot"><p>Jon Swaii · Richmond, VA</p><nav aria-label="Elsewhere"><a href="https://www.instagram.com/jonswaii/">Instagram</a><a href="${e(S.spotify)}">Spotify</a><a href="${e(S.youtube)}">YouTube</a></nav></footer>
 <dialog id="ask" aria-label="Message Jon"><button type="button" class="f-x" aria-label="Close">✕</button><p class="f-about"></p><h2>Talk to me.</h2>
 <form novalidate><label>Your name<input name="name_" maxlength="60" autocomplete="name"></label><label>Number or email<input name="contact" maxlength="120" autocomplete="email"></label><label>What’s up?<textarea name="message" rows="3" maxlength="600"></textarea></label><button class="f-btn hot">Send it</button><p class="f-st" role="status"></p></form><p class="f-ok" hidden>Got it. I’ll hit you back personally.</p></dialog>
-<script src="config.js?v=${V}"></script>${['prints','store','original','scrub','beats','look','flat'].map(j=>`<script src="js/${j}.js?v=${V}"></script>`).join('')}
+<script src="config.js?v=${V}"></script>${['prints','store','original','scrub','beats','look','flat','onair'].map(j=>`<script src="js/${j}.js?v=${V}"></script>`).join('')}
 </body></html>
 `;
 const head=here=>`<header class="f-top"><a class="f-logo" href="/all/">Jon Swaii</a><a class="f-walk" href="/${here||''}">Walk the building</a></header>`;
@@ -66,5 +66,5 @@ out('tap/index.html',page({title:'Jon Swaii',desc:'I paint with fire and make mu
 <button type="button" class="t-play" id="tplay" data-src="${e(t.file)}" data-t="${e(t.title)}"><i aria-hidden="true">▶</i><span><b>${e(t.title)}</b>Not out anywhere. Play it.</span></button>
 <h2>The paintings</h2><ul class="f-grid">${[k,...more].map(card).join('')}</ul>
 <nav class="t-links" aria-label="More"><a href="/all/#art">Every painting</a><a href="/all/#vault">${S.unreleased.length} unreleased songs</a><a href="https://www.instagram.com/jonswaii/">Instagram</a><a href="/">Walk the building</a></nav></div></main>`}));}
-fs.writeFileSync('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/','/all/',...keys.map(k=>`/art/${S.art[k].slug}/`),'/drops/'].map(u=>`<url><loc>${B}${u}</loc></url>`).join('')}</urlset>\n`);
+fs.writeFileSync('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/','/all/','/live/',...keys.map(k=>`/art/${S.art[k].slug}/`),'/drops/'].map(u=>`<url><loc>${B}${u}</loc></url>`).join('')}</urlset>\n`);
 console.log('pages:',keys.length+1);

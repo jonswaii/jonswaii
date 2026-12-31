@@ -30,3 +30,8 @@ The visitor count is Realtime presence only. Nothing is simulated.
 
 ## Rollback
 Point `main` back to `6bf0e56`. Leave the tables in place.
+
+## Live Night (/live/)
+- `live/` is the page (before, during, after). `js/onair.js` shows it in the lobby, on the roof and on the no-3D pages from `announce_at` on. Host controls: `admin.html` → Live Night. Schema: `live.sql` (migration `live_night`).
+- Songs play from the site, in sync, `lag` seconds after Jon taps Play. His voice comes from the YouTube link, which gets muted during songs. Never play the songs through the stream.
+- Sign-up needs no account. Each artist gets a private key (`/live/?me=<key>`) for their results. Hearts are one per browser, so treat them as a guide.

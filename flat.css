@@ -52,3 +52,5 @@ html:has(.flat).ps-open{overflow:hidden}
 .f-tap h2{margin-top:36px;font-size:1.5rem}.f-tap .f-grid{margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.f-tap .f-meta,.f-tap .f-meta [data-price]{color:#d3c7b6}.flat.f-tap .sold{color:#e58c77}
 .t-links{display:grid;margin-top:30px}.t-links a{padding:15px 0;border-top:1px solid #3a2f26;text-decoration:none;font-weight:600}.f-tap :focus-visible{outline-color:#f5ede0}.f-tap .f-foot{border-color:#3a2f26;color:#a99c8a}
 .flat .rn-buy{color:#fff}
+
+.f-live{display:flex;align-items:center;max-width:1160px;margin:0 auto;padding:14px clamp(16px,4vw,40px);box-sizing:border-box;background:#88362c;color:#fdf8ef!important;font-weight:600;text-underline-offset:4px}.f-live[hidden]{display:none}

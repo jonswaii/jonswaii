@@ -46,7 +46,7 @@ export function install(ctx){
   const hit=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,2,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=1;hit.userData.sancKey=p.key;g.add(hit);
   g.userData.parts={m,ring,tag,hit};S.group.add(g);return g;}
  function retag(p){const {tag,ring}=p.obj.userData.parts;tag.material.map.dispose();tag.material.map=label(p.n,DCOL[p.d]||'#fff');ring.material.color.set(DCOL[p.d]||'#fff');}
- function build(){if(S.group)return;const g=new THREE.Group();g.position.set(O.x,0,O.z);g.name='sanctuary';scene.add(g);S.group=g;
+ function build(){if(S.group)return;const g=new THREE.Group();g.position.set(O.x,0,O.z);g.name='sanctuary';g.userData.zone='roof';scene.add(g);S.group=g;
   const iron=new THREE.MeshStandardMaterial({color:'#242328',roughness:.6,metalness:.4});
   const box=(w,h,d,m,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);g.add(b);return b;};
   S.set=buildSet(THREE,g,{courses:cfg.courses||[]});if(guest())S.set.setGuest(cfg.guest.name);
@@ -127,7 +127,7 @@ export function install(ctx){
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:bubbleTex(text),depthWrite:false,transparent:true}));s.scale.set(1.5,.47,1);s.position.y=2.35;o.obj.add(s);S.bubbles.set(o.key,{s,until:Date.now()+ms});}
  function tap(ray){if(!S.group)return false;
   const hits=ray.intersectObjects([...S.tappable,...[...S.people.values()].filter(o=>o.obj.visible).map(o=>o.obj.userData.parts.hit)],false);
-  if(hits[0]){const k=hits[0].object.userData.sancKey;if(k==='#stage'){HUB.open('stage');return true;}if(k==='#boards'){HUB.open('boards');return true;}if(k.startsWith('#course')){HUB.open('courses',{i:+k.slice(8)});return true;}if(k==='#dj'){HUB.open('dj');return true;}if(k.startsWith('#seat:')){if(!S.joined)return false;sit(+k.slice(6));return true;}const o=S.people.get(k);if(o){person(o);return true;}}
+  if(hits[0]){const k=hits[0].object.userData.sancKey;if(k==='#stage'){if(!(window.ONAIR&&ONAIR.go()))HUB.open('stage');return true;}if(k==='#boards'){HUB.open('boards');return true;}if(k.startsWith('#course')){HUB.open('courses',{i:+k.slice(8)});return true;}if(k==='#dj'){HUB.open('dj');return true;}if(k.startsWith('#seat:')){if(!S.joined)return false;sit(+k.slice(6));return true;}const o=S.people.get(k);if(o){person(o);return true;}}
   if(!S.joined)return false;
   const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),pt=new THREE.Vector3();if(!ray.ray.intersectPlane(plane,pt))return false;
   const x=pt.x-O.x,z=pt.z-O.z;if(Math.abs(x)>BX+.6||Math.abs(z)>BZ+.6)return false;

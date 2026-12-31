@@ -815,3 +815,8 @@ dialog.sx::backdrop{background:rgba(5,6,10,.66)}
 .edir{all:unset;box-sizing:border-box;cursor:pointer;color:#e8e4da;font:600 .9rem Inter,sans-serif;text-decoration:underline;text-underline-offset:4px;padding:10px 14px}
 .panel #pstory{margin-top:16px}
 #orig .ow{margin:0 0 14px}
+
+/* Live Night: the pill outside, in the lobby and on the roof, and the roof's front door */
+.onair{position:fixed;z-index:6;right:14px;top:calc(82px + env(safe-area-inset-top));display:flex;align-items:center;min-height:46px;padding:0 16px;border-radius:7px;background:#ffc04d;color:#23101a;font:700 15px Inter,sans-serif;text-decoration:none;box-shadow:0 6px 18px #0005}.onair.now{background:#ff5b6e}.onair[hidden],.roof-cta[hidden],.roof-cta [hidden]{display:none!important}
+.roof-cta{display:none}.panel.min .roof-cta{display:flex;gap:8px}.roof-cta .pbtn{flex:1;min-height:50px;padding:0 10px;font-size:15px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+.onair.st{right:auto;left:50%;transform:translateX(-50%);top:calc(88px + env(safe-area-inset-top));min-height:44px;font-size:14px}.roof-cta button.pbtn{background:#f3c56b!important;color:#15131a!important;border-color:#f3c56b!important}
